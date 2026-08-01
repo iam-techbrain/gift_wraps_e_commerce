@@ -17,3 +17,11 @@ Which Breeze stack would you like to install?
 Which testing framework do you prefer? [Pest]
 ❎Pest ............................................................................................... 0  
 ✅PHPUnit ............................................................................................ 1 
+
+
+Template Implementation 
+Resource->View
+    Admin Folder [admin_master.blade.php, index.blade.php]
+    Body  Folder [sidebar.blade.php, header.blade.php, footer.blade.php]
+
+    

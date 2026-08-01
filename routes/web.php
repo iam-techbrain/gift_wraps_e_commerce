@@ -10,6 +10,13 @@ use App\Models\Product;
 use App\Models\Category;
 use Illuminate\Support\Facades\Route;
 
+Route::get('/start_template', function () {
+    return view('admin.index');
+})->name('start_template');
+Route::get('/index', function () {
+    return view('index');
+})->name('index');
+
 Route::get('/', function () {
     $featuredProducts = Product::with('category')->where('is_featured', true)->where('is_active', true)->take(6)->get();
     if ($featuredProducts->isEmpty()) {
