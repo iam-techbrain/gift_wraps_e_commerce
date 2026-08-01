@@ -6,11 +6,18 @@ use App\Http\Controllers\CartItemController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\ProfileController;
+use App\Models\Product;
+use App\Models\Category;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
-    return view('welcome');
-});
+    $featuredProducts = Product::with('category')->where('is_featured', true)->where('is_active', true)->take(6)->get();
+    if ($featuredProducts->isEmpty()) {
+        $featuredProducts = Product::with('category')->where('is_active', true)->take(6)->get();
+    }
+    $categories = Category::where('is_active', true)->take(6)->get();
+    return view('welcome', compact('featuredProducts', 'categories'));
+})->name('home');
 
 // Category Routes
 Route::resource('categories', CategoryController::class);
