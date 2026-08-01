@@ -1,0 +1,147 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\CartItem;
+use App\Models\Product;
+use Illuminate\Http\Request;
+
+class CartItemController extends Controller
+{
+    /**
+     * Helper to get cart query condition based on Auth or Session ID.
+     */
+    private function getCartQuery(Request $request)
+    {
+        if ($request->user()) {
+            return CartItem::where('user_id', $request->user()->id);
+        }
+
+        $sessionId = $request->session()->getId();
+        return CartItem::where('session_id', $sessionId);
+    }
+
+    /**
+     * Display a listing of items in the cart.
+     */
+    public function index(Request $request)
+    {
+        $cartItems = $this->getCartQuery($request)->with('product')->get();
+        
+        $total = $cartItems->sum(function ($item) {
+            return $item->subtotal;
+        });
+
+        if ($request->wantsJson()) {
+            return response()->json([
+                'success' => true,
+                'data' => [
+                    'items' => $cartItems,
+                    'total' => $total,
+                ],
+            ]);
+        }
+
+        return view('cart.index', compact('cartItems', 'total'));
+    }
+
+    /**
+     * Add item to cart or update existing quantity.
+     */
+    public function store(Request $request)
+    {
+        $validated = $request->validate([
+            'product_id' => 'required|exists:products,id',
+            'quantity' => 'required|integer|min:1',
+            'custom_note' => 'nullable|string',
+        ]);
+
+        $product = Product::findOrFail($validated['product_id']);
+
+        $query = $this->getCartQuery($request);
+        $cartItem = (clone $query)->where('product_id', $product->id)->first();
+
+        if ($cartItem) {
+            $cartItem->quantity += $validated['quantity'];
+            if (isset($validated['custom_note'])) {
+                $cartItem->custom_note = $validated['custom_note'];
+            }
+            $cartItem->save();
+        } else {
+            $cartItem = CartItem::create([
+                'user_id' => $request->user()?->id,
+                'session_id' => $request->user() ? null : $request->session()->getId(),
+                'product_id' => $product->id,
+                'quantity' => $validated['quantity'],
+                'custom_note' => $validated['custom_note'] ?? null,
+            ]);
+        }
+
+        if ($request->wantsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Product added to cart successfully',
+                'data' => $cartItem->load('product'),
+            ]);
+        }
+
+        return redirect()->back()->with('success', 'Item added to cart!');
+    }
+
+    /**
+     * Update quantity of specific cart item.
+     */
+    public function update(Request $request, CartItem $cartItem)
+    {
+        $validated = $request->validate([
+            'quantity' => 'required|integer|min:1',
+            'custom_note' => 'nullable|string',
+        ]);
+
+        $cartItem->update($validated);
+
+        if ($request->wantsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Cart updated',
+                'data' => $cartItem->load('product'),
+            ]);
+        }
+
+        return redirect()->back()->with('success', 'Cart updated successfully');
+    }
+
+    /**
+     * Remove item from cart.
+     */
+    public function destroy(Request $request, CartItem $cartItem)
+    {
+        $cartItem->delete();
+
+        if ($request->wantsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Item removed from cart',
+            ]);
+        }
+
+        return redirect()->back()->with('success', 'Item removed from cart');
+    }
+
+    /**
+     * Clear all items from current cart.
+     */
+    public function clear(Request $request)
+    {
+        $this->getCartQuery($request)->delete();
+
+        if ($request->wantsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Cart cleared',
+            ]);
+        }
+
+        return redirect()->back()->with('success', 'Cart cleared');
+    }
+}
