@@ -369,7 +369,7 @@
                             <a href="pages/products/product-8.html" class="product-name">Forever Bloom Flower Box</a>
                             <div class="rating">★ 4.6 <span>(133)</span></div>
                             <div class="price">
-                                <b>₹1,099</b><del>₹1,599</del><em>31% off</em>
+                                <b>₹1,099</b><del>₹1,599</del><em>35% off</em>
                             </div>
                             <div class="product-actions">
                                 <button class="btn btn-light add-cart-btn" type="button" data-action="add-cart">
