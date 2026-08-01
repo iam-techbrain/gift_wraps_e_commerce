@@ -1,0 +1,19 @@
+composer create-project laravel/laravel gift_wraps "^12.0"
+php artisan serve
+php artisan install:api
+
+
+composer require laravel/breeze --dev   
+php artisan breeze:install 
+
+Which Breeze stack would you like to install?
+✅Blade with Alpine .............................................................................. blade  
+❎Livewire (Volt Class API) with Alpine ....................................................... livewire  
+❎Livewire (Volt Functional API) with Alpine ....................................... livewire-functional  
+❎React with Inertia ............................................................................. react  
+❎Vue with Inertia ................................................................................. vue  
+❎API only ......................................................................................... api 
+
+Which testing framework do you prefer? [Pest]
+❎Pest ............................................................................................... 0  
+✅PHPUnit ............................................................................................ 1 
