@@ -10,9 +10,11 @@ use App\Http\Controllers\AdminReportController;
 use App\Http\Controllers\AdminOrderController;
 use App\Http\Controllers\AdminUserController;
 use App\Http\Controllers\WishlistController;
+use App\Http\Controllers\RazorpayController;
 use App\Models\Product;
 use App\Models\Category;
 use Illuminate\Support\Facades\Route;
+
 
 Route::get('/start_template', function () {
     return view('admin.index');
@@ -51,6 +53,12 @@ Route::delete('/wishlist/{wishlist}', [WishlistController::class, 'destroy'])->n
 // Customer Order Routes
 Route::resource('orders', OrderController::class)->only(['index', 'store', 'show', 'destroy']);
 Route::patch('/orders/{order}/status', [OrderController::class, 'updateStatus'])->name('orders.update-status');
+
+// Razorpay Payment Routes
+Route::post('/razorpay/initiate', [RazorpayController::class, 'initiatePayment'])->name('razorpay.initiate');
+Route::post('/orders/{order}/razorpay/initiate', [RazorpayController::class, 'initiatePaymentForExistingOrder'])->name('razorpay.initiate-order');
+Route::post('/razorpay/verify', [RazorpayController::class, 'verifyPayment'])->name('razorpay.verify');
+
 
 // Admin Orders & Reports Web Routes
 Route::get('/admin/orders', [AdminOrderController::class, 'index'])->name('admin.orders.index');

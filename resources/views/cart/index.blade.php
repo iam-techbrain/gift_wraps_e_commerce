@@ -47,7 +47,7 @@
         <div class="d-flex justify-content-between align-items-center mb-4">
             <div>
                 <h1 class="text-4xl font-extrabold text-slate-900 mb-1">My Shopping Cart</h1>
-                <p class="text-slate-500 font-medium mb-0">Review items in your cart and proceed to checkout.</p>
+                <p class="text-slate-500 font-medium mb-0">Review items in your cart and proceed to instant checkout.</p>
             </div>
             <a href="{{ route('products.index') }}" class="btn btn-sm btn-outline-custom rounded-pill px-4 py-2 font-bold">
                 <i class="fa-solid fa-plus me-1"></i> Add More Gifts
@@ -58,6 +58,13 @@
             <div class="alert alert-success border-0 shadow-sm rounded-2xl p-4 mb-4 d-flex align-items-center gap-3" style="background: #ecfdf5; border-left: 5px solid #10b981 !important;">
                 <i class="fa-solid fa-circle-check text-emerald-600 fs-4"></i>
                 <span class="text-emerald-900 font-bold mb-0">{{ session('success') }}</span>
+            </div>
+        @endif
+
+        @if(session('error'))
+            <div class="alert alert-danger border-0 shadow-sm rounded-2xl p-4 mb-4 d-flex align-items-center gap-3" style="background: #fef2f2; border-left: 5px solid #ef4444 !important;">
+                <i class="fa-solid fa-triangle-exclamation text-rose-600 fs-4"></i>
+                <span class="text-rose-900 font-bold mb-0">{{ session('error') }}</span>
             </div>
         @endif
 
@@ -196,39 +203,38 @@
     </div>
 </section>
 
-<!-- Checkout Modal -->
+<!-- Checkout Modal with Razorpay Integration -->
 @if($cartItems->count() > 0)
     <div class="modal fade" id="checkoutModal" tabindex="-1" aria-labelledby="checkoutModalLabel" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered modal-lg">
             <div class="modal-content rounded-3xl border-0 shadow-2xl overflow-hidden" style="background: #ffffff; color: #0f172a;">
                 <div class="modal-header border-bottom border-slate-200 p-4" style="background: linear-gradient(135deg, #5c1830 0%, #8e2a4e 100%);">
                     <h5 class="modal-title font-extrabold text-white fs-4" id="checkoutModalLabel">
-                        <i class="fa-solid fa-truck-fast text-amber-300 me-2"></i> Complete Shipping Details
+                        <i class="fa-solid fa-truck-fast text-amber-300 me-2"></i> Instant Gift Checkout
                     </h5>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
-                <form action="{{ route('orders.store') }}" method="POST">
+                <form id="checkout-form" action="{{ route('orders.store') }}" method="POST">
                     @csrf
                     <div class="modal-body p-4">
                         <div class="row g-3">
                             <div class="col-md-6">
                                 <label class="form-label font-bold text-slate-800 small mb-1">Full Recipient Name <span class="text-rose-600">*</span></label>
-                                <input type="text" name="customer_name" value="{{ old('customer_name', auth()->user()?->name ?? '') }}" required class="form-control rounded-xl border-slate-300 p-2.5 font-semibold text-slate-900">
+                                <input type="text" id="cust_name" name="customer_name" value="{{ old('customer_name', auth()->user()?->name ?? '') }}" required class="form-control rounded-xl border-slate-300 p-2.5 font-semibold text-slate-900">
                             </div>
                             <div class="col-md-6">
                                 <label class="form-label font-bold text-slate-800 small mb-1">Email Address <span class="text-rose-600">*</span></label>
-                                <input type="email" name="customer_email" value="{{ old('customer_email', auth()->user()?->email ?? '') }}" required class="form-control rounded-xl border-slate-300 p-2.5 font-semibold text-slate-900">
+                                <input type="email" id="cust_email" name="customer_email" value="{{ old('customer_email', auth()->user()?->email ?? '') }}" required class="form-control rounded-xl border-slate-300 p-2.5 font-semibold text-slate-900">
                             </div>
                             <div class="col-md-6">
                                 <label class="form-label font-bold text-slate-800 small mb-1">Mobile Phone Number <span class="text-rose-600">*</span></label>
-                                <input type="text" name="customer_phone" value="{{ old('customer_phone', auth()->user()?->phone ?? '') }}" required placeholder="+91 9876543210" class="form-control rounded-xl border-slate-300 p-2.5 font-semibold text-slate-900">
+                                <input type="text" id="cust_phone" name="customer_phone" value="{{ old('customer_phone', auth()->user()?->phone ?? '') }}" required placeholder="+91 9876543210" class="form-control rounded-xl border-slate-300 p-2.5 font-semibold text-slate-900">
                             </div>
                             <div class="col-md-6">
                                 <label class="form-label font-bold text-slate-800 small mb-1">Payment Method <span class="text-rose-600">*</span></label>
-                                <select name="payment_method" class="form-select rounded-xl border-slate-300 p-2.5 font-bold text-slate-900" required>
-                                    <option value="cod">Cash on Delivery (COD)</option>
-                                    <option value="upi">UPI / Online Wallet</option>
-                                    <option value="card">Credit / Debit Card</option>
+                                <select id="pay_method" name="payment_method" class="form-select rounded-xl border-slate-300 p-2.5 font-bold text-slate-900" required>
+                                    <option value="razorpay" selected>💳 Razorpay (UPI, Credit/Debit Cards, Netbanking)</option>
+                                    <option value="cod">💵 Cash on Delivery (COD)</option>
                                 </select>
                             </div>
                             <div class="col-12">
@@ -242,18 +248,21 @@
                                         if (auth()->user()->pincode) $defaultAddress .= ' - ' . auth()->user()->pincode;
                                     }
                                 @endphp
-                                <textarea name="shipping_address" required rows="3" class="form-control rounded-xl border-slate-300 p-2.5 font-semibold text-slate-900" placeholder="Enter complete shipping address with landmark and PIN code">{{ old('shipping_address', $defaultAddress) }}</textarea>
+                                <textarea id="cust_address" name="shipping_address" required rows="3" class="form-control rounded-xl border-slate-300 p-2.5 font-semibold text-slate-900" placeholder="Enter complete shipping address with landmark and PIN code">{{ old('shipping_address', $defaultAddress) }}</textarea>
                             </div>
                             <div class="col-12">
                                 <label class="form-label font-bold text-slate-800 small mb-1">Delivery Notes (Optional)</label>
-                                <input type="text" name="notes" placeholder="Special delivery time or instructions" class="form-control rounded-xl border-slate-300 p-2.5 font-medium text-slate-900">
+                                <input type="text" id="cust_notes" name="notes" placeholder="Special delivery time or instructions" class="form-control rounded-xl border-slate-300 p-2.5 font-medium text-slate-900">
                             </div>
                         </div>
+
+                        <!-- Razorpay Alert Container -->
+                        <div id="razorpay-error-alert" class="alert alert-danger rounded-xl mt-3 d-none"></div>
                     </div>
-                    <div class="modal-footer border-top border-slate-200 p-3.5 bg-slate-50">
+                    <div class="modal-footer border-top border-slate-200 p-3.5 bg-slate-50 d-flex justify-content-between align-items-center">
                         <button type="button" class="btn btn-light rounded-full px-4 font-bold" data-bs-dismiss="modal">Cancel</button>
-                        <button type="submit" class="btn btn-gradient rounded-full px-5 py-2.5 font-bold shadow-md">
-                            <i class="fa-solid fa-circle-check me-1.5"></i> Confirm & Place Order
+                        <button type="submit" id="pay-submit-btn" class="btn btn-gradient rounded-full px-5 py-2.5 font-bold shadow-md">
+                            <i class="fa-solid fa-lock me-1.5"></i> <span id="btn-text">Pay with Razorpay (₹{{ number_format($grandTotal, 2) }})</span>
                         </button>
                     </div>
                 </form>
@@ -262,3 +271,131 @@
     </div>
 @endif
 @endsection
+
+@push('scripts')
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const payMethodSelect = document.getElementById('pay_method');
+        const btnText = document.getElementById('btn-text');
+        const checkoutForm = document.getElementById('checkout-form');
+        const submitBtn = document.getElementById('pay-submit-btn');
+        const errorAlert = document.getElementById('razorpay-error-alert');
+
+        if (payMethodSelect && btnText) {
+            payMethodSelect.addEventListener('change', function() {
+                if (this.value === 'razorpay') {
+                    btnText.textContent = 'Pay with Razorpay (₹{{ number_format($grandTotal ?? 0, 2) }})';
+                } else {
+                    btnText.textContent = 'Confirm Cash on Delivery';
+                }
+            });
+        }
+
+        if (checkoutForm) {
+            checkoutForm.addEventListener('submit', function(e) {
+                const method = payMethodSelect.value;
+                if (method === 'razorpay') {
+                    e.preventDefault();
+                    
+                    submitBtn.disabled = true;
+                    btnText.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin me-1"></i> Opening Gateway...';
+                    errorAlert.classList.add('d-none');
+
+                    const formData = {
+                        customer_name: document.getElementById('cust_name').value,
+                        customer_email: document.getElementById('cust_email').value,
+                        customer_phone: document.getElementById('cust_phone').value,
+                        shipping_address: document.getElementById('cust_address').value,
+                        notes: document.getElementById('cust_notes').value
+                    };
+
+                    fetch("{{ route('razorpay.initiate') }}", {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+                            'Accept': 'application/json'
+                        },
+                        body: JSON.stringify(formData)
+                    })
+                    .then(res => res.json())
+                    .then(data => {
+                        if (!data.success) {
+                            throw new Error(data.message || 'Could not initiate Razorpay order.');
+                        }
+
+                        const options = {
+                            "key": data.key_id,
+                            "amount": data.amount,
+                            "currency": "INR",
+                            "name": "Gifts and Wraps",
+                            "description": "Order Payment",
+                            "image": "{{ asset('assets/users/images/gifts-and-wraps-logo.png') }}",
+                            "handler": function (response) {
+                                btnText.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin me-1"></i> Verifying Payment...';
+                                fetch("{{ route('razorpay.verify') }}", {
+                                    method: 'POST',
+                                    headers: {
+                                        'Content-Type': 'application/json',
+                                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+                                        'Accept': 'application/json'
+                                    },
+                                    body: JSON.stringify({
+                                        order_id: data.order_id,
+                                        razorpay_payment_id: response.razorpay_payment_id,
+                                        razorpay_order_id: response.razorpay_order_id || '',
+                                        razorpay_signature: response.razorpay_signature || ''
+                                    })
+                                })
+                                .then(vRes => vRes.json())
+                                .then(vData => {
+                                    if (vData.success) {
+                                        window.location.href = vData.redirect_url;
+                                    } else {
+                                        alert('Payment verification failed: ' + vData.message);
+                                        submitBtn.disabled = false;
+                                        btnText.textContent = 'Pay with Razorpay (₹{{ number_format($grandTotal ?? 0, 2) }})';
+                                    }
+                                })
+                                .catch(err => {
+                                    alert('Verification error: ' + err.message);
+                                    submitBtn.disabled = false;
+                                    btnText.textContent = 'Pay with Razorpay (₹{{ number_format($grandTotal ?? 0, 2) }})';
+                                });
+                            },
+                            "prefill": {
+                                "name": data.customer_name,
+                                "email": data.customer_email,
+                                "contact": data.customer_phone
+                            },
+                            "theme": {
+                                "color": "#8e2a4e"
+                            },
+                            "modal": {
+                                "ondismiss": function() {
+                                    submitBtn.disabled = false;
+                                    btnText.textContent = 'Pay with Razorpay (₹{{ number_format($grandTotal ?? 0, 2) }})';
+                                }
+                            }
+                        };
+
+                        if (data.razorpay_order_id) {
+                            options.order_id = data.razorpay_order_id;
+                        }
+
+                        const rzp = new Razorpay(options);
+                        rzp.open();
+
+                    })
+                    .catch(err => {
+                        errorAlert.textContent = err.message;
+                        errorAlert.classList.remove('d-none');
+                        submitBtn.disabled = false;
+                        btnText.textContent = 'Pay with Razorpay (₹{{ number_format($grandTotal ?? 0, 2) }})';
+                    });
+                }
+            });
+        }
+    });
+</script>
+@endpush

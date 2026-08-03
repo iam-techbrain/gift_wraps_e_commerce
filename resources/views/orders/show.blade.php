@@ -79,8 +79,15 @@
                     <span class="badge bg-slate-100 text-slate-800 border border-slate-300 px-3.5 py-2 rounded-pill font-bold fs-6">
                         Payment: {{ strtoupper($order->payment_status) }} ({{ strtoupper($order->payment_method ?? 'COD') }})
                     </span>
+
+                    @if($order->payment_status == 'pending')
+                        <button type="button" id="pay-now-btn" class="btn btn-gradient btn-sm rounded-pill px-4 py-2 font-bold shadow">
+                            <i class="fa-solid fa-credit-card me-1"></i> Pay Now via Razorpay (₹{{ number_format($order->total_amount, 2) }})
+                        </button>
+                    @endif
                 </div>
             </div>
+
 
             <!-- Customer & Price Breakdown Row -->
             <div class="row g-4 mb-5">
@@ -179,3 +186,99 @@
     </div>
 </section>
 @endsection
+
+@if($order->payment_status == 'pending')
+@push('scripts')
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const payNowBtn = document.getElementById('pay-now-btn');
+        if (payNowBtn) {
+            payNowBtn.addEventListener('click', function() {
+                payNowBtn.disabled = true;
+                payNowBtn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin me-1"></i> Connecting...';
+
+                fetch("{{ route('razorpay.initiate-order', $order->id) }}", {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+                        'Accept': 'application/json'
+                    }
+                })
+                .then(res => res.json())
+                .then(data => {
+                    if (!data.success) {
+                        alert(data.message || 'Payment initiation failed.');
+                        payNowBtn.disabled = false;
+                        payNowBtn.innerHTML = '<i class="fa-solid fa-credit-card me-1"></i> Pay Now via Razorpay';
+                        return;
+                    }
+
+                    const options = {
+                        "key": data.key_id,
+                        "amount": data.amount,
+                        "currency": "INR",
+                        "name": "Gifts and Wraps",
+                        "description": "Order #{{ $order->order_number }}",
+                        "image": "{{ asset('assets/users/images/gifts-and-wraps-logo.png') }}",
+                        "handler": function (response) {
+                            fetch("{{ route('razorpay.verify') }}", {
+                                method: 'POST',
+                                headers: {
+                                    'Content-Type': 'application/json',
+                                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+                                    'Accept': 'application/json'
+                                },
+                                body: JSON.stringify({
+                                    order_id: data.order_id,
+                                    razorpay_payment_id: response.razorpay_payment_id,
+                                    razorpay_order_id: response.razorpay_order_id || '',
+                                    razorpay_signature: response.razorpay_signature || ''
+                                })
+                            })
+                            .then(vRes => vRes.json())
+                            .then(vData => {
+                                if (vData.success) {
+                                    window.location.reload();
+                                } else {
+                                    alert('Payment verification failed: ' + vData.message);
+                                    payNowBtn.disabled = false;
+                                }
+                            });
+                        },
+                        "prefill": {
+                            "name": data.customer_name,
+                            "email": data.customer_email,
+                            "contact": data.customer_phone
+                        },
+                        "theme": {
+                            "color": "#8e2a4e"
+                        },
+                        "modal": {
+                            "ondismiss": function() {
+                                payNowBtn.disabled = false;
+                                payNowBtn.innerHTML = '<i class="fa-solid fa-credit-card me-1"></i> Pay Now via Razorpay';
+                            }
+                        }
+                    };
+
+                    if (data.razorpay_order_id) {
+                        options.order_id = data.razorpay_order_id;
+                    }
+
+                    const rzp = new Razorpay(options);
+                    rzp.open();
+
+                })
+                .catch(err => {
+                    alert('Error: ' + err.message);
+                    payNowBtn.disabled = false;
+                    payNowBtn.innerHTML = '<i class="fa-solid fa-credit-card me-1"></i> Pay Now via Razorpay';
+                });
+            });
+        }
+    });
+</script>
+@endpush
+@endif
+
