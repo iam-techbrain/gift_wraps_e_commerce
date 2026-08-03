@@ -4,9 +4,7 @@
 
 @section('styles')
 <style>
-    .nav-tabs-custom {
-        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-    }
+    .nav-tabs-custom { border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
     .nav-tabs-custom .nav-link {
         color: #94a3b8 !important;
         border: none;
