@@ -1,30 +1,113 @@
-composer create-project laravel/laravel gift_wraps "^12.0"
-php artisan serve
+===================================================================================
+                     🎁 GIFTS AND WRAPS E-COMMERCE 🎁
+                   Project Setup & Commands Documentation
+===================================================================================
+
+[1] INITIAL PROJECT CREATION & BREEZE AUTHENTICATION
+-----------------------------------------------------------------------------------
+# Create fresh Laravel project
+composer create-project laravel/laravel gift_wraps_e_commerce "^12.0"
+
+# Install API routes
 php artisan install:api
 
+# Install Laravel Breeze for User Auth
+composer require laravel/breeze --dev
+php artisan breeze:install blade
 
-composer require laravel/breeze --dev   
-php artisan breeze:install 
-
-Which Breeze stack would you like to install?
-✅Blade with Alpine .............................................................................. blade  
-❎Livewire (Volt Class API) with Alpine ....................................................... livewire  
-❎Livewire (Volt Functional API) with Alpine ....................................... livewire-functional  
-❎React with Inertia ............................................................................. react  
-❎Vue with Inertia ................................................................................. vue  
-❎API only ......................................................................................... api 
-
-Which testing framework do you prefer? [Pest]
-❎Pest ............................................................................................... 0  
-✅PHPUnit ............................................................................................ 1 
+Stack Configuration Options Selected:
+  ✅ Stack: Blade with Alpine (.blade)
+  ✅ Dark Mode: Optional / Custom Theme
+  ✅ Testing Framework: PHPUnit
 
 
-Template Implementation 
-Resource->View
-    Admin Folder [admin_master.blade.php, index.blade.php]
-    Body  Folder [sidebar.blade.php, header.blade.php, footer.blade.php]
+[2] INSTALLED PACKAGES & DEPENDENCIES
+-----------------------------------------------------------------------------------
+# Spatie Laravel Permission (Roles & Permissions Management)
+composer require spatie/laravel-permission
+php artisan vendor:publish --provider="Spatie\Permission\PermissionServiceProvider"
+
+# Razorpay Payment Gateway SDK
+composer require razorpay/razorpay
 
 
-For SQLLite
-https://www.beekeeperstudio.io/get
-https://github.com/beekeeper-studio/beekeeper-studio
+[3] DATABASE MIGRATION & SEEDING COMMANDS
+-----------------------------------------------------------------------------------
+# Run database migrations
+php artisan migrate
+
+# Rollback and fresh database migration
+php artisan migrate:fresh
+
+# Run Role and Permission Seeder
+php artisan db:seed --class=RoleSeeder
+
+# Storage Symlink for Product & Category Images
+php artisan storage:link
+
+
+[4] CACHE & SYSTEM MAINTENANCE COMMANDS
+-----------------------------------------------------------------------------------
+# Clear all Laravel caches
+php artisan config:clear
+php artisan route:clear
+php artisan view:clear
+php artisan cache:clear
+
+# List all registered routes
+php artisan route:list
+php artisan route:list --path=admin
+php artisan route:list --path=razorpay
+
+
+[5] GIT WORKFLOW COMMANDS
+-----------------------------------------------------------------------------------
+# Fetch and merge updates from remote branch
+git pull origin rahul2
+git status
+
+
+[6] ENVIRONMENT CONFIGURATION (.ENV & SERVICES)
+-----------------------------------------------------------------------------------
+# Razorpay Credentials Configured in .env
+RAZORPAY_KEY_ID=rzp_test
+RAZORPAY_KEY_SECRET=rzp_test
+
+# Register in config/services.php
+'razorpay' => [
+    'key' => env('RAZORPAY_KEY_ID'),
+    'secret' => env('RAZORPAY_KEY_SECRET'),
+],
+
+
+[7] PROJECT ARCHITECTURE & BLADE TEMPLATE STRUCTURE
+-----------------------------------------------------------------------------------
+Master Layouts:
+  ├── resources/views/layouts/store.blade.php      # Customer Storefront Master Layout
+  ├── resources/views/layouts/header.blade.php     # Global Master Top Header & Navigation
+  ├── resources/views/layouts/footer.blade.php     # Global Master Footer
+
+Views & Modules:
+  ├── resources/views/welcome.blade.php            # Homepage with Luxury Hero & Collections
+  ├── resources/views/products/index.blade.php     # Products Catalog Page
+  ├── resources/views/products/show.blade.php      # Single Product Detail Page
+  ├── resources/views/categories/index.blade.php   # Gift Categories Listing Page
+  ├── resources/views/categories/show.blade.php    # Products by Category Page
+  ├── resources/views/cart/index.blade.php         # Shopping Cart & Instant Razorpay Checkout
+  ├── resources/views/wishlist/index.blade.php     # Saved Favorites Wishlist Page
+  ├── resources/views/orders/index.blade.php       # My Orders List
+  ├── resources/views/orders/show.blade.php        # Order Invoice & Instant Pay Now
+  ├── resources/views/profile/edit.blade.php       # Customer Profile & Address Management
+  ├── resources/views/admin/users/index.blade.php  # Admin Users & Roles Management
+  └── resources/views/errors/                      # Custom Luxury Error Pages (403, 404, 419, 500)
+
+
+[8] USEFUL TOOLS & DATABASE MANAGEMENT
+-----------------------------------------------------------------------------------
+Beekeeper Studio Database Manager:
+  • Official Site: https://www.beekeeperstudio.io/get
+  • GitHub Repo:   https://github.com/beekeeper-studio/beekeeper-studio
+
+===================================================================================
+                 Documentation Updated Successfully - Gifts and Wraps
+===================================================================================
