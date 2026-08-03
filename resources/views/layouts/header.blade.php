@@ -67,12 +67,15 @@
                     @php
                         $wishCount = 0;
                         if (auth()->check()) {
-                            $wishCount = \App\Models\Wishlist::where('user_id', auth()->id())->count();
+                            $wishCount = \App\Models\Wishlist::where('user_id', auth()->id())->whereHas('product')->count();
                         } else {
-                            $wishCount = \App\Models\Wishlist::where('session_id', session()->getId())->count();
+                            $wishCount = \App\Models\Wishlist::where('session_id', session()->getId())->whereHas('product')->count();
                         }
                     @endphp
-                    <span class="badge-cart" data-wish-count>{{ $wishCount }}</span>
+                    @if ($wishCount > 0)
+                        <span class="badge-cart" data-wish-count>{{ $wishCount }}</span>
+                    @endif
+
                 </b>
             </a>
             <a href="{{ route('cart.index') }}" class="counter-wrap" title="Shopping Cart">🛍
@@ -80,9 +83,9 @@
                     @php
                         $cartCount = 0;
                         if (auth()->check()) {
-                            $cartCount = \App\Models\CartItem::where('user_id', auth()->id())->sum('quantity');
+                            $cartCount = \App\Models\CartItem::where('user_id', auth()->id())->whereHas('product')->sum('quantity');
                         } else {
-                            $cartCount = \App\Models\CartItem::where('session_id', session()->getId())->sum('quantity');
+                            $cartCount = \App\Models\CartItem::where('session_id', session()->getId())->whereHas('product')->sum('quantity');
                         }
                     @endphp
                     @if ($cartCount > 0)
@@ -90,6 +93,7 @@
                     @endif
                 </b>
             </a>
+
             <button class="menu-btn" type="button" data-menu-toggle>☰</button>
         </div>
     </div>

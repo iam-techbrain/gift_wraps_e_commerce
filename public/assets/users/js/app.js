@@ -93,13 +93,9 @@ function toggleWish(p) {
   syncWishButtons();
 }
 function updateCounts() {
-  document
-    .querySelectorAll("[data-cart-count]")
-    .forEach((e) => (e.textContent = getCart().reduce((s, i) => s + i.qty, 0)));
-  document
-    .querySelectorAll("[data-wish-count]")
-    .forEach((e) => (e.textContent = getWish().length));
+  // Server-rendered Laravel handles database counts for wishlist & cart
 }
+
 function syncWishButtons() {
   const ids = new Set(getWish().map((x) => x.id));
   document.querySelectorAll('[data-action="wishlist"]').forEach((b) => {
