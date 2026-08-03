@@ -159,8 +159,34 @@ class AdminReportController extends Controller
             'payment_status' => 'nullable|in:pending,paid,failed',
         ]);
 
-        $order->update($validated);
+        $previousStatus = $order->order_status;
+        $newStatus = $validated['order_status'];
 
-        return redirect()->back()->with('success', 'Order #' . $order->order_number . ' status updated to ' . ucfirst($order->order_status));
+        // If cancelling order and was not previously cancelled, restore stock
+        if ($newStatus === 'cancelled' && $previousStatus !== 'cancelled') {
+            foreach ($order->items as $item) {
+                if ($item->product) {
+                    $item->product->increment('stock_quantity', $item->quantity);
+                }
+            }
+        }
+
+        // If un-cancelling order, deduct stock
+        if ($previousStatus === 'cancelled' && $newStatus !== 'cancelled') {
+            foreach ($order->items as $item) {
+                if ($item->product) {
+                    $item->product->decrement('stock_quantity', $item->quantity);
+                }
+            }
+        }
+
+        // Auto mark as paid if status changed to delivered and payment_status not set
+        if ($newStatus === 'delivered' && empty($validated['payment_status'])) {
+            $validated['payment_status'] = 'paid';
+        }
+
+        $order->update(array_filter($validated, fn($value) => !is_null($value)));
+
+        return redirect()->back()->with('success', 'Order #' . $order->order_number . ' status updated to ' . ucfirst($newStatus) . '!');
     }
 }

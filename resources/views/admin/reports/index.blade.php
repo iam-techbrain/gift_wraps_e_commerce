@@ -344,37 +344,62 @@
                                     </span>
                                 </td>
                                 <td class="text-end no-print">
-                                    <div class="dropdown d-inline-block">
-                                        <button class="btn btn-sm btn-outline-custom dropdown-toggle" type="button" data-bs-toggle="dropdown">
-                                            Update Status
-                                        </button>
-                                        <div class="dropdown-menu dropdown-menu-dark dropdown-menu-end shadow p-3" style="min-width: 220px;">
-                                            <form action="{{ route('admin.orders.update-status', $order->id) }}" method="POST">
+                                    <div class="d-flex align-items-center justify-content-end gap-1">
+                                        @if($order->order_status !== 'delivered')
+                                            <form action="{{ route('admin.orders.update-status', $order->id) }}" method="POST" class="d-inline">
                                                 @csrf
                                                 @method('PATCH')
-                                                <label class="form-label small text-muted font-semibold mb-1">Order Status</label>
-                                                <select name="order_status" class="form-select form-select-sm bg-dark text-light border-secondary mb-2">
-                                                    <option value="pending" {{ $order->order_status == 'pending' ? 'selected' : '' }}>Pending</option>
-                                                    <option value="processing" {{ $order->order_status == 'processing' ? 'selected' : '' }}>Processing</option>
-                                                    <option value="shipped" {{ $order->order_status == 'shipped' ? 'selected' : '' }}>Shipped</option>
-                                                    <option value="delivered" {{ $order->order_status == 'delivered' ? 'selected' : '' }}>Delivered</option>
-                                                    <option value="cancelled" {{ $order->order_status == 'cancelled' ? 'selected' : '' }}>Cancelled</option>
-                                                </select>
-
-                                                <label class="form-label small text-muted font-semibold mb-1">Payment Status</label>
-                                                <select name="payment_status" class="form-select form-select-sm bg-dark text-light border-secondary mb-3">
-                                                    <option value="pending" {{ $order->payment_status == 'pending' ? 'selected' : '' }}>Pending</option>
-                                                    <option value="paid" {{ $order->payment_status == 'paid' ? 'selected' : '' }}>Paid</option>
-                                                    <option value="failed" {{ $order->payment_status == 'failed' ? 'selected' : '' }}>Failed</option>
-                                                </select>
-
-                                                <button type="submit" class="btn btn-sm btn-gradient w-100">Save Changes</button>
+                                                <input type="hidden" name="order_status" value="delivered">
+                                                <input type="hidden" name="payment_status" value="paid">
+                                                <button type="submit" class="btn btn-sm btn-success px-2 py-1" title="Mark as Successful / Delivered">
+                                                    <i class="fa-solid fa-circle-check"></i> Complete
+                                                </button>
                                             </form>
+                                        @endif
+
+                                        @if($order->order_status !== 'cancelled')
+                                            <form action="{{ route('admin.orders.update-status', $order->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Are you sure you want to cancel order #{{ $order->order_number }}? Product stock will be restored.')">
+                                                @csrf
+                                                @method('PATCH')
+                                                <input type="hidden" name="order_status" value="cancelled">
+                                                <button type="submit" class="btn btn-sm btn-danger px-2 py-1" title="Cancel Order">
+                                                    <i class="fa-solid fa-ban"></i> Cancel
+                                                </button>
+                                            </form>
+                                        @endif
+
+                                        <div class="dropdown d-inline-block">
+                                            <button class="btn btn-sm btn-outline-custom dropdown-toggle px-2 py-1" type="button" data-bs-toggle="dropdown">
+                                                <i class="fa-solid fa-gear"></i>
+                                            </button>
+                                            <div class="dropdown-menu dropdown-menu-dark dropdown-menu-end shadow p-3" style="min-width: 220px;">
+                                                <form action="{{ route('admin.orders.update-status', $order->id) }}" method="POST">
+                                                    @csrf
+                                                    @method('PATCH')
+                                                    <label class="form-label small text-muted font-semibold mb-1">Order Status</label>
+                                                    <select name="order_status" class="form-select form-select-sm bg-dark text-light border-secondary mb-2">
+                                                        <option value="pending" {{ $order->order_status == 'pending' ? 'selected' : '' }}>Pending</option>
+                                                        <option value="processing" {{ $order->order_status == 'processing' ? 'selected' : '' }}>Processing</option>
+                                                        <option value="shipped" {{ $order->order_status == 'shipped' ? 'selected' : '' }}>Shipped</option>
+                                                        <option value="delivered" {{ $order->order_status == 'delivered' ? 'selected' : '' }}>Delivered</option>
+                                                        <option value="cancelled" {{ $order->order_status == 'cancelled' ? 'selected' : '' }}>Cancelled</option>
+                                                    </select>
+
+                                                    <label class="form-label small text-muted font-semibold mb-1">Payment Status</label>
+                                                    <select name="payment_status" class="form-select form-select-sm bg-dark text-light border-secondary mb-3">
+                                                        <option value="pending" {{ $order->payment_status == 'pending' ? 'selected' : '' }}>Pending</option>
+                                                        <option value="paid" {{ $order->payment_status == 'paid' ? 'selected' : '' }}>Paid</option>
+                                                        <option value="failed" {{ $order->payment_status == 'failed' ? 'selected' : '' }}>Failed</option>
+                                                    </select>
+
+                                                    <button type="submit" class="btn btn-sm btn-gradient w-100">Save Changes</button>
+                                                </form>
+                                            </div>
                                         </div>
+                                        <a href="{{ route('orders.show', $order->id) }}" class="btn btn-sm btn-outline-custom px-2 py-1" title="View Order Receipt">
+                                            <i class="fa-solid fa-eye"></i>
+                                        </a>
                                     </div>
-                                    <a href="{{ route('orders.show', $order->id) }}" class="btn btn-sm btn-outline-custom ms-1" title="View Order Receipt">
-                                        <i class="fa-solid fa-eye"></i>
-                                    </a>
                                 </td>
                             </tr>
                         @endforeach

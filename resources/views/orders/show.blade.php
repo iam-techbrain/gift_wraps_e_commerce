@@ -18,13 +18,39 @@
                 <h2 class="fw-bold text-light mb-1">{{ $order->order_number }}</h2>
                 <p class="text-muted mb-0">Date: {{ $order->created_at->format('F d, Y - h:i A') }}</p>
             </div>
-            <div class="d-flex flex-wrap gap-2">
+            <div class="d-flex flex-wrap align-items-center gap-2">
                 <span class="badge bg-{{ $order->order_status == 'delivered' ? 'success' : ($order->order_status == 'cancelled' ? 'danger' : 'warning') }} px-3 py-2 fs-6">
                     {{ ucfirst($order->order_status) }}
                 </span>
                 <span class="badge bg-secondary px-3 py-2 fs-6">
                     Payment: {{ strtoupper($order->payment_status) }} ({{ strtoupper($order->payment_method) }})
                 </span>
+
+                <!-- Admin Actions -->
+                <div class="ms-md-3 d-flex gap-2">
+                    @if($order->order_status !== 'delivered')
+                        <form action="{{ route('admin.orders.update-status', $order->id) }}" method="POST">
+                            @csrf
+                            @method('PATCH')
+                            <input type="hidden" name="order_status" value="delivered">
+                            <input type="hidden" name="payment_status" value="paid">
+                            <button type="submit" class="btn btn-sm btn-success px-3 py-2 fw-semibold">
+                                <i class="fa-solid fa-circle-check me-1"></i> Mark Successful
+                            </button>
+                        </form>
+                    @endif
+
+                    @if($order->order_status !== 'cancelled')
+                        <form action="{{ route('admin.orders.update-status', $order->id) }}" method="POST" onsubmit="return confirm('Are you sure you want to cancel this order? Product stock will be restored.')">
+                            @csrf
+                            @method('PATCH')
+                            <input type="hidden" name="order_status" value="cancelled">
+                            <button type="submit" class="btn btn-sm btn-danger px-3 py-2 fw-semibold">
+                                <i class="fa-solid fa-ban me-1"></i> Cancel Order
+                            </button>
+                        </form>
+                    @endif
+                </div>
             </div>
         </div>
 
