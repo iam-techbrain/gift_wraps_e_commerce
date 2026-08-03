@@ -1,471 +1,416 @@
-<!doctype html>
-<html>
+@extends('layouts.store')
 
-<head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>User & Permission Management | Admin - Gifts and Wraps</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="{{ asset('assets/users/css/style.css') }}" />
-    <style>
-        .btn-gradient,
-        .btn-primary {
-            background: #8e2a4e !important;
-            background: linear-gradient(135deg, #8e2a4e 0%, #5c1830 100%) !important;
-            color: #ffffff !important;
-            border: none !important;
-            transition: all 0.3s ease;
-        }
+@section('title', 'User & Permission Management | Admin - Gifts and Wraps')
 
-        .btn-gradient:hover,
-        .btn-primary:hover {
-            background: #a3325b !important;
-            opacity: 0.95;
-            color: #ffffff !important;
-            box-shadow: 0 4px 15px rgba(142, 42, 78, 0.5);
-        }
+@push('styles')
+<style>
+    .admin-card-luxury {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        border: 1px solid #e2e8f0 !important;
+        border-radius: 24px !important;
+        padding: 28px !important;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05) !important;
+    }
 
-        .btn-outline-custom {
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            color: #ffffff !important;
-            background: #8e2a4e;
-            transition: all 0.3s ease;
-        }
+    .hero-banner-admin {
+        background: linear-gradient(135deg, rgba(92, 24, 48, 0.88) 0%, rgba(142, 42, 78, 0.88) 100%), url('https://images.unsplash.com/photo-1549465220-1a8b9238cd48?auto=format&fit=crop&w=1600&q=80');
+        background-size: cover;
+        background-position: center;
+        border-radius: 28px;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        box-shadow: 0 15px 35px rgba(142, 42, 78, 0.25);
+    }
 
-        .btn-outline-custom:hover {
-            background: #a0344fff !important;
-            color: #ffffff !important;
-            border-color: #8e2a4e !important;
-        }
+    .badge-role-admin {
+        background: linear-gradient(135deg, #8e2a4e 0%, #5c1830 100%) !important;
+        color: #ffffff !important;
+        font-weight: 700 !important;
+        padding: 5px 12px !important;
+        border-radius: 9999px !important;
+    }
 
-        .badge-cart,
-        .badge-custom {
-            background: #8e2a4e !important;
-            color: #fff !important;
-            font-size: 0.75rem;
-            padding: 2px 6px;
-            border-radius: 9999px;
-            margin-left: 4px;
-        }
+    .badge-role-customer {
+        background: #3b82f6 !important;
+        color: #ffffff !important;
+        font-weight: 700 !important;
+        padding: 5px 12px !important;
+        border-radius: 9999px !important;
+    }
 
-        .badge-role-admin {
-            background: #8e2a4e !important;
-            color: #ffffff;
-            font-weight: 600;
-        }
+    .badge-permission-pill {
+        background: #f1f5f9 !important;
+        color: #475569 !important;
+        border: 1px solid #cbd5e1 !important;
+        font-weight: 600 !important;
+        font-size: 0.78rem !important;
+        padding: 4px 10px !important;
+        border-radius: 9999px !important;
+    }
 
-        .badge-role-customer {
-            background: #3b82f6 !important;
-            color: #ffffff;
-            font-weight: 500;
-        }
+    .admin-table-light th {
+        background: #f8fafc !important;
+        color: #475569 !important;
+        font-weight: 700 !important;
+        border-bottom: 2px solid #e2e8f0 !important;
+        padding: 14px 16px !important;
+    }
 
-        .badge-permission {
-            background: rgba(255, 255, 255, 0.1) !important;
-            color: #e2e8f0;
-            border: 1px solid rgba(255, 255, 255, 0.15);
-        }
-    </style>
-</head>
+    .admin-table-light td {
+        color: #0f172a !important;
+        padding: 16px !important;
+        border-bottom: 1px solid #f1f5f9 !important;
+    }
 
-<body>
-    {{-- Start Header --}}
-    <div class="offer-bar">
-        <div class="container-max flex justify-between">
-            <span>Admin Console — Gifts & Wraps Control Center</span>
-            <a href="{{ route('home') }}">Back to Storefront</a>
-        </div>
-    </div>
-    <header class="site-header">
-        <div class="container-max header-row">
-            <a href="{{ route('home') }}" class="brand image-brand" aria-label="Gifts and Wraps home">
-                <img src="{{ asset('assets/users/images/gifts-and-wraps-logo.png') }}" alt="Gifts and Wraps" />
-            </a>
-            <div class="header-actions">
-                @auth
-                    <div class="dropdown">
-                        <button
-                            class="btn btn-sm btn-outline-custom rounded-pill px-3 dropdown-toggle d-flex align-items-center gap-2"
-                            type="button" data-bs-toggle="dropdown" aria-expanded="false">
+    .avatar-initials {
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #8e2a4e 0%, #5c1830 100%);
+        color: #ffffff;
+        font-weight: 800;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.1rem;
+    }
+</style>
+@endpush
 
-                            <i class="fa-solid fa-circle-user"></i>
-                            <span>{{ Str::limit(auth()->user()->name, 12) }}</span>
-                        </button>
-                        <ul class="dropdown-menu dropdown-menu-end shadow border-0 rounded-3 mt-2">
-                            <li>
-                                <a class="dropdown-item py-2" href="{{ route('dashboard') }}">
-                                    <i class="fa-solid fa-gauge me-2 text-primary"></i>Dashboard
-                                </a>
-                            </li>
-                            <li>
-                                <a class="dropdown-item py-2" href="{{ route('profile.edit') }}">
-                                    <i class="fa-solid fa-user-pen me-2 text-success"></i>Profile
-                                </a>
-                            </li>
-                            <li>
-                                <hr class="dropdown-divider">
-                            </li>
-                            <li>
-                                <form method="POST" action="{{ route('logout') }}">
-                                    @csrf
-                                    <button type="submit" class="dropdown-item py-2 text-danger">
-                                        <i class="fa-solid fa-power-off me-2"></i>Logout
-                                    </button>
-                                </form>
-                            </li>
-                        </ul>
-                    </div>
-                @endauth
-            </div>
-        </div>
-        <nav class="main-nav">
-            <div class="container-max">
-                <a class="nav-link {{ request()->routeIs('home') ? 'active' : '' }}" href="{{ route('home') }}">Storefront</a>
-                <a class="nav-link {{ request()->routeIs('products.*') ? 'active' : '' }}" href="{{ route('products.index') }}">Products</a>
-                <a class="nav-link {{ request()->routeIs('categories.*') ? 'active' : '' }}" href="{{ route('categories.index') }}">Categories</a>
-                <a class="nav-link {{ request()->routeIs('admin.orders.*') ? 'active' : '' }}" href="{{ route('admin.orders.index') }}">Manage Orders</a>
-                <a class="nav-link {{ request()->routeIs('admin.reports.*') ? 'active' : '' }}" href="{{ route('admin.reports.index') }}">Reports</a>
-                <a class="nav-link {{ request()->routeIs('admin.users.*') ? 'active' : '' }}" href="{{ route('admin.users.index') }}">Users & Permissions</a>
-            </div>
-        </nav>
-    </header>
-    {{-- End Header --}}
-
-    <main>
-        <section class="page-hero">
-            <div class="container-max">
-                <div class="eyebrow">Access Control</div>
-                <h1 class="page-title">User & Permission Management</h1>
-            </div>
-        </section>
-
-        <section class="page-wrap">
-            <div class="container-max">
-
-                <!-- Notifications -->
-                @if(session('success'))
-                    <div class="alert alert-success alert-dismissible fade show" role="alert">
-                        <i class="fa-solid fa-circle-check me-2"></i> {{ session('success') }}
-                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                    </div>
-                @endif
-                @if(session('error'))
-                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
-                        <i class="fa-solid fa-triangle-exclamation me-2"></i> {{ session('error') }}
-                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                    </div>
-                @endif
-
-                <!-- Top Action Bar -->
-                <div class="panel mb-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
-                    <div>
-                        <h4 class="text-light fw-bold mb-1"><i class="fa-solid fa-users-gear me-2 text-pink-400"></i> Users & Access Roles</h4>
-                        <p class="text-muted small mb-0">Create users, assign roles (Admin/Customer), and grant custom permissions.</p>
-                    </div>
-                    <div class="d-flex flex-wrap gap-2">
-                        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#createUserModal">
-                            <i class="fa-solid fa-user-plus me-1"></i> Add New User
-                        </button>
-                        <button type="button" class="btn btn-outline-custom" data-bs-toggle="modal" data-bs-target="#createRoleModal">
-                            <i class="fa-solid fa-shield-halved me-1"></i> Add Role
-                        </button>
-                        <button type="button" class="btn btn-outline-secondary text-light" data-bs-toggle="modal" data-bs-target="#createPermissionModal">
-                            <i class="fa-solid fa-key me-1"></i> Add Permission
-                        </button>
+@section('content')
+<section class="page-wrap py-5">
+    <div class="container-max">
+        <!-- Hero Banner Header -->
+        <div class="hero-banner-admin p-4 p-md-5 mb-5 text-white">
+            <div class="row align-items-center">
+                <div class="col-lg-8">
+                    <span class="badge bg-white/20 text-white border border-white/30 px-3.5 py-2 rounded-pill mb-3 inline-block font-bold">
+                        <i class="fa-solid fa-user-shield text-amber-300 me-1"></i> Admin Security Center
+                    </span>
+                    <h1 class="text-4xl lg:text-5xl font-extrabold text-white mb-2 leading-tight">
+                        User & Permission Control
+                    </h1>
+                    <p class="text-slate-100 text-lg mb-0 font-medium max-w-2xl">
+                        Manage store administrators, staff roles, customer access levels, and fine-grained system permissions.
+                    </p>
+                </div>
+                <div class="col-lg-4 text-lg-end mt-4 mt-lg-0">
+                    <div class="d-inline-flex flex-column align-items-lg-end">
+                        <span class="text-3xl font-black text-amber-300 mb-1">{{ $users->total() }}</span>
+                        <span class="text-slate-200 text-sm font-semibold uppercase tracking-wider">Registered System Users</span>
                     </div>
                 </div>
+            </div>
+        </div>
 
-                <div class="row g-4 mb-4">
-                    <!-- Roles Overview Card -->
-                    <div class="col-lg-4">
-                        <div class="panel h-100">
-                            <h5 class="text-light fw-bold mb-3"><i class="fa-solid fa-shield-halved text-pink-400 me-2"></i> System Roles</h5>
-                            <div class="d-flex flex-column gap-3">
-                                @foreach($roles as $role)
-                                    <div style="background: rgba(255,255,255,0.05); padding: 14px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.1);">
-                                        <div class="d-flex justify-content-between align-items-center mb-1">
-                                            <span class="badge {{ $role->name == 'admin' ? 'badge-role-admin' : 'badge-role-customer' }} px-3 py-1 text-uppercase">
-                                                {{ $role->name }}
-                                            </span>
-                                            <small class="text-muted">{{ $role->permissions->count() }} permissions</small>
-                                        </div>
-                                        <div class="d-flex flex-wrap gap-1 mt-2">
-                                            @forelse($role->permissions as $perm)
-                                                <span class="badge badge-permission small">{{ $perm->name }}</span>
-                                            @empty
-                                                <span class="text-muted small italic">No specific permissions</span>
-                                            @endforelse
-                                        </div>
-                                    </div>
-                                @endforeach
-                            </div>
-                        </div>
-                    </div>
+        <!-- System Notifications -->
+        @if(session('success'))
+            <div class="alert alert-success border-0 shadow-sm rounded-2xl p-4 mb-4 d-flex align-items-center gap-3" style="background: #ecfdf5; border-left: 5px solid #10b981 !important;">
+                <i class="fa-solid fa-circle-check text-emerald-600 fs-4"></i>
+                <span class="text-emerald-900 font-bold mb-0">{{ session('success') }}</span>
+            </div>
+        @endif
+        @if(session('error'))
+            <div class="alert alert-danger border-0 shadow-sm rounded-2xl p-4 mb-4 d-flex align-items-center gap-3" style="background: #fef2f2; border-left: 5px solid #ef4444 !important;">
+                <i class="fa-solid fa-triangle-exclamation text-rose-600 fs-4"></i>
+                <span class="text-rose-900 font-bold mb-0">{{ session('error') }}</span>
+            </div>
+        @endif
 
-                    <!-- Users Listing Table -->
-                    <div class="col-lg-8">
-                        <div class="panel h-100">
-                            <h5 class="text-light fw-bold mb-3"><i class="fa-solid fa-list-check text-pink-400 me-2"></i> All Registered Users</h5>
-                            <div class="table-responsive">
-                                <table class="table table-dark table-hover align-middle mb-0">
-                                    <thead class="table-secondary">
-                                        <tr>
-                                            <th>User Details</th>
-                                            <th>Assigned Roles</th>
-                                            <th>Direct Permissions</th>
-                                            <th class="text-end">Actions</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        @forelse($users as $u)
-                                            <tr>
-                                                <td>
-                                                    <b class="text-light d-block">{{ $u->name }}</b>
-                                                    <small class="text-muted">{{ $u->email }}</small>
-                                                </td>
-                                                <td>
-                                                    @forelse($u->roles as $r)
-                                                        <span class="badge {{ $r->name == 'admin' ? 'badge-role-admin' : 'badge-role-customer' }} me-1">
-                                                            {{ strtoupper($r->name) }}
-                                                        </span>
-                                                    @empty
-                                                        <span class="badge bg-secondary">No Role</span>
-                                                    @endforelse
-                                                </td>
-                                                <td>
-                                                    @forelse($u->permissions as $p)
-                                                        <span class="badge badge-permission me-1">{{ $p->name }}</span>
-                                                    @empty
-                                                        <span class="text-muted small">-</span>
-                                                    @endforelse
-                                                </td>
-                                                <td class="text-end">
-                                                    <div class="d-flex justify-content-end gap-2">
-                                                        <button type="button" class="btn btn-sm btn-outline-custom" data-bs-toggle="modal" data-bs-target="#editUserRolesModal{{ $u->id }}">
-                                                            <i class="fa-solid fa-user-pen"></i> Assign
-                                                        </button>
-                                                        @if(auth()->id() !== $u->id)
-                                                            <form action="{{ route('admin.users.destroy', $u->id) }}" method="POST" onsubmit="return confirm('Are you sure you want to delete user {{ $u->name }}?')">
-                                                                @csrf
-                                                                @method('DELETE')
-                                                                <button type="submit" class="btn btn-sm btn-outline-danger">
-                                                                    <i class="fa-solid fa-trash"></i>
-                                                                </button>
-                                                            </form>
-                                                        @endif
-                                                    </div>
-                                                </td>
-                                            </tr>
-                                        @empty
-                                            <tr>
-                                                <td colspan="4" class="text-center py-4 text-muted">No users found.</td>
-                                            </tr>
-                                        @endforelse
-                                    </tbody>
-                                </table>
-                            </div>
+        <!-- Action Bar -->
+        <div class="admin-card-luxury mb-4 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+            <div>
+                <h4 class="text-slate-900 font-extrabold mb-1">
+                    <i class="fa-solid fa-users-gear text-pink-700 me-2"></i> Access Management Console
+                </h4>
+                <p class="text-slate-500 small mb-0 font-medium">Add new store accounts, define new access roles, or create granular security permissions.</p>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <button type="button" class="btn btn-gradient px-4 py-2.5 rounded-full font-bold shadow" data-bs-toggle="modal" data-bs-target="#createUserModal">
+                    <i class="fa-solid fa-user-plus me-1.5"></i> Add New User
+                </button>
+                <button type="button" class="btn btn-outline-custom px-4 py-2.5 rounded-full font-bold" data-bs-toggle="modal" data-bs-target="#createRoleModal">
+                    <i class="fa-solid fa-shield-halved me-1.5"></i> Add Role
+                </button>
+                <button type="button" class="btn btn-light border border-slate-300 text-slate-800 px-4 py-2.5 rounded-full font-bold" data-bs-toggle="modal" data-bs-target="#createPermissionModal">
+                    <i class="fa-solid fa-key me-1.5"></i> Add Permission
+                </button>
+            </div>
+        </div>
 
-                            @if($users->hasPages())
-                                <div class="mt-3">
-                                    {{ $users->links() }}
+        <div class="row g-4 lg:g-5">
+            <!-- Left Side: Roles Overview Card -->
+            <div class="col-lg-4">
+                <div class="admin-card-luxury h-100">
+                    <h5 class="text-slate-900 font-extrabold mb-3 pb-2 border-bottom border-slate-200">
+                        <i class="fa-solid fa-shield-halved text-pink-700 me-2"></i> Configured Roles
+                    </h5>
+                    <div class="d-flex flex-column gap-3">
+                        @foreach($roles as $role)
+                            <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span class="badge {{ $role->name == 'admin' ? 'badge-role-admin' : 'badge-role-customer' }} uppercase">
+                                        {{ $role->name }}
+                                    </span>
+                                    <span class="text-slate-500 font-bold small">{{ $role->permissions->count() }} Perms</span>
                                 </div>
-                            @endif
-                        </div>
+                                <div class="d-flex flex-wrap gap-1 mt-2">
+                                    @forelse($role->permissions as $perm)
+                                        <span class="badge badge-permission-pill">{{ $perm->name }}</span>
+                                    @empty
+                                        <span class="text-slate-400 small italic font-medium">No direct permissions assigned</span>
+                                    @endforelse
+                                </div>
+                            </div>
+                        @endforeach
                     </div>
                 </div>
-
             </div>
-        </section>
-    </main>
 
-    <!-- Modals Section (Placed outside table for valid DOM structure) -->
-
-    <!-- Edit User Roles & Permissions Modals -->
-    @foreach($users as $u)
-        <div class="modal fade" id="editUserRolesModal{{ $u->id }}" tabindex="-1" aria-hidden="true">
-            <div class="modal-dialog modal-dialog-centered">
-                <div class="modal-content bg-dark text-light border border-secondary">
-                    <div class="modal-header border-secondary">
-                        <h5 class="modal-title fw-bold"><i class="fa-solid fa-user-shield me-2 text-pink-400"></i> Manage Access for {{ $u->name }}</h5>
-                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            <!-- Right Side: Registered Users Listing Table -->
+            <div class="col-lg-8">
+                <div class="admin-card-luxury h-100">
+                    <h5 class="text-slate-900 font-extrabold mb-3 pb-2 border-bottom border-slate-200">
+                        <i class="fa-solid fa-users text-pink-700 me-2"></i> All Registered Accounts
+                    </h5>
+                    <div class="table-responsive rounded-2xl overflow-hidden border border-slate-200">
+                        <table class="table admin-table-light align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>User Profile</th>
+                                    <th>Assigned Role</th>
+                                    <th>Custom Permissions</th>
+                                    <th class="text-end">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @forelse($users as $u)
+                                    <tr>
+                                        <td>
+                                            <div class="d-flex align-items-center gap-3">
+                                                <div class="avatar-initials">
+                                                    {{ strtoupper(substr($u->name, 0, 1)) }}
+                                                </div>
+                                                <div>
+                                                    <b class="text-slate-900 font-extrabold fs-6 d-block">{{ $u->name }}</b>
+                                                    <span class="text-slate-500 small font-medium">{{ $u->email }}</span>
+                                                    @if($u->phone)
+                                                        <small class="text-slate-400 d-block"><i class="fa-solid fa-phone me-1"></i>{{ $u->phone }}</small>
+                                                    @endif
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            @forelse($u->roles as $r)
+                                                <span class="badge {{ $r->name == 'admin' ? 'badge-role-admin' : 'badge-role-customer' }}">
+                                                    {{ strtoupper($r->name) }}
+                                                </span>
+                                            @empty
+                                                <span class="badge bg-slate-200 text-slate-700 font-semibold">No Role</span>
+                                            @endforelse
+                                        </td>
+                                        <td>
+                                            @forelse($u->permissions as $p)
+                                                <span class="badge badge-permission-pill me-1 mb-1">{{ $p->name }}</span>
+                                            @empty
+                                                <span class="text-slate-400 small font-medium">-</span>
+                                            @endforelse
+                                        </td>
+                                        <td class="text-end">
+                                            <div class="d-flex justify-content-end gap-2">
+                                                <button type="button" class="btn btn-sm btn-outline-custom rounded-pill px-3 font-bold" data-bs-toggle="modal" data-bs-target="#editUserRolesModal{{ $u->id }}">
+                                                    <i class="fa-solid fa-user-pen me-1"></i> Assign
+                                                </button>
+                                                @if(auth()->id() !== $u->id)
+                                                    <form action="{{ route('admin.users.destroy', $u->id) }}" method="POST" onsubmit="return confirm('Are you sure you want to delete user account {{ $u->name }}?')">
+                                                        @csrf
+                                                        @method('DELETE')
+                                                        <button type="submit" class="btn btn-sm btn-outline-danger rounded-circle p-2" title="Delete User">
+                                                            <i class="fa-solid fa-trash-can"></i>
+                                                        </button>
+                                                    </form>
+                                                @endif
+                                            </div>
+                                        </td>
+                                    </tr>
+                                @empty
+                                    <tr>
+                                        <td colspan="4" class="text-center py-5 text-slate-400 font-medium">No system users found.</td>
+                                    </tr>
+                                @endforelse
+                            </tbody>
+                        </table>
                     </div>
-                    <form action="{{ route('admin.users.update-roles', $u->id) }}" method="POST">
-                        @csrf
-                        @method('PATCH')
-                        <div class="modal-body text-start">
-                            <label class="form-label text-light fw-semibold mb-2">Assign Roles:</label>
-                            <div class="d-flex flex-column gap-2 mb-4">
-                                @foreach($roles as $r)
-                                    <div class="form-check">
-                                        <input class="form-check-input" type="checkbox" name="roles[]" value="{{ $r->name }}" id="role_{{ $u->id }}_{{ $r->id }}" {{ $u->hasRole($r->name) ? 'checked' : '' }}>
-                                        <label class="form-check-label text-light" for="role_{{ $u->id }}_{{ $r->id }}">
-                                            <span class="badge {{ $r->name == 'admin' ? 'badge-role-admin' : 'badge-role-customer' }}">{{ strtoupper($r->name) }}</span>
-                                        </label>
-                                    </div>
-                                @endforeach
-                            </div>
 
-                            <label class="form-label text-light fw-semibold mb-2">Direct Custom Permissions:</label>
-                            <div class="d-flex flex-column gap-2 mb-3">
-                                @foreach($permissions as $p)
-                                    <div class="form-check">
-                                        <input class="form-check-input" type="checkbox" name="permissions[]" value="{{ $p->name }}" id="perm_{{ $u->id }}_{{ $p->id }}" {{ $u->hasDirectPermission($p->name) ? 'checked' : '' }}>
-                                        <label class="form-check-label text-slate-300 small" for="perm_{{ $u->id }}_{{ $p->id }}">
-                                            {{ $p->name }}
-                                        </label>
-                                    </div>
-                                @endforeach
-                            </div>
+                    @if($users->hasPages())
+                        <div class="mt-4 d-flex justify-content-center">
+                            {{ $users->links() }}
                         </div>
-                        <div class="modal-footer border-secondary">
-                            <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
-                            <button type="submit" class="btn btn-gradient btn-sm px-4">Save Permissions</button>
-                        </div>
-                    </form>
+                    @endif
                 </div>
             </div>
         </div>
-    @endforeach
+    </div>
+</section>
 
-    <!-- Create User Modal -->
-    <div class="modal fade" id="createUserModal" tabindex="-1" aria-hidden="true">
+<!-- Modals -->
+
+<!-- Edit User Roles & Permissions Modals -->
+@foreach($users as $u)
+    <div class="modal fade" id="editUserRolesModal{{ $u->id }}" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content bg-dark text-light border border-secondary">
-                <div class="modal-header border-secondary">
-                    <h5 class="modal-title fw-bold"><i class="fa-solid fa-user-plus me-2 text-pink-400"></i> Add New User</h5>
+            <div class="modal-content rounded-3xl border-0 shadow-2xl overflow-hidden" style="background: #ffffff; color: #0f172a;">
+                <div class="modal-header border-bottom border-slate-200 p-4" style="background: linear-gradient(135deg, #5c1830 0%, #8e2a4e 100%);">
+                    <h5 class="modal-title font-extrabold text-white fs-5">
+                        <i class="fa-solid fa-user-shield me-2 text-amber-300"></i> Manage Access: {{ $u->name }}
+                    </h5>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
-                <form action="{{ route('admin.users.store') }}" method="POST">
+                <form action="{{ route('admin.users.update-roles', $u->id) }}" method="POST">
                     @csrf
-                    <div class="modal-body">
-                        <div class="mb-3">
-                            <label class="form-label small text-muted">Full Name</label>
-                            <input type="text" name="name" required placeholder="John Doe" class="form-control bg-white text-dark border-0 shadow-sm">
+                    @method('PATCH')
+                    <div class="modal-body p-4 text-start">
+                        <label class="form-label text-slate-800 font-extrabold mb-2">Assign System Roles:</label>
+                        <div class="d-flex flex-column gap-2 mb-4 p-3 rounded-2xl bg-slate-50 border border-slate-200">
+                            @foreach($roles as $r)
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="roles[]" value="{{ $r->name }}" id="role_{{ $u->id }}_{{ $r->id }}" {{ $u->hasRole($r->name) ? 'checked' : '' }}>
+                                    <label class="form-check-label text-slate-800 font-bold" for="role_{{ $u->id }}_{{ $r->id }}">
+                                        <span class="badge {{ $r->name == 'admin' ? 'badge-role-admin' : 'badge-role-customer' }}">{{ strtoupper($r->name) }}</span>
+                                    </label>
+                                </div>
+                            @endforeach
                         </div>
-                        <div class="mb-3">
-                            <label class="form-label small text-muted">Email Address</label>
-                            <input type="email" name="email" required placeholder="user@example.com" class="form-control bg-white text-dark border-0 shadow-sm">
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label small text-muted">Password</label>
-                            <input type="password" name="password" required placeholder="Minimum 8 characters" class="form-control bg-white text-dark border-0 shadow-sm">
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label small text-muted">Assign Initial Role</label>
-                            <select name="role" class="form-select bg-white text-dark border-0 shadow-sm">
-                                @foreach($roles as $r)
-                                    <option value="{{ $r->name }}">{{ strtoupper($r->name) }}</option>
-                                @endforeach
-                            </select>
+
+                        <label class="form-label text-slate-800 font-extrabold mb-2">Direct Security Permissions:</label>
+                        <div class="d-flex flex-column gap-2 mb-3 p-3 rounded-2xl bg-slate-50 border border-slate-200">
+                            @foreach($permissions as $p)
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="permissions[]" value="{{ $p->name }}" id="perm_{{ $u->id }}_{{ $p->id }}" {{ $u->hasDirectPermission($p->name) ? 'checked' : '' }}>
+                                    <label class="form-check-label text-slate-700 font-semibold small" for="perm_{{ $u->id }}_{{ $p->id }}">
+                                        {{ $p->name }}
+                                    </label>
+                                </div>
+                            @endforeach
                         </div>
                     </div>
-                    <div class="modal-footer border-secondary">
-                        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
-                        <button type="submit" class="btn btn-gradient btn-sm px-4">Create User</button>
+                    <div class="modal-footer border-top border-slate-200 p-3.5 bg-slate-50">
+                        <button type="button" class="btn btn-light rounded-full px-4 font-bold" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-gradient rounded-full px-5 font-bold shadow-md">Save Changes</button>
                     </div>
                 </form>
             </div>
         </div>
     </div>
+@endforeach
 
-    <!-- Create Role Modal -->
-    <div class="modal fade" id="createRoleModal" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content bg-dark text-light border border-secondary">
-                <div class="modal-header border-secondary">
-                    <h5 class="modal-title fw-bold"><i class="fa-solid fa-shield-halved me-2 text-pink-400"></i> Create New Role</h5>
-                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <form action="{{ route('admin.roles.store') }}" method="POST">
-                    @csrf
-                    <div class="modal-body">
-                        <div class="mb-3">
-                            <label class="form-label small text-muted">Role Name</label>
-                            <input type="text" name="name" required placeholder="e.g. manager, editor" class="form-control bg-white text-dark border-0 shadow-sm">
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label small text-muted">Assign Initial Permissions</label>
-                            <div class="d-flex flex-column gap-2">
-                                @foreach($permissions as $p)
-                                    <div class="form-check">
-                                        <input class="form-check-input" type="checkbox" name="permissions[]" value="{{ $p->name }}" id="new_role_perm_{{ $p->id }}">
-                                        <label class="form-check-label text-slate-300 small" for="new_role_perm_{{ $p->id }}">
-                                            {{ $p->name }}
-                                        </label>
-                                    </div>
-                                @endforeach
-                            </div>
-                        </div>
-                    </div>
-                    <div class="modal-footer border-secondary">
-                        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
-                        <button type="submit" class="btn btn-gradient btn-sm px-4">Create Role</button>
-                    </div>
-                </form>
+<!-- Create User Modal -->
+<div class="modal fade" id="createUserModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-3xl border-0 shadow-2xl overflow-hidden" style="background: #ffffff; color: #0f172a;">
+            <div class="modal-header border-bottom border-slate-200 p-4" style="background: linear-gradient(135deg, #5c1830 0%, #8e2a4e 100%);">
+                <h5 class="modal-title font-extrabold text-white fs-5">
+                    <i class="fa-solid fa-user-plus me-2 text-amber-300"></i> Add New User Account
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
+            <form action="{{ route('admin.users.store') }}" method="POST">
+                @csrf
+                <div class="modal-body p-4">
+                    <div class="mb-3">
+                        <label class="form-label font-bold text-slate-800 small mb-1">Full Name</label>
+                        <input type="text" name="name" required placeholder="John Doe" class="form-control rounded-xl border-slate-300 p-2.5 font-semibold text-slate-900">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label font-bold text-slate-800 small mb-1">Email Address</label>
+                        <input type="email" name="email" required placeholder="user@example.com" class="form-control rounded-xl border-slate-300 p-2.5 font-semibold text-slate-900">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label font-bold text-slate-800 small mb-1">Password</label>
+                        <input type="password" name="password" required placeholder="Minimum 8 characters" class="form-control rounded-xl border-slate-300 p-2.5 font-semibold text-slate-900">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label font-bold text-slate-800 small mb-1">Assign Initial Role</label>
+                        <select name="role" class="form-select rounded-xl border-slate-300 p-2.5 font-bold text-slate-900">
+                            @foreach($roles as $r)
+                                <option value="{{ $r->name }}">{{ strtoupper($r->name) }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer border-top border-slate-200 p-3.5 bg-slate-50">
+                    <button type="button" class="btn btn-light rounded-full px-4 font-bold" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-gradient rounded-full px-5 font-bold shadow-md">Create User</button>
+                </div>
+            </form>
         </div>
     </div>
+</div>
 
-    <!-- Create Permission Modal -->
-    <div class="modal fade" id="createPermissionModal" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content bg-dark text-light border border-secondary">
-                <div class="modal-header border-secondary">
-                    <h5 class="modal-title fw-bold"><i class="fa-solid fa-key me-2 text-pink-400"></i> Create New Permission</h5>
-                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <form action="{{ route('admin.permissions.store') }}" method="POST">
-                    @csrf
-                    <div class="modal-body">
-                        <div class="mb-3">
-                            <label class="form-label small text-muted">Permission Name</label>
-                            <input type="text" name="name" required placeholder="e.g. create products, delete reviews" class="form-control bg-white text-dark border-0 shadow-sm">
+<!-- Create Role Modal -->
+<div class="modal fade" id="createRoleModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-3xl border-0 shadow-2xl overflow-hidden" style="background: #ffffff; color: #0f172a;">
+            <div class="modal-header border-bottom border-slate-200 p-4" style="background: linear-gradient(135deg, #5c1830 0%, #8e2a4e 100%);">
+                <h5 class="modal-title font-extrabold text-white fs-5">
+                    <i class="fa-solid fa-shield-halved me-2 text-amber-300"></i> Create New Role
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form action="{{ route('admin.roles.store') }}" method="POST">
+                @csrf
+                <div class="modal-body p-4">
+                    <div class="mb-3">
+                        <label class="form-label font-bold text-slate-800 small mb-1">Role Name</label>
+                        <input type="text" name="name" required placeholder="e.g. manager, editor" class="form-control rounded-xl border-slate-300 p-2.5 font-semibold text-slate-900">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label font-bold text-slate-800 small mb-1">Assign Initial Permissions</label>
+                        <div class="d-flex flex-column gap-2 p-3 rounded-2xl bg-slate-50 border border-slate-200">
+                            @foreach($permissions as $p)
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="permissions[]" value="{{ $p->name }}" id="new_role_perm_{{ $p->id }}">
+                                    <label class="form-check-label text-slate-700 font-semibold small" for="new_role_perm_{{ $p->id }}">
+                                        {{ $p->name }}
+                                    </label>
+                                </div>
+                            @endforeach
                         </div>
                     </div>
-                    <div class="modal-footer border-secondary">
-                        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
-                        <button type="submit" class="btn btn-gradient btn-sm px-4">Create Permission</button>
-                    </div>
-                </form>
-            </div>
+                </div>
+                <div class="modal-footer border-top border-slate-200 p-3.5 bg-slate-50">
+                    <button type="button" class="btn btn-light rounded-full px-4 font-bold" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-gradient rounded-full px-5 font-bold shadow-md">Create Role</button>
+                </div>
+            </form>
         </div>
     </div>
+</div>
 
-    {{-- Start Footer --}}
-    <footer>
-        <div class="container-max footer-grid">
-            <div>
-                <a class="brand image-brand footer-image-brand" href="{{ route('home') }}">
-                    <img src="{{ asset('assets/users/images/gifts-and-wraps-logo.png') }}" alt="Gifts and Wraps" />
-                </a>
-                <p>Beautiful gifts for beautiful moments—curated, personalized and delivered with care.</p>
+<!-- Create Permission Modal -->
+<div class="modal fade" id="createPermissionModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-3xl border-0 shadow-2xl overflow-hidden" style="background: #ffffff; color: #0f172a;">
+            <div class="modal-header border-bottom border-slate-200 p-4" style="background: linear-gradient(135deg, #5c1830 0%, #8e2a4e 100%);">
+                <h5 class="modal-title font-extrabold text-white fs-5">
+                    <i class="fa-solid fa-key me-2 text-amber-300"></i> Create New Permission
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
-            <div>
-                <h4>Explore</h4>
-                <a href="{{ route('products.index') }}">All Gifts</a>
-                <a href="{{ route('categories.index') }}">Categories</a>
-            </div>
-            <div>
-                <h4>Customer Care</h4>
-                <a href="{{ route('orders.index') }}">My Orders</a>
-            </div>
-            <div>
-                <h4>Stay in the loop</h4>
-                <p>Get gift ideas and exclusive offers.</p>
-                <form data-newsletter class="newsletter">
-                    <input required type="email" placeholder="Email address" />
-                    <button type="submit">Join</button>
-                </form>
-            </div>
+            <form action="{{ route('admin.permissions.store') }}" method="POST">
+                @csrf
+                <div class="modal-body p-4">
+                    <div class="mb-3">
+                        <label class="form-label font-bold text-slate-800 small mb-1">Permission Name</label>
+                        <input type="text" name="name" required placeholder="e.g. create products, delete reviews" class="form-control rounded-xl border-slate-300 p-2.5 font-semibold text-slate-900">
+                    </div>
+                </div>
+                <div class="modal-footer border-top border-slate-200 p-3.5 bg-slate-50">
+                    <button type="button" class="btn btn-light rounded-full px-4 font-bold" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-gradient rounded-full px-5 font-bold shadow-md">Create Permission</button>
+                </div>
+            </form>
         </div>
-        <div class="copyright">© 2026 Gifts and Wraps. All rights reserved.</div>
-    </footer>
-    {{-- End Footer --}}
-
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="{{ asset('assets/users/js/app.js') }}"></script>
-</body>
-
-</html>
+    </div>
+</div>
+@endsection
