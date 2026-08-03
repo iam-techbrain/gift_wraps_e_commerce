@@ -73,4 +73,9 @@ class Product extends Model
     {
         return $this->sale_price ?? $this->price;
     }
+
+    public function categorynew()
+    {
+        return $this->belongsTo(Category::class, 'category_id', 'id');
+    }
 }

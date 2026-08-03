@@ -11,6 +11,9 @@ use App\Http\Controllers\AdminOrderController;
 use App\Http\Controllers\AdminUserController;
 use App\Http\Controllers\WishlistController;
 use App\Http\Controllers\RazorpayController;
+use App\Http\Controllers\AdminDashboardController;
+use App\Http\Controllers\CategoriesController;
+use App\Http\Controllers\ProductlistingController;
 use App\Models\Product;
 use App\Models\Category;
 use Illuminate\Support\Facades\Route;
@@ -93,4 +96,28 @@ Route::middleware('auth')->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
 
-require __DIR__.'/auth.php';
+
+// Admin Dashboard
+Route::get('/admin-dashboard', [AdminDashboardController::class, 'AdminDashboard'])->name('admin.dashboard');
+
+// categories
+Route::get('categories-view', [CategoriesController::class, 'Categoriesview'])->name('categories.view');
+
+Route::get('categories-add', [CategoriesController::class, 'CategoriesAdd'])->name('categories.add');
+
+Route::post('category-Store', [CategoriesController::class, 'CategorieStore'])->name('category.store');
+
+Route::get('category-edit-{id}', [CategoriesController::class, 'CategorieEdit'])->name('category.edit');
+
+Route::post('category-update/{id}', [CategoriesController::class, 'CategorieUpdate'])->name('category.update');
+
+
+// Product Listing
+Route::get('product-view', [ProductlistingController::class, 'Productview'])->name('product.view');
+
+Route::get('product-add', [ProductlistingController::class, 'ProductAdd'])->name('product.add');
+Route::post('product-Store', [ProductlistingController::class, 'ProductStore'])->name('product.store');
+Route::get('product-edit-{id}', [ProductlistingController::class, 'ProductEdit'])->name('product.edit');
+Route::post('product-update/{id}', [ProductlistingController::class, 'ProductUpdate'])->name('product.update');
+
+require __DIR__ . '/auth.php';
