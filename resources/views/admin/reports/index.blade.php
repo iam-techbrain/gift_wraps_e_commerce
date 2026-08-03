@@ -1,41 +1,70 @@
 @extends('layouts.store')
 
-@section('title', 'Admin Sales & Order Reports - Gift Wraps')
+@section('title', 'Sales & Order Reports | Admin - Gifts and Wraps')
 
-@section('styles')
+@push('styles')
 <style>
-    .report-card {
-        background: rgba(30, 41, 59, 0.8);
-        border: 1px solid rgba(255, 255, 255, 0.1);
-        border-radius: 16px;
-        padding: 24px;
-        transition: all 0.3s ease;
+    .admin-card-luxury {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        border: 1px solid #e2e8f0 !important;
+        border-radius: 24px !important;
+        padding: 24px !important;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05) !important;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
     }
-    .report-card:hover {
-        border-color: rgba(236, 72, 153, 0.4);
-        transform: translateY(-4px);
-        box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+
+    .hero-banner-admin {
+        background: linear-gradient(135deg, rgba(92, 24, 48, 0.92) 0%, rgba(142, 42, 78, 0.92) 100%), url('https://images.unsplash.com/photo-1549465220-1a8b9238cd48?auto=format&fit=crop&w=1600&q=80');
+        background-size: cover;
+        background-position: center;
+        border-radius: 28px;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        box-shadow: 0 15px 35px rgba(142, 42, 78, 0.2);
     }
-    .kpi-icon {
-        width: 52px;
-        height: 52px;
-        border-radius: 14px;
+
+    .kpi-icon-luxury {
+        width: 56px;
+        height: 56px;
+        border-radius: 18px;
         display: flex;
         align-items: center;
         justify-content: center;
-        font-size: 1.5rem;
+        font-size: 1.4rem;
     }
-    .bg-icon-primary { background: rgba(236, 72, 153, 0.2); color: #ec4899; }
-    .bg-icon-success { background: rgba(16, 185, 129, 0.2); color: #10b981; }
-    .bg-icon-warning { background: rgba(245, 158, 11, 0.2); color: #f59e0b; }
-    .bg-icon-info { background: rgba(59, 130, 246, 0.2); color: #3b82f6; }
-    .bg-icon-purple { background: rgba(139, 92, 246, 0.2); color: #8b5cf6; }
 
-    .filter-box {
-        background: rgba(15, 23, 42, 0.9);
-        border: 1px solid rgba(255, 255, 255, 0.1);
-        border-radius: 16px;
-        padding: 20px;
+    .kpi-icon-rose { background: #fdf2f8; color: #8e2a4e; }
+    .kpi-icon-emerald { background: #ecfdf5; color: #10b981; }
+    .kpi-icon-amber { background: #fffbeb; color: #f59e0b; }
+    .kpi-icon-purple { background: #f3e8ff; color: #8b5cf6; }
+
+    .table-luxury-admin {
+        color: #0f172a !important;
+    }
+
+    .table-luxury-admin thead th {
+        background: #0f172a !important;
+        color: #ffffff !important;
+        font-weight: 800;
+        text-transform: uppercase;
+        font-size: 0.75rem;
+        letter-spacing: 0.5px;
+        padding: 16px 20px;
+        border: none;
+    }
+
+    .table-luxury-admin tbody tr {
+        transition: background-color 0.2s ease;
+        border-bottom: 1px solid #f1f5f9;
+    }
+
+    .table-luxury-admin tbody tr:hover {
+        background-color: #f8fafc !important;
+    }
+
+    .table-luxury-admin td {
+        padding: 16px 20px;
+        vertical-align: middle;
     }
 
     @media print {
@@ -43,380 +72,406 @@
             display: none !important;
         }
         body {
-            background: #fff !important;
-            color: #000 !important;
+            background: #ffffff !important;
+            color: #000000 !important;
         }
-        .report-card, .glass-card, .filter-box {
-            background: #fff !important;
-            color: #000 !important;
-            border: 1px solid #ccc !important;
+        .admin-card-luxury, .hero-banner-admin {
+            background: #ffffff !important;
+            color: #000000 !important;
+            border: 1px solid #cbd5e1 !important;
             box-shadow: none !important;
         }
-        .table-dark {
-            background: #fff !important;
-            color: #000 !important;
-        }
-        .table-dark td, .table-dark th {
-            color: #000 !important;
-            border-color: #ddd !important;
+        .table-luxury-admin thead th {
+            background: #1e293b !important;
+            color: #ffffff !important;
         }
     }
 </style>
-@endsection
+@endpush
 
 @section('content')
-<div class="container py-4">
-    <!-- Header Title & Print Action -->
-    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
-        <div>
-            <span class="badge-custom mb-2 d-inline-block">Management Console</span>
-            <h2 class="fw-bold text-light mb-1">
-                <i class="fa-solid fa-chart-line text-pink-500 me-2"></i> Admin Sales & Order Reports
-            </h2>
-            <p class="text-muted mb-0">Detailed insights into overall store performance, order volumes, revenue, and product analytics.</p>
-        </div>
-        <div class="d-flex gap-2 no-print">
-            <button onclick="window.print()" class="btn btn-outline-custom">
-                <i class="fa-solid fa-print me-2"></i> Print / Save PDF Report
-            </button>
-            <a href="{{ route('admin.reports.index') }}" class="btn btn-gradient">
-                <i class="fa-solid fa-rotate me-2"></i> Reset Filters
-            </a>
-        </div>
-    </div>
+<section class="page-wrap py-5">
+    <div class="container-max">
 
-    <!-- Filter Control Box -->
-    <div class="filter-box mb-4 no-print">
-        <form action="{{ route('admin.reports.index') }}" method="GET">
-            <div class="row g-3 align-items-end">
-                <div class="col-md-3">
-                    <label class="form-label text-muted small font-semibold">Date Range</label>
-                    <select name="date_range" id="date_range_select" class="form-select bg-white text-dark shadow-sm border-0" onchange="toggleCustomDates()">
-                        <option value="all" {{ $dateRange == 'all' ? 'selected' : '' }}>All Time</option>
-                        <option value="today" {{ $dateRange == 'today' ? 'selected' : '' }}>Today</option>
-                        <option value="this_week" {{ $dateRange == 'this_week' ? 'selected' : '' }}>This Week</option>
-                        <option value="this_month" {{ $dateRange == 'this_month' ? 'selected' : '' }}>This Month</option>
-                        <option value="this_year" {{ $dateRange == 'this_year' ? 'selected' : '' }}>This Year</option>
-                        <option value="custom" {{ $dateRange == 'custom' ? 'selected' : '' }}>Custom Date Range</option>
-                    </select>
+        <!-- Hero Header Banner -->
+        <div class="hero-banner-admin p-4 p-md-5 text-white mb-5">
+            <div class="row align-items-center">
+                <div class="col-lg-8">
+                    <span class="badge bg-pink-500 text-white font-bold px-3 py-1 rounded-full text-xs uppercase mb-3 inline-block">
+                        <i class="fa-solid fa-chart-line me-1"></i> Analytics Console
+                    </span>
+                    <h1 class="text-3xl lg:text-4xl font-extrabold mb-2 text-white">Sales & Performance Reports</h1>
+                    <p class="text-pink-100 font-medium mb-0 max-w-2xl">
+                        Comprehensive store analytics, revenue trends, top-selling luxury gifts, order fulfillment statistics, and financial performance.
+                    </p>
                 </div>
-
-                <div class="col-md-2 custom-date-fields" style="{{ $dateRange == 'custom' ? '' : 'display:none;' }}">
-                    <label class="form-label text-muted small font-semibold">Start Date</label>
-                    <input type="date" name="start_date" class="form-control bg-white text-dark shadow-sm border-0" value="{{ request('start_date') }}">
-                </div>
-
-                <div class="col-md-2 custom-date-fields" style="{{ $dateRange == 'custom' ? '' : 'display:none;' }}">
-                    <label class="form-label text-muted small font-semibold">End Date</label>
-                    <input type="date" name="end_date" class="form-control bg-white text-dark shadow-sm border-0" value="{{ request('end_date') }}">
-                </div>
-
-                <div class="col-md-2">
-                    <label class="form-label text-muted small font-semibold">Order Status</label>
-                    <select name="status" class="form-select bg-white text-dark shadow-sm border-0">
-                        <option value="all" {{ $statusFilter == 'all' ? 'selected' : '' }}>All Statuses</option>
-                        <option value="pending" {{ $statusFilter == 'pending' ? 'selected' : '' }}>Pending</option>
-                        <option value="processing" {{ $statusFilter == 'processing' ? 'selected' : '' }}>Processing</option>
-                        <option value="shipped" {{ $statusFilter == 'shipped' ? 'selected' : '' }}>Shipped</option>
-                        <option value="delivered" {{ $statusFilter == 'delivered' ? 'selected' : '' }}>Delivered</option>
-                        <option value="cancelled" {{ $statusFilter == 'cancelled' ? 'selected' : '' }}>Cancelled</option>
-                    </select>
-                </div>
-
-                <div class="col-md-2">
-                    <label class="form-label text-muted small font-semibold">Payment Method</label>
-                    <select name="payment_method" class="form-select bg-white text-dark shadow-sm border-0">
-                        <option value="all" {{ $paymentMethodFilter == 'all' ? 'selected' : '' }}>All Methods</option>
-                        <option value="cod" {{ $paymentMethodFilter == 'cod' ? 'selected' : '' }}>Cash on Delivery (COD)</option>
-                        <option value="stripe" {{ $paymentMethodFilter == 'stripe' ? 'selected' : '' }}>Stripe</option>
-                        <option value="razorpay" {{ $paymentMethodFilter == 'razorpay' ? 'selected' : '' }}>Razorpay</option>
-                    </select>
-                </div>
-
-                <div class="col-md-3">
-                    <label class="form-label text-muted small font-semibold">Search Customer / Order</label>
-                    <div class="input-group">
-                        <input type="text" name="search" class="form-control bg-white text-dark shadow-sm border-0" placeholder="Order #, name, phone..." value="{{ $search }}">
-                        <button type="submit" class="btn btn-gradient">
-                            <i class="fa-solid fa-filter"></i> Filter
+                <div class="col-lg-4 text-lg-end mt-4 mt-lg-0 no-print">
+                    <div class="d-flex flex-wrap justify-content-lg-end gap-2">
+                        <button onclick="window.print()" class="btn btn-light rounded-full px-4 py-3 font-bold shadow-md text-slate-800 border-0">
+                            <i class="fa-solid fa-print me-2 text-slate-600"></i> Print Report
                         </button>
+                        <a href="{{ route('admin.reports.index') }}" class="btn btn-outline-custom rounded-full px-4 py-3 font-bold text-white">
+                            <i class="fa-solid fa-rotate me-2"></i> Reset Filters
+                        </a>
                     </div>
                 </div>
             </div>
-        </form>
-    </div>
-
-    <!-- Overview KPI Cards -->
-    <div class="row g-4 mb-4">
-        <!-- Total Orders -->
-        <div class="col-xl-3 col-md-6">
-            <div class="report-card d-flex align-items-center justify-content-between">
-                <div>
-                    <span class="text-muted small font-semibold d-block mb-1">Total Orders</span>
-                    <h3 class="fw-bold text-light mb-0">{{ number_format($totalOrdersCount) }}</h3>
-                    <small class="text-emerald-400"><i class="fa-solid fa-box me-1"></i> Orders Received</small>
-                </div>
-                <div class="kpi-icon bg-icon-primary">
-                    <i class="fa-solid fa-shopping-bag"></i>
-                </div>
-            </div>
         </div>
 
-        <!-- Total Revenue -->
-        <div class="col-xl-3 col-md-6">
-            <div class="report-card d-flex align-items-center justify-content-between">
-                <div>
-                    <span class="text-muted small font-semibold d-block mb-1">Total Revenue / Sales</span>
-                    <h3 class="fw-bold text-pink-400 mb-0">₹{{ number_format($totalRevenue, 2) }}</h3>
-                    <small class="text-muted"><i class="fa-solid fa-circle-check me-1 text-emerald-400"></i> Excl. Cancelled</small>
-                </div>
-                <div class="kpi-icon bg-icon-success">
-                    <i class="fa-solid fa-indian-rupee-sign"></i>
-                </div>
-            </div>
-        </div>
-
-        <!-- Average Order Value -->
-        <div class="col-xl-3 col-md-6">
-            <div class="report-card d-flex align-items-center justify-content-between">
-                <div>
-                    <span class="text-muted small font-semibold d-block mb-1">Average Order Value (AOV)</span>
-                    <h3 class="fw-bold text-amber-400 mb-0">₹{{ number_format($avgOrderValue, 2) }}</h3>
-                    <small class="text-muted"><i class="fa-solid fa-calculator me-1"></i> Per Order</small>
-                </div>
-                <div class="kpi-icon bg-icon-warning">
-                    <i class="fa-solid fa-chart-pie"></i>
-                </div>
-            </div>
-        </div>
-
-        <!-- Delivered Rate -->
-        <div class="col-xl-3 col-md-6">
-            <div class="report-card d-flex align-items-center justify-content-between">
-                <div>
-                    <span class="text-muted small font-semibold d-block mb-1">Completed Deliveries</span>
-                    <h3 class="fw-bold text-purple-400 mb-0">{{ number_format($statusCounts['delivered']) }}</h3>
-                    <small class="text-muted">Pending: {{ $statusCounts['pending'] }}</small>
-                </div>
-                <div class="kpi-icon bg-icon-purple">
-                    <i class="fa-solid fa-truck-fast"></i>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Status & Payment Breakdown Mini Pills -->
-    <div class="row g-3 mb-4">
-        <div class="col-md-7">
-            <div class="p-3 glass-card d-flex flex-wrap align-items-center justify-content-between gap-2">
-                <span class="text-muted font-semibold"><i class="fa-solid fa-bars-progress me-1"></i> Status Breakdown:</span>
-                <span class="badge bg-warning text-dark px-3 py-2">Pending: {{ $statusCounts['pending'] }}</span>
-                <span class="badge bg-info text-dark px-3 py-2">Processing: {{ $statusCounts['processing'] }}</span>
-                <span class="badge bg-primary px-3 py-2">Shipped: {{ $statusCounts['shipped'] }}</span>
-                <span class="badge bg-success px-3 py-2">Delivered: {{ $statusCounts['delivered'] }}</span>
-                <span class="badge bg-danger px-3 py-2">Cancelled: {{ $statusCounts['cancelled'] }}</span>
-            </div>
-        </div>
-
-        <div class="col-md-5">
-            <div class="p-3 glass-card d-flex flex-wrap align-items-center justify-content-between gap-2">
-                <span class="text-muted font-semibold"><i class="fa-solid fa-credit-card me-1"></i> Payment Methods:</span>
-                <span class="badge bg-secondary px-3 py-2">COD: {{ $paymentCounts['cod'] }}</span>
-                <span class="badge bg-secondary px-3 py-2">Stripe: {{ $paymentCounts['stripe'] }}</span>
-                <span class="badge bg-secondary px-3 py-2">Razorpay: {{ $paymentCounts['razorpay'] }}</span>
-            </div>
-        </div>
-    </div>
-
-    <!-- Charts & Analytics Section -->
-    <div class="row g-4 mb-5">
-        <!-- Sales Trend Line Chart -->
-        <div class="col-lg-8">
-            <div class="glass-card p-4 h-100">
-                <h5 class="fw-bold text-light mb-3">
-                    <i class="fa-solid fa-chart-line text-pink-500 me-2"></i> Revenue & Order Trend Over Time
-                </h5>
-                <canvas id="salesTrendChart" height="280"></canvas>
-            </div>
-        </div>
-
-        <!-- Top Selling Products -->
-        <div class="col-lg-4">
-            <div class="glass-card p-4 h-100">
-                <h5 class="fw-bold text-light mb-3">
-                    <i class="fa-solid fa-crown text-amber-400 me-2"></i> Top Selling Wraps
-                </h5>
-                @if($topProducts->isEmpty())
-                    <p class="text-muted my-4 text-center">No sales data available yet.</p>
-                @else
-                    <div class="list-group list-group-flush bg-transparent">
-                        @foreach($topProducts as $item)
-                            <div class="list-group-item bg-transparent text-light border-secondary border-opacity-25 px-0 py-3 d-flex justify-content-between align-items-center">
-                                <div>
-                                    <h6 class="fw-bold mb-1 text-light">{{ $item->product_name }}</h6>
-                                    <small class="text-muted">Units Sold: <strong class="text-pink-400">{{ $item->total_sold }}</strong></small>
-                                </div>
-                                <div class="text-end">
-                                    <span class="fw-bold text-emerald-400">₹{{ number_format($item->total_sales, 2) }}</span>
-                                </div>
-                            </div>
-                        @endforeach
+        <!-- Filter Control Box -->
+        <div class="admin-card-luxury p-4 mb-4 no-print">
+            <form action="{{ route('admin.reports.index') }}" method="GET">
+                <div class="row g-3 align-items-end">
+                    <div class="col-md-3">
+                        <label class="form-label text-slate-500 text-xs font-extrabold uppercase">Date Range</label>
+                        <select name="date_range" id="date_range_select" class="form-select border-slate-200 py-2.5 rounded-xl font-medium text-slate-900" onchange="toggleCustomDates()">
+                            <option value="all" {{ $dateRange == 'all' ? 'selected' : '' }}>All Time</option>
+                            <option value="today" {{ $dateRange == 'today' ? 'selected' : '' }}>Today</option>
+                            <option value="this_week" {{ $dateRange == 'this_week' ? 'selected' : '' }}>This Week</option>
+                            <option value="this_month" {{ $dateRange == 'this_month' ? 'selected' : '' }}>This Month</option>
+                            <option value="this_year" {{ $dateRange == 'this_year' ? 'selected' : '' }}>This Year</option>
+                            <option value="custom" {{ $dateRange == 'custom' ? 'selected' : '' }}>Custom Range</option>
+                        </select>
                     </div>
-                @endif
+
+                    <div class="col-md-2 custom-date-fields" style="{{ $dateRange == 'custom' ? '' : 'display:none;' }}">
+                        <label class="form-label text-slate-500 text-xs font-extrabold uppercase">Start Date</label>
+                        <input type="date" name="start_date" class="form-control border-slate-200 py-2.5 rounded-xl font-medium text-slate-900" value="{{ request('start_date') }}">
+                    </div>
+
+                    <div class="col-md-2 custom-date-fields" style="{{ $dateRange == 'custom' ? '' : 'display:none;' }}">
+                        <label class="form-label text-slate-500 text-xs font-extrabold uppercase">End Date</label>
+                        <input type="date" name="end_date" class="form-control border-slate-200 py-2.5 rounded-xl font-medium text-slate-900" value="{{ request('end_date') }}">
+                    </div>
+
+                    <div class="col-md-2">
+                        <label class="form-label text-slate-500 text-xs font-extrabold uppercase">Order Status</label>
+                        <select name="status" class="form-select border-slate-200 py-2.5 rounded-xl font-medium text-slate-900">
+                            <option value="all" {{ $statusFilter == 'all' ? 'selected' : '' }}>All Statuses</option>
+                            <option value="pending" {{ $statusFilter == 'pending' ? 'selected' : '' }}>Pending</option>
+                            <option value="processing" {{ $statusFilter == 'processing' ? 'selected' : '' }}>Processing</option>
+                            <option value="shipped" {{ $statusFilter == 'shipped' ? 'selected' : '' }}>Shipped</option>
+                            <option value="delivered" {{ $statusFilter == 'delivered' ? 'selected' : '' }}>Delivered</option>
+                            <option value="cancelled" {{ $statusFilter == 'cancelled' ? 'selected' : '' }}>Cancelled</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-2">
+                        <label class="form-label text-slate-500 text-xs font-extrabold uppercase">Payment Method</label>
+                        <select name="payment_method" class="form-select border-slate-200 py-2.5 rounded-xl font-medium text-slate-900">
+                            <option value="all" {{ $paymentMethodFilter == 'all' ? 'selected' : '' }}>All Methods</option>
+                            <option value="cod" {{ $paymentMethodFilter == 'cod' ? 'selected' : '' }}>Cash on Delivery (COD)</option>
+                            <option value="stripe" {{ $paymentMethodFilter == 'stripe' ? 'selected' : '' }}>Stripe</option>
+                            <option value="razorpay" {{ $paymentMethodFilter == 'razorpay' ? 'selected' : '' }}>Razorpay</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="form-label text-slate-500 text-xs font-extrabold uppercase">Search Customer / Order</label>
+                        <div class="input-group">
+                            <input type="text" name="search" class="form-control border-slate-200 py-2.5 rounded-l-xl font-medium text-slate-900" placeholder="Order #, name, phone..." value="{{ $search }}">
+                            <button type="submit" class="btn btn-gradient rounded-r-xl px-4 font-bold">
+                                <i class="fa-solid fa-filter me-1"></i> Filter
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <!-- Overview KPI Cards -->
+        <div class="row g-4 mb-4">
+            <!-- Total Orders -->
+            <div class="col-xl-3 col-md-6">
+                <div class="admin-card-luxury d-flex align-items-center justify-content-between">
+                    <div>
+                        <span class="text-slate-500 text-xs font-extrabold uppercase d-block mb-1">Total Orders</span>
+                        <h2 class="font-black text-slate-900 mb-0">{{ number_format($totalOrdersCount) }}</h2>
+                        <span class="text-emerald-600 font-bold text-xs"><i class="fa-solid fa-box me-1"></i> Received Orders</span>
+                    </div>
+                    <div class="kpi-icon-luxury kpi-icon-rose">
+                        <i class="fa-solid fa-shopping-bag"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Total Revenue -->
+            <div class="col-xl-3 col-md-6">
+                <div class="admin-card-luxury d-flex align-items-center justify-content-between">
+                    <div>
+                        <span class="text-slate-500 text-xs font-extrabold uppercase d-block mb-1">Total Revenue</span>
+                        <h2 class="font-black mb-0" style="color: #8e2a4e;">₹{{ number_format($totalRevenue, 2) }}</h2>
+                        <span class="text-emerald-600 font-bold text-xs"><i class="fa-solid fa-circle-check me-1"></i> Net Sales</span>
+                    </div>
+                    <div class="kpi-icon-luxury kpi-icon-emerald">
+                        <i class="fa-solid fa-indian-rupee-sign"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AOV -->
+            <div class="col-xl-3 col-md-6">
+                <div class="admin-card-luxury d-flex align-items-center justify-content-between">
+                    <div>
+                        <span class="text-slate-500 text-xs font-extrabold uppercase d-block mb-1">Average Order Value</span>
+                        <h2 class="font-black text-amber-600 mb-0">₹{{ number_format($avgOrderValue, 2) }}</h2>
+                        <span class="text-slate-400 font-bold text-xs"><i class="fa-solid fa-calculator me-1"></i> Per Order Avg</span>
+                    </div>
+                    <div class="kpi-icon-luxury kpi-icon-amber">
+                        <i class="fa-solid fa-chart-pie"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Delivered Rate -->
+            <div class="col-xl-3 col-md-6">
+                <div class="admin-card-luxury d-flex align-items-center justify-content-between">
+                    <div>
+                        <span class="text-slate-500 text-xs font-extrabold uppercase d-block mb-1">Completed Deliveries</span>
+                        <h2 class="font-black text-purple-700 mb-0">{{ number_format($statusCounts['delivered']) }}</h2>
+                        <span class="text-slate-500 font-bold text-xs">Pending: {{ $statusCounts['pending'] }}</span>
+                    </div>
+                    <div class="kpi-icon-luxury kpi-icon-purple">
+                        <i class="fa-solid fa-truck-fast"></i>
+                    </div>
+                </div>
             </div>
         </div>
-    </div>
 
-    <!-- Comprehensive Orders Data Table -->
-    <div class="glass-card p-4">
-        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
-            <h4 class="fw-bold text-light mb-0">
-                <i class="fa-solid fa-receipt text-purple-400 me-2"></i> Orders Report Table
-            </h4>
-            <span class="text-muted small">Showing {{ $ordersList->firstItem() ?? 0 }} - {{ $ordersList->lastItem() ?? 0 }} of {{ $ordersList->total() }} entries</span>
+        <!-- Status & Payment Method Badges Bar -->
+        <div class="row g-3 mb-4 no-print">
+            <div class="col-md-7">
+                <div class="admin-card-luxury py-3 px-4 d-flex flex-wrap align-items-center justify-content-between gap-2">
+                    <span class="text-slate-700 font-bold text-sm"><i class="fa-solid fa-bars-progress me-1 text-slate-400"></i> Statuses:</span>
+                    <span class="badge bg-amber-100 text-amber-900 font-bold px-3 py-1.5 rounded-full text-xs">Pending: {{ $statusCounts['pending'] }}</span>
+                    <span class="badge bg-blue-100 text-blue-900 font-bold px-3 py-1.5 rounded-full text-xs">Processing: {{ $statusCounts['processing'] }}</span>
+                    <span class="badge bg-indigo-100 text-indigo-900 font-bold px-3 py-1.5 rounded-full text-xs">Shipped: {{ $statusCounts['shipped'] }}</span>
+                    <span class="badge bg-emerald-100 text-emerald-900 font-bold px-3 py-1.5 rounded-full text-xs">Delivered: {{ $statusCounts['delivered'] }}</span>
+                    <span class="badge bg-rose-100 text-rose-900 font-bold px-3 py-1.5 rounded-full text-xs">Cancelled: {{ $statusCounts['cancelled'] }}</span>
+                </div>
+            </div>
+
+            <div class="col-md-5">
+                <div class="admin-card-luxury py-3 px-4 d-flex flex-wrap align-items-center justify-content-between gap-2">
+                    <span class="text-slate-700 font-bold text-sm"><i class="fa-solid fa-credit-card me-1 text-slate-400"></i> Payments:</span>
+                    <span class="badge bg-slate-100 text-slate-800 font-bold px-3 py-1.5 rounded-full text-xs">COD: {{ $paymentCounts['cod'] }}</span>
+                    <span class="badge bg-slate-100 text-slate-800 font-bold px-3 py-1.5 rounded-full text-xs">Stripe: {{ $paymentCounts['stripe'] }}</span>
+                    <span class="badge bg-slate-100 text-slate-800 font-bold px-3 py-1.5 rounded-full text-xs">Razorpay: {{ $paymentCounts['razorpay'] }}</span>
+                </div>
+            </div>
         </div>
 
-        @if($ordersList->isEmpty())
-            <div class="text-center py-5">
-                <i class="fa-solid fa-folder-open text-muted fa-3x mb-3"></i>
-                <h5 class="text-muted">No orders found matching the filter criteria.</h5>
+        <!-- Analytics Chart & Top Products -->
+        <div class="row g-4 mb-5 no-print">
+            <!-- Line Chart -->
+            <div class="col-lg-8">
+                <div class="admin-card-luxury p-4 h-100">
+                    <h5 class="font-extrabold text-slate-900 mb-3">
+                        <i class="fa-solid fa-chart-line me-2 text-pink-700"></i> Sales Revenue & Order Trend
+                    </h5>
+                    <div style="height: 300px; position: relative;">
+                        <canvas id="salesTrendChart"></canvas>
+                    </div>
+                </div>
             </div>
-        @else
-            <div class="table-responsive">
-                <table class="table table-dark table-hover align-middle">
-                    <thead class="table-secondary">
-                        <tr>
-                            <th>Order #</th>
-                            <th>Customer Info</th>
-                            <th>Date & Time</th>
-                            <th>Items</th>
-                            <th>Payment</th>
-                            <th>Total Amount</th>
-                            <th>Order Status</th>
-                            <th class="text-end no-print">Quick Action</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach($ordersList as $order)
+
+            <!-- Top Selling Products -->
+            <div class="col-lg-4">
+                <div class="admin-card-luxury p-4 h-100">
+                    <h5 class="font-extrabold text-slate-900 mb-3">
+                        <i class="fa-solid fa-crown me-2 text-amber-500"></i> Top Selling Items
+                    </h5>
+                    @if($topProducts->isEmpty())
+                        <p class="text-slate-400 my-4 text-center font-medium">No sales data available yet.</p>
+                    @else
+                        <div class="list-group list-group-flush">
+                            @foreach($topProducts as $item)
+                                <div class="list-group-item bg-transparent px-0 py-3 border-slate-100 d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h6 class="font-bold text-slate-900 mb-0.5">{{ $item->product_name }}</h6>
+                                        <span class="text-slate-400 font-medium text-xs">Sold: <strong class="text-pink-700">{{ $item->total_sold }}</strong></span>
+                                    </div>
+                                    <span class="font-extrabold text-emerald-600 text-sm">₹{{ number_format($item->total_sales, 2) }}</span>
+                                </div>
+                            @endforeach
+                        </div>
+                    @endif
+                </div>
+            </div>
+        </div>
+
+        <!-- Detailed Orders Report Table Card -->
+        <div class="admin-card-luxury p-0 overflow-hidden">
+            <div class="p-4 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 border-bottom border-slate-100">
+                <h4 class="font-extrabold text-slate-900 mb-0">
+                    <i class="fa-solid fa-receipt me-2 text-purple-600"></i> Detailed Orders Table
+                </h4>
+                <span class="text-slate-500 font-medium text-sm">Showing {{ $ordersList->firstItem() ?? 0 }} - {{ $ordersList->lastItem() ?? 0 }} of {{ $ordersList->total() }} entries</span>
+            </div>
+
+            @if($ordersList->isEmpty())
+                <div class="text-center py-5 p-4">
+                    <i class="fa-solid fa-folder-open text-slate-300 display-4 mb-3"></i>
+                    <h5 class="text-slate-900 font-bold">No Orders Found</h5>
+                    <p class="text-slate-500 font-medium text-sm mb-0">No records match the selected date or filter criteria.</p>
+                </div>
+            @else
+                <div class="table-responsive">
+                    <table class="table table-luxury-admin align-middle mb-0">
+                        <thead>
                             <tr>
-                                <td>
-                                    <a href="{{ route('orders.show', $order->id) }}" class="fw-bold text-pink-400 text-decoration-none">
-                                        {{ $order->order_number }}
-                                    </a>
-                                </td>
-                                <td>
-                                    <div class="fw-bold text-light">{{ $order->customer_name }}</div>
-                                    <div class="small text-muted"><i class="fa-solid fa-phone me-1"></i>{{ $order->customer_phone }}</div>
-                                    <div class="small text-muted"><i class="fa-solid fa-envelope me-1"></i>{{ $order->customer_email }}</div>
-                                </td>
-                                <td>
-                                    <span class="small text-light">{{ $order->created_at->format('d M, Y') }}</span><br>
-                                    <span class="small text-muted">{{ $order->created_at->format('h:i A') }}</span>
-                                </td>
-                                <td>
-                                    <span class="badge bg-secondary rounded-pill px-2 py-1">
-                                        {{ $order->items->sum('quantity') }} items
-                                    </span>
-                                </td>
-                                <td>
-                                    <span class="badge bg-outline border border-secondary text-light me-1">
-                                        {{ strtoupper($order->payment_method) }}
-                                    </span>
-                                    <span class="badge bg-{{ $order->payment_status == 'paid' ? 'success' : 'warning' }}">
-                                        {{ ucfirst($order->payment_status) }}
-                                    </span>
-                                </td>
-                                <td class="fw-bold text-pink-400">
-                                    ₹{{ number_format($order->total_amount, 2) }}
-                                </td>
-                                <td>
-                                    @php
-                                        $badgeColor = match($order->order_status) {
-                                            'delivered' => 'success',
-                                            'shipped' => 'primary',
-                                            'processing' => 'info text-dark',
-                                            'cancelled' => 'danger',
-                                            default => 'warning text-dark',
-                                        };
-                                    @endphp
-                                    <span class="badge bg-{{ $badgeColor }} px-3 py-2">
-                                        {{ ucfirst($order->order_status) }}
-                                    </span>
-                                </td>
-                                <td class="text-end no-print">
-                                    <div class="d-flex align-items-center justify-content-end gap-1">
-                                        @if($order->order_status !== 'delivered')
-                                            <form action="{{ route('admin.orders.update-status', $order->id) }}" method="POST" class="d-inline">
-                                                @csrf
-                                                @method('PATCH')
-                                                <input type="hidden" name="order_status" value="delivered">
-                                                <input type="hidden" name="payment_status" value="paid">
-                                                <button type="submit" class="btn btn-sm btn-success px-2 py-1" title="Mark as Successful / Delivered">
-                                                    <i class="fa-solid fa-circle-check"></i> Complete
-                                                </button>
-                                            </form>
-                                        @endif
+                                <th>Order #</th>
+                                <th>Customer Info</th>
+                                <th>Date & Time</th>
+                                <th>Items</th>
+                                <th>Payment</th>
+                                <th>Total</th>
+                                <th>Status</th>
+                                <th class="text-end no-print">Quick Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach($ordersList as $order)
+                                <tr>
+                                    <!-- Order Number -->
+                                    <td>
+                                        <a href="{{ route('orders.show', $order->id) }}" class="font-extrabold text-pink-800 text-decoration-none hover:text-pink-900">
+                                            {{ $order->order_number }}
+                                        </a>
+                                    </td>
 
-                                        @if($order->order_status !== 'cancelled')
-                                            <form action="{{ route('admin.orders.update-status', $order->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Are you sure you want to cancel order #{{ $order->order_number }}? Product stock will be restored.')">
-                                                @csrf
-                                                @method('PATCH')
-                                                <input type="hidden" name="order_status" value="cancelled">
-                                                <button type="submit" class="btn btn-sm btn-danger px-2 py-1" title="Cancel Order">
-                                                    <i class="fa-solid fa-ban"></i> Cancel
-                                                </button>
-                                            </form>
-                                        @endif
+                                    <!-- Customer Info -->
+                                    <td>
+                                        <div class="font-bold text-slate-900">{{ $order->customer_name }}</div>
+                                        <div class="text-slate-500 text-xs font-medium"><i class="fa-solid fa-phone me-1 text-slate-400"></i>{{ $order->customer_phone }}</div>
+                                        <div class="text-slate-500 text-xs font-medium"><i class="fa-solid fa-envelope me-1 text-slate-400"></i>{{ $order->customer_email }}</div>
+                                    </td>
 
-                                        <div class="dropdown d-inline-block">
-                                            <button class="btn btn-sm btn-outline-custom dropdown-toggle px-2 py-1" type="button" data-bs-toggle="dropdown">
-                                                <i class="fa-solid fa-gear"></i>
-                                            </button>
-                                            <div class="dropdown-menu dropdown-menu-dark dropdown-menu-end shadow p-3" style="min-width: 220px;">
-                                                <form action="{{ route('admin.orders.update-status', $order->id) }}" method="POST">
+                                    <!-- Date & Time -->
+                                    <td>
+                                        <div class="font-bold text-slate-800 text-xs">{{ $order->created_at->format('d M, Y') }}</div>
+                                        <div class="text-slate-400 text-xs font-medium">{{ $order->created_at->format('h:i A') }}</div>
+                                    </td>
+
+                                    <!-- Items Count -->
+                                    <td>
+                                        <span class="badge bg-slate-100 text-slate-700 font-bold px-2.5 py-1 rounded-full text-xs">
+                                            {{ $order->items->sum('quantity') }} Items
+                                        </span>
+                                    </td>
+
+                                    <!-- Payment -->
+                                    <td>
+                                        <span class="badge bg-slate-100 text-slate-700 font-bold px-2.5 py-1 rounded-full text-xs uppercase mb-1 d-inline-block">
+                                            {{ strtoupper($order->payment_method) }}
+                                        </span>
+                                        <br>
+                                        @if($order->payment_status == 'paid')
+                                            <span class="badge bg-emerald-100 text-emerald-800 font-bold px-2.5 py-0.5 rounded-full text-xs">Paid</span>
+                                        @else
+                                            <span class="badge bg-amber-100 text-amber-800 font-bold px-2.5 py-0.5 rounded-full text-xs">{{ ucfirst($order->payment_status) }}</span>
+                                        @endif
+                                    </td>
+
+                                    <!-- Total Amount -->
+                                    <td>
+                                        <span class="font-extrabold fs-6" style="color: #8e2a4e;">₹{{ number_format($order->total_amount, 2) }}</span>
+                                    </td>
+
+                                    <!-- Status -->
+                                    <td>
+                                        @php
+                                            $statusStyle = match($order->order_status) {
+                                                'delivered' => 'bg-emerald-100 text-emerald-800 border border-emerald-200',
+                                                'shipped' => 'bg-indigo-100 text-indigo-800 border border-indigo-200',
+                                                'processing' => 'bg-blue-100 text-blue-800 border border-blue-200',
+                                                'cancelled' => 'bg-rose-100 text-rose-800 border border-rose-200',
+                                                default => 'bg-amber-100 text-amber-800 border border-amber-200',
+                                            };
+                                        @endphp
+                                        <span class="badge {{ $statusStyle }} px-3 py-1 rounded-full font-bold text-xs">
+                                            {{ ucfirst($order->order_status) }}
+                                        </span>
+                                    </td>
+
+                                    <!-- Actions -->
+                                    <td class="text-end no-print">
+                                        <div class="d-flex align-items-center justify-content-end gap-1.5">
+                                            @if($order->order_status !== 'delivered')
+                                                <form action="{{ route('admin.orders.update-status', $order->id) }}" method="POST" class="d-inline">
                                                     @csrf
                                                     @method('PATCH')
-                                                    <label class="form-label small text-muted font-semibold mb-1">Order Status</label>
-                                                    <select name="order_status" class="form-select form-select-sm bg-dark text-light border-secondary mb-2">
-                                                        <option value="pending" {{ $order->order_status == 'pending' ? 'selected' : '' }}>Pending</option>
-                                                        <option value="processing" {{ $order->order_status == 'processing' ? 'selected' : '' }}>Processing</option>
-                                                        <option value="shipped" {{ $order->order_status == 'shipped' ? 'selected' : '' }}>Shipped</option>
-                                                        <option value="delivered" {{ $order->order_status == 'delivered' ? 'selected' : '' }}>Delivered</option>
-                                                        <option value="cancelled" {{ $order->order_status == 'cancelled' ? 'selected' : '' }}>Cancelled</option>
-                                                    </select>
-
-                                                    <label class="form-label small text-muted font-semibold mb-1">Payment Status</label>
-                                                    <select name="payment_status" class="form-select form-select-sm bg-dark text-light border-secondary mb-3">
-                                                        <option value="pending" {{ $order->payment_status == 'pending' ? 'selected' : '' }}>Pending</option>
-                                                        <option value="paid" {{ $order->payment_status == 'paid' ? 'selected' : '' }}>Paid</option>
-                                                        <option value="failed" {{ $order->payment_status == 'failed' ? 'selected' : '' }}>Failed</option>
-                                                    </select>
-
-                                                    <button type="submit" class="btn btn-sm btn-gradient w-100">Save Changes</button>
+                                                    <input type="hidden" name="order_status" value="delivered">
+                                                    <input type="hidden" name="payment_status" value="paid">
+                                                    <button type="submit" class="btn btn-sm btn-emerald text-white font-bold rounded-full px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 shadow-sm text-xs" title="Mark as Delivered">
+                                                        <i class="fa-solid fa-circle-check"></i> Complete
+                                                    </button>
                                                 </form>
-                                            </div>
-                                        </div>
-                                        <a href="{{ route('orders.show', $order->id) }}" class="btn btn-sm btn-outline-custom px-2 py-1" title="View Order Receipt">
-                                            <i class="fa-solid fa-eye"></i>
-                                        </a>
-                                    </div>
-                                </td>
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-            </div>
+                                            @endif
 
-            <!-- Pagination -->
-            <div class="d-flex justify-content-center mt-4 no-print">
-                {{ $ordersList->links('pagination::bootstrap-5') }}
-            </div>
-        @endif
+                                            @if($order->order_status !== 'cancelled')
+                                                <form action="{{ route('admin.orders.update-status', $order->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Cancel order #{{ $order->order_number }}?')">
+                                                    @csrf
+                                                    @method('PATCH')
+                                                    <input type="hidden" name="order_status" value="cancelled">
+                                                    <button type="submit" class="btn btn-sm btn-outline-danger font-bold rounded-full px-2.5 py-1 text-xs" title="Cancel Order">
+                                                        <i class="fa-solid fa-ban"></i>
+                                                    </button>
+                                                </form>
+                                            @endif
+
+                                            <div class="dropdown d-inline-block">
+                                                <button class="btn btn-sm btn-light border border-slate-200 rounded-full px-2 py-1 text-slate-700 text-xs" type="button" data-bs-toggle="dropdown">
+                                                    <i class="fa-solid fa-gear"></i>
+                                                </button>
+                                                <div class="dropdown-menu dropdown-menu-end shadow-xl border border-slate-100 rounded-2xl p-3 mt-1" style="min-width: 220px;">
+                                                    <form action="{{ route('admin.orders.update-status', $order->id) }}" method="POST">
+                                                        @csrf
+                                                        @method('PATCH')
+                                                        <label class="form-label text-xs font-bold text-slate-500 mb-1">Order Status</label>
+                                                        <select name="order_status" class="form-select form-select-sm border-slate-200 rounded-xl mb-2">
+                                                            <option value="pending" {{ $order->order_status == 'pending' ? 'selected' : '' }}>Pending</option>
+                                                            <option value="processing" {{ $order->order_status == 'processing' ? 'selected' : '' }}>Processing</option>
+                                                            <option value="shipped" {{ $order->order_status == 'shipped' ? 'selected' : '' }}>Shipped</option>
+                                                            <option value="delivered" {{ $order->order_status == 'delivered' ? 'selected' : '' }}>Delivered</option>
+                                                            <option value="cancelled" {{ $order->order_status == 'cancelled' ? 'selected' : '' }}>Cancelled</option>
+                                                        </select>
+
+                                                        <label class="form-label text-xs font-bold text-slate-500 mb-1">Payment Status</label>
+                                                        <select name="payment_status" class="form-select form-select-sm border-slate-200 rounded-xl mb-3">
+                                                            <option value="pending" {{ $order->payment_status == 'pending' ? 'selected' : '' }}>Pending</option>
+                                                            <option value="paid" {{ $order->payment_status == 'paid' ? 'selected' : '' }}>Paid</option>
+                                                            <option value="failed" {{ $order->payment_status == 'failed' ? 'selected' : '' }}>Failed</option>
+                                                        </select>
+
+                                                        <button type="submit" class="btn btn-sm btn-gradient w-100 font-bold rounded-xl py-1.5">Save Changes</button>
+                                                    </form>
+                                                </div>
+                                            </div>
+
+                                            <a href="{{ route('orders.show', $order->id) }}" class="btn btn-sm btn-outline-custom rounded-full px-2.5 py-1 font-bold text-xs" title="View Receipt">
+                                                <i class="fa-solid fa-eye"></i>
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Pagination -->
+                <div class="p-4 d-flex justify-content-center border-top border-slate-100 no-print">
+                    {{ $ordersList->links('pagination::bootstrap-5') }}
+                </div>
+            @endif
+        </div>
+
     </div>
-</div>
+</section>
 @endsection
 
-@section('scripts')
+@push('scripts')
 <!-- Chart.js CDN -->
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
@@ -430,9 +485,10 @@
         }
     }
 
-    // Initialize Chart.js Chart
     document.addEventListener('DOMContentLoaded', function () {
-        const ctx = document.getElementById('salesTrendChart').getContext('2d');
+        const ctx = document.getElementById('salesTrendChart')?.getContext('2d');
+        if (!ctx) return;
+
         const dates = @json($chartDates);
         const revenues = @json($chartRevenues);
         const orderCounts = @json($chartOrderCounts);
@@ -443,10 +499,10 @@
                 labels: dates.length > 0 ? dates : ['No Data'],
                 datasets: [
                     {
-                        label: 'Total Sales Revenue (₹)',
+                        label: 'Total Revenue (₹)',
                         data: revenues.length > 0 ? revenues : [0],
-                        borderColor: '#ec4899',
-                        backgroundColor: 'rgba(236, 72, 153, 0.15)',
+                        borderColor: '#8e2a4e',
+                        backgroundColor: 'rgba(142, 42, 78, 0.08)',
                         fill: true,
                         tension: 0.4,
                         borderWidth: 3,
@@ -456,7 +512,7 @@
                         label: 'Orders Count',
                         data: orderCounts.length > 0 ? orderCounts : [0],
                         borderColor: '#8b5cf6',
-                        backgroundColor: 'rgba(139, 92, 246, 0.15)',
+                        backgroundColor: 'rgba(139, 92, 246, 0.08)',
                         fill: false,
                         tension: 0.4,
                         borderWidth: 2,
@@ -470,34 +526,35 @@
                 maintainAspectRatio: false,
                 plugins: {
                     legend: {
+                        position: 'top',
                         labels: {
-                            color: '#94a3b8',
-                            font: { family: 'Plus Jakarta Sans', size: 12 }
+                            color: '#475569',
+                            font: { family: 'Plus Jakarta Sans', size: 12, weight: 'bold' }
                         }
                     }
                 },
                 scales: {
                     x: {
-                        grid: { color: 'rgba(255, 255, 255, 0.05)' },
-                        ticks: { color: '#94a3b8' }
+                        grid: { color: '#f1f5f9' },
+                        ticks: { color: '#64748b', font: { family: 'Plus Jakarta Sans' } }
                     },
                     y: {
                         type: 'linear',
                         display: true,
                         position: 'left',
-                        grid: { color: 'rgba(255, 255, 255, 0.05)' },
-                        ticks: { color: '#f472b6' }
+                        grid: { color: '#f1f5f9' },
+                        ticks: { color: '#8e2a4e', font: { family: 'Plus Jakarta Sans', weight: 'bold' } }
                     },
                     y1: {
                         type: 'linear',
                         display: true,
                         position: 'right',
                         grid: { drawOnChartArea: false },
-                        ticks: { color: '#c084fc' }
+                        ticks: { color: '#8b5cf6', font: { family: 'Plus Jakarta Sans' } }
                     }
                 }
             }
         });
     });
 </script>
-@endsection
+@endpush
