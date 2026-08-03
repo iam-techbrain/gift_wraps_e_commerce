@@ -12,23 +12,25 @@ Route::get('/user', function (Request $request) {
     return $request->user();
 })->middleware('auth:sanctum');
 
-// Categories API
-Route::apiResource('categories', CategoryController::class);
+Route::name('api.')->group(function () {
+    // Categories API
+    Route::apiResource('categories', CategoryController::class);
 
-// Products API
-Route::apiResource('products', ProductController::class);
+    // Products API
+    Route::apiResource('products', ProductController::class);
 
-// Cart API
-Route::get('/cart', [CartItemController::class, 'index']);
-Route::post('/cart', [CartItemController::class, 'store']);
-Route::put('/cart/{cartItem}', [CartItemController::class, 'update']);
-Route::delete('/cart/{cartItem}', [CartItemController::class, 'destroy']);
-Route::delete('/cart-clear', [CartItemController::class, 'clear']);
+    // Cart API
+    Route::get('/cart', [CartItemController::class, 'index']);
+    Route::post('/cart', [CartItemController::class, 'store']);
+    Route::put('/cart/{cartItem}', [CartItemController::class, 'update']);
+    Route::delete('/cart/{cartItem}', [CartItemController::class, 'destroy']);
+    Route::delete('/cart-clear', [CartItemController::class, 'clear']);
 
-// Orders API
-Route::apiResource('orders', OrderController::class);
-Route::patch('/orders/{order}/status', [OrderController::class, 'updateStatus']);
+    // Orders API
+    Route::apiResource('orders', OrderController::class);
+    Route::patch('/orders/{order}/status', [OrderController::class, 'updateStatus']);
 
-// Reviews API
-Route::post('/reviews', [ReviewController::class, 'store']);
-Route::delete('/reviews/{review}', [ReviewController::class, 'destroy']);
+    // Reviews API
+    Route::post('/reviews', [ReviewController::class, 'store']);
+    Route::delete('/reviews/{review}', [ReviewController::class, 'destroy']);
+});

@@ -50,8 +50,11 @@ class OrderController extends Controller
         // Get current cart items
         if ($request->user()) {
             $cartItems = CartItem::where('user_id', $request->user()->id)->with('product')->get();
-        } else {
+        } elseif ($request->hasSession()) {
             $sessionId = $request->session()->getId();
+            $cartItems = CartItem::where('session_id', $sessionId)->with('product')->get();
+        } else {
+            $sessionId = $request->header('X-Session-ID') ?? $request->input('session_id');
             $cartItems = CartItem::where('session_id', $sessionId)->with('product')->get();
         }
 
@@ -88,6 +91,10 @@ class OrderController extends Controller
         ]);
 
         foreach ($cartItems as $item) {
+            if (!$item->product) {
+                continue;
+            }
+
             OrderItem::create([
                 'order_id' => $order->id,
                 'product_id' => $item->product_id,
@@ -98,16 +105,19 @@ class OrderController extends Controller
             ]);
 
             // Deduct stock quantity
-            if ($item->product) {
-                $item->product->decrement('stock_quantity', $item->quantity);
-            }
+            $item->product->decrement('stock_quantity', $item->quantity);
         }
 
         // Clear Cart
         if ($request->user()) {
             CartItem::where('user_id', $request->user()->id)->delete();
-        } else {
+        } elseif ($request->hasSession()) {
             CartItem::where('session_id', $request->session()->getId())->delete();
+        } else {
+            $sessionId = $request->header('X-Session-ID') ?? $request->input('session_id');
+            if ($sessionId) {
+                CartItem::where('session_id', $sessionId)->delete();
+            }
         }
 
         if ($request->wantsJson()) {

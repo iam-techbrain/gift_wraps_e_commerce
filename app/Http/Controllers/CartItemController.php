@@ -17,7 +17,12 @@ class CartItemController extends Controller
             return CartItem::where('user_id', $request->user()->id);
         }
 
-        $sessionId = $request->session()->getId();
+        if ($request->hasSession()) {
+            $sessionId = $request->session()->getId();
+            return CartItem::where('session_id', $sessionId);
+        }
+
+        $sessionId = $request->header('X-Session-ID') ?? $request->input('session_id') ?? 'guest';
         return CartItem::where('session_id', $sessionId);
     }
 
