@@ -327,23 +327,23 @@
                         <div class="modal-body">
                             <div class="mb-3">
                                 <label class="form-label small text-muted">Full Name</label>
-                                <input type="text" name="customer_name" value="{{ auth()->user()?->name ?? '' }}" required class="form-control bg-dark border-secondary text-light">
+                                <input type="text" name="customer_name" value="{{ auth()->user()?->name ?? '' }}" required class="form-control bg-white text-dark border-0 shadow-sm" style="border-radius: 8px;">
                             </div>
                             <div class="mb-3">
                                 <label class="form-label small text-muted">Email Address</label>
-                                <input type="email" name="customer_email" value="{{ auth()->user()?->email ?? '' }}" required class="form-control bg-dark border-secondary text-light">
+                                <input type="email" name="customer_email" value="{{ auth()->user()?->email ?? '' }}" required class="form-control bg-white text-dark border-0 shadow-sm" style="border-radius: 8px;">
                             </div>
                             <div class="mb-3">
                                 <label class="form-label small text-muted">Phone Number</label>
-                                <input type="text" name="customer_phone" required placeholder="e.g. 9876543210" class="form-control bg-dark border-secondary text-light">
+                                <input type="text" name="customer_phone" required placeholder="e.g. 9876543210" class="form-control bg-white text-dark border-0 shadow-sm" style="border-radius: 8px;">
                             </div>
                             <div class="mb-3">
                                 <label class="form-label small text-muted">Shipping Address</label>
-                                <textarea name="shipping_address" required rows="3" placeholder="Enter complete delivery address with PIN code" class="form-control bg-dark border-secondary text-light"></textarea>
+                                <textarea name="shipping_address" required rows="3" placeholder="Enter complete delivery address with PIN code" class="form-control bg-white text-dark border-0 shadow-sm" style="border-radius: 8px;"></textarea>
                             </div>
                             <div class="mb-3">
                                 <label class="form-label small text-muted">Payment Method</label>
-                                <select name="payment_method" class="form-select bg-dark border-secondary text-light" required>
+                                <select name="payment_method" class="form-select bg-white text-dark border-0 shadow-sm" required style="border-radius: 8px;">
                                     <option value="cod">Cash on Delivery (COD)</option>
                                     <option value="stripe">Online Card Payment (Stripe)</option>
                                     <option value="razorpay">UPI / Razorpay</option>
@@ -351,7 +351,7 @@
                             </div>
                             <div class="mb-3">
                                 <label class="form-label small text-muted">Order Notes (Optional)</label>
-                                <input type="text" name="notes" placeholder="Special delivery instructions" class="form-control bg-dark border-secondary text-light">
+                                <input type="text" name="notes" placeholder="Special delivery instructions" class="form-control bg-white text-dark border-0 shadow-sm" style="border-radius: 8px;">
                             </div>
                         </div>
                         <div class="modal-footer border-secondary">

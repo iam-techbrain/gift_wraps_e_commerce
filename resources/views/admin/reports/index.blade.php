@@ -91,7 +91,7 @@
             <div class="row g-3 align-items-end">
                 <div class="col-md-3">
                     <label class="form-label text-muted small font-semibold">Date Range</label>
-                    <select name="date_range" id="date_range_select" class="form-select bg-dark border-secondary text-light" onchange="toggleCustomDates()">
+                    <select name="date_range" id="date_range_select" class="form-select bg-white text-dark shadow-sm border-0" onchange="toggleCustomDates()">
                         <option value="all" {{ $dateRange == 'all' ? 'selected' : '' }}>All Time</option>
                         <option value="today" {{ $dateRange == 'today' ? 'selected' : '' }}>Today</option>
                         <option value="this_week" {{ $dateRange == 'this_week' ? 'selected' : '' }}>This Week</option>
@@ -103,17 +103,17 @@
 
                 <div class="col-md-2 custom-date-fields" style="{{ $dateRange == 'custom' ? '' : 'display:none;' }}">
                     <label class="form-label text-muted small font-semibold">Start Date</label>
-                    <input type="date" name="start_date" class="form-control bg-dark border-secondary text-light" value="{{ request('start_date') }}">
+                    <input type="date" name="start_date" class="form-control bg-white text-dark shadow-sm border-0" value="{{ request('start_date') }}">
                 </div>
 
                 <div class="col-md-2 custom-date-fields" style="{{ $dateRange == 'custom' ? '' : 'display:none;' }}">
                     <label class="form-label text-muted small font-semibold">End Date</label>
-                    <input type="date" name="end_date" class="form-control bg-dark border-secondary text-light" value="{{ request('end_date') }}">
+                    <input type="date" name="end_date" class="form-control bg-white text-dark shadow-sm border-0" value="{{ request('end_date') }}">
                 </div>
 
                 <div class="col-md-2">
                     <label class="form-label text-muted small font-semibold">Order Status</label>
-                    <select name="status" class="form-select bg-dark border-secondary text-light">
+                    <select name="status" class="form-select bg-white text-dark shadow-sm border-0">
                         <option value="all" {{ $statusFilter == 'all' ? 'selected' : '' }}>All Statuses</option>
                         <option value="pending" {{ $statusFilter == 'pending' ? 'selected' : '' }}>Pending</option>
                         <option value="processing" {{ $statusFilter == 'processing' ? 'selected' : '' }}>Processing</option>
@@ -125,7 +125,7 @@
 
                 <div class="col-md-2">
                     <label class="form-label text-muted small font-semibold">Payment Method</label>
-                    <select name="payment_method" class="form-select bg-dark border-secondary text-light">
+                    <select name="payment_method" class="form-select bg-white text-dark shadow-sm border-0">
                         <option value="all" {{ $paymentMethodFilter == 'all' ? 'selected' : '' }}>All Methods</option>
                         <option value="cod" {{ $paymentMethodFilter == 'cod' ? 'selected' : '' }}>Cash on Delivery (COD)</option>
                         <option value="stripe" {{ $paymentMethodFilter == 'stripe' ? 'selected' : '' }}>Stripe</option>
@@ -136,7 +136,7 @@
                 <div class="col-md-3">
                     <label class="form-label text-muted small font-semibold">Search Customer / Order</label>
                     <div class="input-group">
-                        <input type="text" name="search" class="form-control bg-dark border-secondary text-light" placeholder="Order #, name, phone..." value="{{ $search }}">
+                        <input type="text" name="search" class="form-control bg-white text-dark shadow-sm border-0" placeholder="Order #, name, phone..." value="{{ $search }}">
                         <button type="submit" class="btn btn-gradient">
                             <i class="fa-solid fa-filter"></i> Filter
                         </button>

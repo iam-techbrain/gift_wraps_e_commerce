@@ -8,6 +8,8 @@ use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\AdminReportController;
 use App\Http\Controllers\AdminOrderController;
+use App\Http\Controllers\AdminUserController;
+use App\Http\Controllers\WishlistController;
 use App\Models\Product;
 use App\Models\Category;
 use Illuminate\Support\Facades\Route;
@@ -41,6 +43,11 @@ Route::put('/cart/{cartItem}', [CartItemController::class, 'update'])->name('car
 Route::delete('/cart/{cartItem}', [CartItemController::class, 'destroy'])->name('cart.destroy');
 Route::delete('/cart-clear', [CartItemController::class, 'clear'])->name('cart.clear');
 
+// Wishlist Routes
+Route::get('/wishlist', [WishlistController::class, 'index'])->name('wishlist.index');
+Route::post('/wishlist/toggle', [WishlistController::class, 'toggle'])->name('wishlist.toggle');
+Route::delete('/wishlist/{wishlist}', [WishlistController::class, 'destroy'])->name('wishlist.destroy');
+
 // Customer Order Routes
 Route::resource('orders', OrderController::class)->only(['index', 'store', 'show', 'destroy']);
 Route::patch('/orders/{order}/status', [OrderController::class, 'updateStatus'])->name('orders.update-status');
@@ -52,6 +59,16 @@ Route::delete('/admin/orders/{order}', [AdminOrderController::class, 'destroy'])
 
 Route::get('/admin/reports', [AdminReportController::class, 'index'])->name('admin.reports.index');
 Route::patch('/admin/orders/{order}/status', [AdminReportController::class, 'updateOrderStatus'])->name('admin.orders.update-status');
+
+// Admin Users & Permissions Management Routes
+Route::prefix('admin')->name('admin.')->group(function () {
+    Route::get('/users', [AdminUserController::class, 'index'])->name('users.index');
+    Route::post('/users', [AdminUserController::class, 'store'])->name('users.store');
+    Route::patch('/users/{user}/roles', [AdminUserController::class, 'updateRoles'])->name('users.update-roles');
+    Route::delete('/users/{user}', [AdminUserController::class, 'destroy'])->name('users.destroy');
+    Route::post('/roles', [AdminUserController::class, 'storeRole'])->name('roles.store');
+    Route::post('/permissions', [AdminUserController::class, 'storePermission'])->name('permissions.store');
+});
 
 // Review Routes
 Route::post('/reviews', [ReviewController::class, 'store'])->name('reviews.store');

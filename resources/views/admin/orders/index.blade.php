@@ -95,14 +95,14 @@
             <input type="hidden" name="status" value="{{ $status }}">
             <div class="col-md-5">
                 <div class="input-group">
-                    <input type="text" name="search" class="form-control bg-dark border-secondary text-light" placeholder="Search order #, customer name, phone, email..." value="{{ $search }}">
+                    <input type="text" name="search" class="form-control bg-white text-dark shadow-sm" placeholder="Search order #, customer name, phone, email..." value="{{ $search }}" style="border-radius: 8px 0 0 8px;">
                     <button type="submit" class="btn btn-gradient">
                         <i class="fa-solid fa-magnifying-glass me-1"></i> Search
                     </button>
                 </div>
             </div>
             <div class="col-md-3">
-                <select name="payment_status" class="form-select bg-dark border-secondary text-light" onchange="this.form.submit()">
+                <select name="payment_status" class="form-select bg-white text-dark shadow-sm" onchange="this.form.submit()" style="border-radius: 8px;">
                     <option value="all" {{ $paymentStatus == 'all' ? 'selected' : '' }}>All Payment Statuses</option>
                     <option value="pending" {{ $paymentStatus == 'pending' ? 'selected' : '' }}>Pending Payment</option>
                     <option value="paid" {{ $paymentStatus == 'paid' ? 'selected' : '' }}>Paid</option>
