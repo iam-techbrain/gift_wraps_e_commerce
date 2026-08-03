@@ -102,6 +102,12 @@ class ProductController extends Controller
                 $q->where('is_approved', true)->latest();
             }])->firstOrFail();
 
+        $relatedProducts = Product::where('category_id', $product->category_id)
+            ->where('id', '!=', $product->id)
+            ->where('is_active', true)
+            ->take(4)
+            ->get();
+
         if ($request->wantsJson()) {
             return response()->json([
                 'success' => true,
@@ -109,7 +115,7 @@ class ProductController extends Controller
             ]);
         }
 
-        return view('products.show', compact('product'));
+        return view('products.show', compact('product', 'relatedProducts'));
     }
 
     /**

@@ -92,20 +92,21 @@
         }
 
         .btn-gradient {
-            background: linear-gradient(135deg, #ec4899, #8b5cf6);
-            color: #fff;
+            background: #8e2a4e;
+            background: linear-gradient(135deg, #8e2a4e 0%, #5c1830 100%);
+            color: #fff !important;
             border: none;
             font-weight: 600;
             border-radius: 12px;
             padding: 10px 24px;
             transition: all 0.3s ease;
-            box-shadow: 0 4px 15px rgba(236, 72, 153, 0.3);
+            box-shadow: 0 4px 15px rgba(142, 42, 78, 0.4);
         }
 
         .btn-gradient:hover {
-            background: linear-gradient(135deg, #db2777, #7c3aed);
-            color: #fff;
-            box-shadow: 0 6px 20px rgba(236, 72, 153, 0.5);
+            background: #a3325b;
+            color: #fff !important;
+            box-shadow: 0 6px 20px rgba(142, 42, 78, 0.6);
             transform: translateY(-2px);
         }
 
@@ -118,15 +119,15 @@
         }
 
         .btn-outline-custom:hover {
-            background: rgba(255, 255, 255, 0.1);
-            color: #fff;
-            border-color: rgba(255, 255, 255, 0.4);
+            background: #8e2a4e;
+            color: #fff !important;
+            border-color: #8e2a4e;
         }
 
         .badge-custom {
-            background: rgba(236, 72, 153, 0.2);
+            background: rgba(142, 42, 78, 0.3);
             color: #f472b6;
-            border: 1px solid rgba(236, 72, 153, 0.3);
+            border: 1px solid #8e2a4e;
             border-radius: 20px;
             padding: 6px 14px;
             font-size: 0.8rem;
@@ -137,7 +138,14 @@
             position: absolute;
             top: -5px;
             right: -8px;
-            background: #ec4899;
+            background: #8e2a4e;
+            color: #fff;
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding: 2px 7px;
+            border-radius: 9999px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+        }
             color: white;
             border-radius: 50%;
             padding: 2px 7px;

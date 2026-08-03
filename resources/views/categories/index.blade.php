@@ -1,49 +1,242 @@
-@extends('layouts.store')
+<!doctype html>
+<html>
 
-@section('title', 'Categories - Gift Wraps')
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Gift Categories | Gifts and Wraps</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="{{ asset('assets/users/css/style.css') }}" />
+    <style>
+        .btn-gradient,
+        .btn-primary {
+            background: #8e2a4e !important;
+            background: linear-gradient(135deg, #8e2a4e 0%, #5c1830 100%) !important;
+            color: #ffffff !important;
+            border: none !important;
+            transition: all 0.3s ease;
+        }
 
-@section('content')
-<div class="container py-5">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <div>
-            <h1 class="fw-bold text-light mb-1">Gift Wrap Categories</h1>
-            <p class="text-muted mb-0">Browse our collection of themes, occasions, and wrapping textures</p>
+        .btn-gradient:hover,
+        .btn-primary:hover {
+            background: #a3325b !important;
+            opacity: 0.95;
+            color: #ffffff !important;
+            box-shadow: 0 4px 15px rgba(142, 42, 78, 0.5);
+        }
+
+        .btn-outline-custom {
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #ffffff !important;
+            background: #8e2a4e;
+            transition: all 0.3s ease;
+        }
+
+        .btn-outline-custom:hover {
+            background: #a0344fff !important;
+            color: #ffffff !important;
+            border-color: #8e2a4e !important;
+        }
+
+        .badge-cart,
+        .badge-custom {
+            background: #8e2a4e !important;
+            color: #fff !important;
+            font-size: 0.75rem;
+            padding: 2px 6px;
+            border-radius: 9999px;
+            margin-left: 4px;
+        }
+    </style>
+</head>
+
+<body>
+    {{-- Start Header --}}
+    <div class="offer-bar">
+        <div class="container-max flex justify-between">
+            <span>Complimentary gift wrap on orders above ₹999</span>
+            <a href="{{ route('orders.index') }}">Track Order</a>
         </div>
     </div>
+    <header class="site-header">
+        <div class="container-max header-row">
+            <a href="{{ route('home') }}" class="brand image-brand" aria-label="Gifts and Wraps home">
+                <img src="{{ asset('assets/users/images/gifts-and-wraps-logo.png') }}" alt="Gifts and Wraps" />
+            </a>
+            <form class="search-form" action="{{ route('products.index') }}" method="GET">
+                <input name="search" aria-label="Search gifts" value="{{ request('search') }}"
+                    placeholder="Search gifts, hampers, flowers..." />
+                <button type="submit" aria-label="Search">⌕</button>
+            </form>
+            <div class="header-actions">
+                @auth
+                    <div class="dropdown">
+                        <button
+                            class="btn btn-sm btn-outline-custom rounded-pill px-3 dropdown-toggle d-flex align-items-center gap-2"
+                            type="button" data-bs-toggle="dropdown" aria-expanded="false">
 
-    <div class="row g-4">
-        @forelse($categories as $category)
-            <div class="col-md-6 col-lg-4">
-                <div class="glass-card h-100 p-4 d-flex flex-column">
-                    <div class="rounded-3 overflow-hidden mb-3" style="height: 160px; background: rgba(255,255,255,0.04);">
-                        @if($category->image)
-                            <img src="{{ $category->image }}" alt="{{ $category->name }}" class="w-100 h-100 object-cover">
-                        @else
-                            <div class="w-100 h-100 d-flex align-items-center justify-content-center text-pink-400 fs-1">
-                                <i class="fa-solid fa-gift"></i>
-                            </div>
-                        @endif
+                            <i class="fa-solid fa-circle-user"></i>
+                            <span>{{ Str::limit(auth()->user()->name, 12) }}</span>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end shadow border-0 rounded-3 mt-2">
+                            <li>
+                                <a class="dropdown-item py-2" href="{{ route('dashboard') }}">
+                                    <i class="fa-solid fa-gauge me-2 text-primary"></i>Dashboard
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item py-2" href="{{ route('profile.edit') }}">
+                                    <i class="fa-solid fa-user-pen me-2 text-success"></i>Profile
+                                </a>
+                            </li>
+                            <li>
+                                <hr class="dropdown-divider">
+                            </li>
+                            <li>
+                                <form method="POST" action="{{ route('logout') }}">
+                                    @csrf
+                                    <button type="submit" class="dropdown-item py-2 text-danger">
+                                        <i class="fa-solid fa-power-off me-2"></i>Logout
+                                    </button>
+                                </form>
+                            </li>
+                        </ul>
                     </div>
-                    <h4 class="text-light fw-bold mb-2">{{ $category->name }}</h4>
-                    <p class="text-muted small flex-grow-1">{{ $category->description ?? 'Explore premium gift wraps in this category.' }}</p>
-                    
-                    <div class="d-flex justify-content-between align-items-center mt-3 pt-3 border-top border-secondary border-opacity-25">
-                        <span class="badge-custom"><i class="fa-solid fa-box me-1"></i> {{ $category->products_count ?? 0 }} Items</span>
-                        <a href="{{ route('categories.show', $category->slug) }}" class="btn btn-outline-custom btn-sm">
-                            View Category <i class="fa-solid fa-arrow-right ms-1"></i>
+                @else
+                    <div class="d-flex align-items-center gap-2">
+                        <a href="{{ route('login') }}" class="btn btn-sm btn-outline-custom rounded-pill px-3">
+                            <i class="fa-solid fa-right-to-bracket me-1"></i>Login
+                        </a>
+                        <a href="{{ route('register') }}" class="btn btn-sm btn-gradient rounded-pill px-3">
+                            <i class="fa-solid fa-user-plus me-1"></i>Register
                         </a>
                     </div>
+                @endauth
+
+                <a href="javascript:void(0);" class="counter-wrap">♡<b data-wish-count>0</b></a>
+                <a href="{{ route('cart.index') }}" class="counter-wrap">🛍
+                    <b>
+                        @php
+                            $cartCount = 0;
+                            if (auth()->check()) {
+                                $cartCount = \App\Models\CartItem::where('user_id', auth()->id())->sum('quantity');
+                            } else {
+                                $cartCount = \App\Models\CartItem::where('session_id', session()->getId())->sum('quantity');
+                            }
+                        @endphp
+                        @if ($cartCount > 0)
+                            <span class="badge-cart">{{ $cartCount }}</span>
+                        @endif
+                    </b>
+                </a>
+                <button class="menu-btn" type="button" data-menu-toggle>☰</button>
+            </div>
+        </div>
+        <nav class="main-nav">
+            <div class="container-max">
+                <a class="nav-link {{ request()->routeIs('home') ? 'active' : '' }}" href="{{ route('home') }}">Home</a>
+                <a class="nav-link {{ request()->routeIs('products.*') ? 'active' : '' }}" href="{{ route('products.index') }}">Products</a>
+                <a class="nav-link {{ request()->routeIs('categories.*') ? 'active' : '' }}" href="{{ route('categories.index') }}">Categories</a>
+                <a class="nav-link {{ request()->routeIs('orders.*') && !request()->routeIs('admin.*') ? 'active' : '' }}" href="{{ route('orders.index') }}">My Orders</a>
+                <a class="nav-link {{ request()->routeIs('admin.orders.*') ? 'active' : '' }}" href="{{ route('admin.orders.index') }}">Manage Orders</a>
+                <a class="nav-link {{ request()->routeIs('admin.reports.*') ? 'active' : '' }}" href="{{ route('admin.reports.index') }}">Reports</a>
+            </div>
+        </nav>
+    </header>
+    {{-- End Header --}}
+
+    <main>
+        <section class="page-hero">
+            <div class="container-max">
+                <div class="eyebrow" id="collection-label">Curated Collections</div>
+                <h1 class="page-title" id="collection-title">
+                    Gift Wrap Categories
+                </h1>
+                <p style="color: var(--muted)">
+                    Browse our collection of themes, occasions, and wrapping textures
+                </p>
+            </div>
+        </section>
+
+        <section class="page-wrap">
+            <div class="container-max">
+                <div class="product-grid">
+                    @forelse($categories as $category)
+                        <article class="product-card reveal" data-product-id="{{ $category->id }}">
+                            <div class="product-image" style="height: 200px; position: relative;">
+                                <a href="{{ route('categories.show', $category->slug) }}">
+                                    @if($category->image)
+                                        <img loading="lazy" src="{{ $category->image }}" alt="{{ $category->name }}" style="width:100%; height:100%; object-fit:cover;">
+                                    @else
+                                        <div class="w-100 h-100 d-flex align-items-center justify-content-center text-pink-400 fs-1" style="background: #182232;">
+                                            <i class="fa-solid fa-gift"></i>
+                                        </div>
+                                    @endif
+                                </a>
+                                <span class="product-badge">{{ $category->products_count ?? 0 }} Items</span>
+                            </div>
+                            <div class="product-info d-flex flex-column p-4">
+                                <a href="{{ route('categories.show', $category->slug) }}" class="product-name fw-bold fs-5 text-light text-decoration-none mb-2">
+                                    {{ $category->name }}
+                                </a>
+                                <p class="text-muted small mb-3 flex-grow-1">
+                                    {{ Str::limit($category->description ?? 'Explore premium gift wraps in this category.', 80) }}
+                                </p>
+                                <div class="mt-auto pt-2 d-flex justify-content-between align-items-center border-top border-secondary border-opacity-25">
+                                    <span class="badge-custom"><i class="fa-solid fa-box me-1"></i> {{ $category->products_count ?? 0 }} Gifts</span>
+                                    <a href="{{ route('categories.show', $category->slug) }}" class="btn btn-outline-custom btn-sm">
+                                        Explore <i class="fa-solid fa-arrow-right ms-1"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </article>
+                    @empty
+                        <div class="empty-state text-center w-100 py-5">
+                            <span>🎁</span>
+                            <h2>No categories found</h2>
+                            <p>Check back later for newly added categories!</p>
+                        </div>
+                    @endforelse
                 </div>
             </div>
-        @empty
-            <div class="col-12">
-                <div class="glass-card text-center p-5">
-                    <i class="fa-solid fa-folder-open text-muted fs-1 mb-3"></i>
-                    <h4 class="text-light">No Categories Available</h4>
-                    <p class="text-muted">Check back later or add categories to your database.</p>
-                </div>
+        </section>
+    </main>
+
+    {{-- Start Footer --}}
+    <footer>
+        <div class="container-max footer-grid">
+            <div>
+                <a class="brand image-brand footer-image-brand" href="{{ route('home') }}">
+                    <img src="{{ asset('assets/users/images/gifts-and-wraps-logo.png') }}" alt="Gifts and Wraps" />
+                </a>
+                <p>Beautiful gifts for beautiful moments—curated, personalized and delivered with care.</p>
             </div>
-        @endforelse
-    </div>
-</div>
-@endsection
+            <div>
+                <h4>Explore</h4>
+                <a href="{{ route('products.index') }}">All Gifts</a>
+                <a href="{{ route('categories.index') }}">Categories</a>
+            </div>
+            <div>
+                <h4>Customer Care</h4>
+                <a href="{{ route('orders.index') }}">My Orders</a>
+            </div>
+            <div>
+                <h4>Stay in the loop</h4>
+                <p>Get gift ideas and exclusive offers.</p>
+                <form data-newsletter class="newsletter">
+                    <input required type="email" placeholder="Email address" />
+                    <button type="submit">Join</button>
+                </form>
+            </div>
+        </div>
+        <div class="copyright">© 2026 Gifts and Wraps. All rights reserved.</div>
+    </footer>
+    {{-- End Footer --}}
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ asset('assets/users/js/app.js') }}"></script>
+</body>
+
+</html>
