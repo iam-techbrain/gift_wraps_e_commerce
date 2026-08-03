@@ -63,23 +63,26 @@ Route::post('/orders/{order}/razorpay/initiate', [RazorpayController::class, 'in
 Route::post('/razorpay/verify', [RazorpayController::class, 'verifyPayment'])->name('razorpay.verify');
 
 
-// Admin Orders & Reports Web Routes
-Route::get('/admin/orders', [AdminOrderController::class, 'index'])->name('admin.orders.index');
-Route::patch('/admin/orders/{order}/update-status', [AdminOrderController::class, 'updateStatus'])->name('admin.orders.change-status');
-Route::delete('/admin/orders/{order}', [AdminOrderController::class, 'destroy'])->name('admin.orders.destroy');
+// Admin Web Routes (Protected: Admin Only)
+Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () {
 
-Route::get('/admin/reports', [AdminReportController::class, 'index'])->name('admin.reports.index');
-Route::patch('/admin/orders/{order}/status', [AdminReportController::class, 'updateOrderStatus'])->name('admin.orders.update-status');
+    Route::get('/orders', [AdminOrderController::class, 'index'])->name('admin.orders.index');
+    Route::patch('/orders/{order}/update-status', [AdminOrderController::class, 'updateStatus'])->name('admin.orders.change-status');
+    Route::delete('/orders/{order}', [AdminOrderController::class, 'destroy'])->name('admin.orders.destroy');
 
-// Admin Users & Permissions Management Routes
-Route::prefix('admin')->name('admin.')->group(function () {
-    Route::get('/users', [AdminUserController::class, 'index'])->name('users.index');
-    Route::post('/users', [AdminUserController::class, 'store'])->name('users.store');
-    Route::patch('/users/{user}/roles', [AdminUserController::class, 'updateRoles'])->name('users.update-roles');
-    Route::delete('/users/{user}', [AdminUserController::class, 'destroy'])->name('users.destroy');
-    Route::post('/roles', [AdminUserController::class, 'storeRole'])->name('roles.store');
-    Route::post('/permissions', [AdminUserController::class, 'storePermission'])->name('permissions.store');
+    Route::get('/reports', [AdminReportController::class, 'index'])->name('admin.reports.index');
+    Route::patch('/orders/{order}/status', [AdminReportController::class, 'updateOrderStatus'])->name('admin.orders.update-status');
+
+    Route::name('admin.')->group(function () {
+        Route::get('/users', [AdminUserController::class, 'index'])->name('users.index');
+        Route::post('/users', [AdminUserController::class, 'store'])->name('users.store');
+        Route::patch('/users/{user}/roles', [AdminUserController::class, 'updateRoles'])->name('users.update-roles');
+        Route::delete('/users/{user}', [AdminUserController::class, 'destroy'])->name('users.destroy');
+        Route::post('/roles', [AdminUserController::class, 'storeRole'])->name('roles.store');
+        Route::post('/permissions', [AdminUserController::class, 'storePermission'])->name('permissions.store');
+    });
 });
+
 
 // Review Routes
 Route::post('/reviews', [ReviewController::class, 'store'])->name('reviews.store');
