@@ -6,6 +6,7 @@ use App\Http\Controllers\CartItemController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\AdminReportController;
 use App\Models\Product;
 use App\Models\Category;
 use Illuminate\Support\Facades\Route;
@@ -42,6 +43,10 @@ Route::delete('/cart-clear', [CartItemController::class, 'clear'])->name('cart.c
 // Order Routes
 Route::resource('orders', OrderController::class)->only(['index', 'store', 'show', 'destroy']);
 Route::patch('/orders/{order}/status', [OrderController::class, 'updateStatus'])->name('orders.update-status');
+
+// Admin Reports Web Routes
+Route::get('/admin/reports', [AdminReportController::class, 'index'])->name('admin.reports.index');
+Route::patch('/admin/orders/{order}/status', [AdminReportController::class, 'updateOrderStatus'])->name('admin.orders.update-status');
 
 // Review Routes
 Route::post('/reviews', [ReviewController::class, 'store'])->name('reviews.store');
