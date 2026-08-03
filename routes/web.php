@@ -7,6 +7,7 @@ use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\AdminReportController;
+use App\Http\Controllers\AdminOrderController;
 use App\Models\Product;
 use App\Models\Category;
 use Illuminate\Support\Facades\Route;
@@ -40,11 +41,15 @@ Route::put('/cart/{cartItem}', [CartItemController::class, 'update'])->name('car
 Route::delete('/cart/{cartItem}', [CartItemController::class, 'destroy'])->name('cart.destroy');
 Route::delete('/cart-clear', [CartItemController::class, 'clear'])->name('cart.clear');
 
-// Order Routes
+// Customer Order Routes
 Route::resource('orders', OrderController::class)->only(['index', 'store', 'show', 'destroy']);
 Route::patch('/orders/{order}/status', [OrderController::class, 'updateStatus'])->name('orders.update-status');
 
-// Admin Reports Web Routes
+// Admin Orders & Reports Web Routes
+Route::get('/admin/orders', [AdminOrderController::class, 'index'])->name('admin.orders.index');
+Route::patch('/admin/orders/{order}/update-status', [AdminOrderController::class, 'updateStatus'])->name('admin.orders.change-status');
+Route::delete('/admin/orders/{order}', [AdminOrderController::class, 'destroy'])->name('admin.orders.destroy');
+
 Route::get('/admin/reports', [AdminReportController::class, 'index'])->name('admin.reports.index');
 Route::patch('/admin/orders/{order}/status', [AdminReportController::class, 'updateOrderStatus'])->name('admin.orders.update-status');
 

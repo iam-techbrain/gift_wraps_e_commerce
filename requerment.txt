@@ -24,4 +24,7 @@ Resource->View
     Admin Folder [admin_master.blade.php, index.blade.php]
     Body  Folder [sidebar.blade.php, header.blade.php, footer.blade.php]
 
-    
+
+For SQLLite
+https://www.beekeeperstudio.io/get
+https://github.com/beekeeper-studio/beekeeper-studio

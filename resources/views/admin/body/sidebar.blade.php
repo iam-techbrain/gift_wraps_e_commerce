@@ -23,7 +23,13 @@
     <div class="sidebar-wrapper scrollbar scrollbar-inner">
         <div class="sidebar-content">
             <ul class="nav nav-secondary">
-                <li class="nav-item active">
+                <li class="nav-item {{ request()->routeIs('admin.orders.*') ? 'active' : '' }}">
+                    <a href="{{ route('admin.orders.index') }}">
+                        <i class="fas fa-boxes"></i>
+                        <p>Manage Orders</p>
+                    </a>
+                </li>
+                <li class="nav-item {{ request()->routeIs('admin.reports.*') ? 'active' : '' }}">
                     <a href="{{ route('admin.reports.index') }}">
                         <i class="fas fa-chart-bar"></i>
                         <p>Sales & Order Reports</p>

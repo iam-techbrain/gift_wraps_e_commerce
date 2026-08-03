@@ -200,8 +200,13 @@
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link {{ request()->routeIs('orders.*') ? 'active' : '' }}" href="{{ route('orders.index') }}">
+                        <a class="nav-link {{ request()->routeIs('orders.*') && !request()->routeIs('admin.*') ? 'active' : '' }}" href="{{ route('orders.index') }}">
                             <i class="fa-solid fa-receipt me-1"></i> My Orders
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {{ request()->routeIs('admin.orders.*') ? 'active' : '' }}" href="{{ route('admin.orders.index') }}">
+                            <i class="fa-solid fa-boxes-packing me-1 text-purple-400"></i> Manage Orders
                         </a>
                     </li>
                     <li class="nav-item">
@@ -245,6 +250,7 @@
                                 <i class="fa-solid fa-user me-1"></i> {{ auth()->user()->name }}
                             </button>
                             <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end shadow">
+                                <li><a class="dropdown-item" href="{{ route('admin.orders.index') }}"><i class="fa-solid fa-boxes-packing me-2 text-purple-400"></i> Manage Orders</a></li>
                                 <li><a class="dropdown-item" href="{{ route('admin.reports.index') }}"><i class="fa-solid fa-chart-line me-2 text-pink-400"></i> Admin Reports</a></li>
                                 <li><a class="dropdown-item" href="{{ route('dashboard') }}"><i class="fa-solid fa-gauge me-2"></i> Dashboard</a></li>
                                 <li><a class="dropdown-item" href="{{ route('profile.edit') }}"><i class="fa-solid fa-id-card me-2"></i> Profile</a></li>
