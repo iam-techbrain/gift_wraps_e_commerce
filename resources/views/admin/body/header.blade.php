@@ -1,5 +1,5 @@
 <!-- Navbar Header -->
-{{-- <nav class="navbar navbar-header navbar-header-transparent navbar-expand-lg border-bottom">
+<nav class="navbar navbar-header navbar-header-transparent navbar-expand-lg border-bottom">
     <div class="container-fluid">
         <nav class="navbar navbar-header-left navbar-expand-lg navbar-form nav-search p-0 d-none d-lg-flex">
             <div class="input-group">
@@ -264,9 +264,9 @@
             </li>
         </ul>
     </div>
-</nav> --}}
+</nav>
 <!-- End Navbar -->
-<style>
+{{-- <style>
     .admin-header {
         width: 100%;
         min-height: 72px;
@@ -631,4 +631,4 @@
 
     </div>
 
-</nav>
+</nav> --}}
