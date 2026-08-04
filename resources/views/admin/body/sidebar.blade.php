@@ -1,11 +1,326 @@
+<style>
+
+/* ===============================
+   SIDEBAR BASE
+================================ */
+
+.sidebar {
+    background:#111827 !important;
+}
+
+
+.sidebar .sidebar-wrapper {
+    overflow-x:hidden;
+}
+
+
+
+/* ===============================
+   LOGO HEADER
+================================ */
+
+.sidebar-logo .logo-header {
+
+    height:75px !important;
+
+    padding:0 18px;
+
+    display:flex;
+
+    align-items:center;
+
+    justify-content:space-between;
+
+}
+
+
+
+.sidebar-logo .logo {
+
+    display:flex;
+
+    align-items:center;
+
+    justify-content:center;
+
+    width:150px;
+
+}
+
+
+
+/* Logo Image */
+
+.sidebar-logo img {
+
+    width:140px !important;
+
+    height:55px !important;
+
+    object-fit:contain;
+
+    background:#fff;
+
+    padding:5px 8px;
+
+    border-radius:8px;
+
+}
+
+
+
+
+
+/* ===============================
+   REMOVE HOVER EFFECT
+================================ */
+
+
+.sidebar a,
+.sidebar a:hover,
+.sidebar a:focus {
+
+    text-decoration:none !important;
+
+    transform:none !important;
+
+}
+
+
+
+.sidebar .nav-item > a:hover {
+
+    background:transparent !important;
+
+}
+
+
+
+/* ===============================
+   MENU DESIGN
+================================ */
+
+
+.sidebar .nav > .nav-item {
+
+    margin:5px 12px;
+
+}
+
+
+
+.sidebar .nav > .nav-item > a {
+
+    height:46px;
+
+    padding:0 15px;
+
+    display:flex;
+
+    align-items:center;
+
+    border-radius:10px;
+
+    color:#cbd5e1 !important;
+
+}
+
+
+
+.sidebar .nav-item i {
+
+    width:26px;
+
+    font-size:16px;
+
+    color:#94a3b8;
+
+}
+
+
+
+.sidebar .nav-item p {
+
+    margin:0;
+
+    margin-left:8px;
+
+    font-size:14px;
+
+    font-weight:500;
+
+    color:#cbd5e1;
+
+}
+
+
+
+
+
+/* ===============================
+   ACTIVE MENU
+================================ */
+
+
+.sidebar .nav-item.active > a {
+
+    background:#2563eb !important;
+
+}
+
+
+
+.sidebar .nav-item.active i,
+.sidebar .nav-item.active p {
+
+    color:#ffffff !important;
+
+}
+
+
+
+
+
+/* ===============================
+   SECTION TITLE
+================================ */
+
+
+.sidebar .nav-section {
+
+    margin-top:28px;
+
+    margin-bottom:8px;
+
+    padding-left:15px;
+
+}
+
+
+
+.sidebar .text-section {
+
+    font-size:11px;
+
+    font-weight:600;
+
+    letter-spacing:1px;
+
+    color:#64748b;
+
+}
+
+
+
+
+
+/* ===============================
+   TOGGLE BUTTON
+================================ */
+
+
+.nav-toggle button,
+.topbar-toggler {
+
+    color:#fff !important;
+
+}
+
+
+
+
+
+/* ===============================
+   MOBILE RESPONSIVE
+================================ */
+
+
+@media(max-width:991px){
+
+
+    .sidebar-logo .logo-header {
+
+        height:65px !important;
+
+        padding:0 12px;
+
+    }
+
+
+    .sidebar-logo img {
+
+        width:110px !important;
+
+        height:45px !important;
+
+    }
+
+
+
+    .sidebar .nav > .nav-item {
+
+        margin:4px 10px;
+
+    }
+
+
+
+    .sidebar .nav > .nav-item > a {
+
+        height:42px;
+
+    }
+
+
+}
+
+
+
+@media(max-width:576px){
+
+
+    .sidebar-logo img {
+
+        width:95px !important;
+
+        height:40px !important;
+
+    }
+
+
+
+    .sidebar .nav-item p {
+
+        font-size:13px;
+
+    }
+
+
+}
+
+
+</style>
+
+
 <!-- Sidebar -->
 <div class="sidebar" data-background-color="dark">
     <div class="sidebar-logo">
         <!-- Logo Header -->
         <div class="logo-header" data-background-color="dark">
-            <a href="index.html" class="logo">
-                {{-- <img src="assets/img/kaiadmin/logo_light.svg" alt="navbar brand" class="navbar-brand" height="20" /> --}}
+
+
+            <a href="{{ route('admin.dashboard') }}" class="logo">
+
+
+                <img src="{{ asset('assets/images/logo.png') }}"
+                     alt="Gifts & Wraps"
+                     class="navbar-brand">
+
+
             </a>
+
+
+
             <div class="nav-toggle">
                 <button class="btn btn-toggle toggle-sidebar">
                     <i class="gg-menu-right"></i>
