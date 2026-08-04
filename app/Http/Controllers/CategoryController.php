@@ -66,20 +66,28 @@ class CategoryController extends Controller
      */
     public function show(Request $request, $idOrSlug)
     {
-        $category = Category::where('id', $idOrSlug)
-            ->orWhere('slug', $idOrSlug)
-            ->with(['products' => function ($q) {
-                $q->where('is_active', true);
-            }])->firstOrFail();
+        $query = Category::query();
+        if (is_numeric($idOrSlug)) {
+            $query->where('id', $idOrSlug)->orWhere('slug', $idOrSlug);
+        } else {
+            $query->where('slug', $idOrSlug);
+        }
+
+        $category = $query->firstOrFail();
+
+        $products = $category->products()
+            ->where('is_active', true)
+            ->paginate(12);
 
         if ($request->wantsJson()) {
             return response()->json([
                 'success' => true,
                 'data' => $category,
+                'products' => $products,
             ]);
         }
 
-        return view('categories.show', compact('category'));
+        return view('categories.show', compact('category', 'products'));
     }
 
     /**
