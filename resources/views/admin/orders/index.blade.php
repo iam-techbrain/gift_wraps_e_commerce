@@ -92,8 +92,8 @@
         <div class="hero-banner-admin p-4 p-md-5 text-white mb-5">
             <div class="row align-items-center">
                 <div class="col-lg-8">
-                    <span class="badge bg-pink-500 text-white font-bold px-3 py-1 rounded-full text-xs uppercase mb-3 inline-block">
-                        <i class="fa-solid fa-boxes-packing me-1"></i> Orders Console
+                    <span class="badge bg-white/20 text-white border border-white/30 px-3.5 py-2 rounded-pill mb-3 inline-block font-bold">
+                        <i class="fa-solid fa-boxes-packing text-amber-300 me-1"></i> Orders Console
                     </span>
                     <h1 class="text-3xl lg:text-4xl font-extrabold mb-2 text-white">Manage Customer Orders</h1>
                     <p class="text-pink-100 font-medium mb-0 max-w-2xl">
