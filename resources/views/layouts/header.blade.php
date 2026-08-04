@@ -105,7 +105,7 @@
             <a class="nav-link {{ request()->routeIs('orders.*') ? 'active' : '' }}" href="{{ route('orders.index') }}">My account</a>
 
             @if(auth()->check() && auth()->user()->hasRole('admin'))
-                <a class="nav-link {{ request()->routeIs('admin.orders.*') ? 'active' : '' }}" href="{{ route('admin.orders.index') }}">
+                <!-- <a class="nav-link {{ request()->routeIs('admin.orders.*') ? 'active' : '' }}" href="{{ route('admin.orders.index') }}">
                     <i class="fa-solid fa-boxes-packing me-1 text-amber-400"></i> Manage Orders
                 </a>
                 <a class="nav-link {{ request()->routeIs('admin.reports.*') ? 'active' : '' }}" href="{{ route('admin.reports.index') }}">
@@ -113,6 +113,9 @@
                 </a>
                 <a class="nav-link {{ request()->routeIs('admin.users.*') ? 'active' : '' }}" href="{{ route('admin.users.index') }}">
                     <i class="fa-solid fa-user-shield me-1 text-amber-400"></i> Users & Permissions
+                </a> -->
+                <a class="nav-link {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}" href="{{ route('admin.dashboard') }}">
+                    <i class="fa-solid fa-user-shield me-1 text-amber-400"></i> Dashboard
                 </a>
             @endif
         </div>

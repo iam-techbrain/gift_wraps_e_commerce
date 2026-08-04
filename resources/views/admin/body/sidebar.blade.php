@@ -338,6 +338,12 @@
     <div class="sidebar-wrapper scrollbar scrollbar-inner">
         <div class="sidebar-content">
             <ul class="nav nav-secondary">
+                <li class="nav-item {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">
+                    <a href="{{ route('admin.dashboard') }}">
+                        <i class="fas fa-home"></i>
+                        <p>Dashboard</p>
+                    </a>
+                </li>
                 <li class="nav-item {{ request()->routeIs('admin.orders.*') ? 'active' : '' }}">
                     <a href="{{ route('admin.orders.index') }}">
                         <i class="fas fa-boxes"></i>
@@ -347,26 +353,45 @@
                 <li class="nav-item {{ request()->routeIs('admin.reports.*') ? 'active' : '' }}">
                     <a href="{{ route('admin.reports.index') }}">
                         <i class="fas fa-chart-bar"></i>
-                        <p>Sales & Order Reports</p>
+                        <p>Sales & Reports</p>
                     </a>
                 </li>
                 <li class="nav-section">
                     <span class="sidebar-mini-icon">
                         <i class="fa fa-ellipsis-h"></i>
                     </span>
-                    <h4 class="text-section">Admin</h4>
+                    <h4 class="text-section">Inventory & Catalog</h4>
                 </li>
 
-                <li class="nav-item {{ request()->routeIs('admin.reports.*') ? 'active' : '' }}">
+                <li class="nav-item {{ request()->routeIs('categories.*') ? 'active' : '' }}">
                     <a href="{{ route('categories.view') }}">
-                        <i class="fas fa-chart-bar"></i>
-                        <p>Category View</p>
+                        <i class="fas fa-layer-group"></i>
+                        <p>Category Management</p>
                     </a>
                 </li>
-                <li class="nav-item {{ request()->routeIs('admin.reports.*') ? 'active' : '' }}">
+                <li class="nav-item {{ request()->routeIs('product.*') ? 'active' : '' }}">
                     <a href="{{ route('product.view') }}">
-                        <i class="fas fa-chart-bar"></i>
-                        <p>Product View</p>
+                        <i class="fas fa-gift"></i>
+                        <p>Product Management</p>
+                    </a>
+                </li>
+
+                <li class="nav-section">
+                    <span class="sidebar-mini-icon">
+                        <i class="fa fa-ellipsis-h"></i>
+                    </span>
+                    <h4 class="text-section">Administration & Access</h4>
+                </li>
+                <li class="nav-item {{ request()->routeIs('admin.users.*') ? 'active' : '' }}">
+                    <a href="{{ route('admin.users.index') }}">
+                        <i class="fas fa-user-shield"></i>
+                        <p>Users & Permissions</p>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{{ route('home') }}">
+                        <i class="fas fa-store"></i>
+                        <p>Customer Website</p>
                     </a>
                 </li>
 

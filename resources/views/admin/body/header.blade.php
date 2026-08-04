@@ -13,6 +13,11 @@
         </nav>
 
         <ul class="navbar-nav topbar-nav ms-md-auto align-items-center">
+            <li class="nav-item me-2 d-none d-sm-block">
+                <a href="{{ route('home') }}" target="_blank" class="btn btn-sm btn-outline-primary btn-round">
+                    <i class="fas fa-store me-1"></i> Customer Website <i class="fas fa-external-link-alt ms-1 small"></i>
+                </a>
+            </li>
             <li class="nav-item topbar-icon dropdown hidden-caret d-flex d-lg-none">
                 <a class="nav-link dropdown-toggle" data-bs-toggle="dropdown" href="#" role="button"
                     aria-expanded="false" aria-haspopup="true">
