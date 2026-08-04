@@ -55,13 +55,12 @@
 
         <div class="logo-header" data-background-color="dark">
 
-            <a href="{{ route('dashboard') }}" class="logo">
+            <a href="{{ route('admin.dashboard') }}" class="logo">
 
-                <img src="{{ asset('assets/images/logo.png') }}"
+                <img src="{{ asset('assets/images/logo1.png') }}"
                      alt="Admin Logo"
                      class="navbar-brand"
-                     height="80">
-
+                     height="100">
             </a>
 
             <div class="nav-toggle">
@@ -97,9 +96,9 @@
             <ul class="nav nav-secondary">
 
                 {{-- Dashboard --}}
-                <li class="nav-item {{ request()->routeIs('dashboard') ? 'active' : '' }}">
+                <li class="nav-item {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">
 
-                    <a href="{{ route('dashboard') }}">
+                    <a href="{{ route('admin.dashboard') }}">
 
                         <i class="fas fa-home"></i>
 

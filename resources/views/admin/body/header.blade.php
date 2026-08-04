@@ -1,5 +1,5 @@
 <!-- Navbar Header -->
-<nav class="navbar navbar-header navbar-header-transparent navbar-expand-lg border-bottom">
+{{-- <nav class="navbar navbar-header navbar-header-transparent navbar-expand-lg border-bottom">
     <div class="container-fluid">
         <nav class="navbar navbar-header-left navbar-expand-lg navbar-form nav-search p-0 d-none d-lg-flex">
             <div class="input-group">
@@ -264,5 +264,371 @@
             </li>
         </ul>
     </div>
-</nav>
+</nav> --}}
 <!-- End Navbar -->
+<style>
+    .admin-header {
+        width: 100%;
+        min-height: 72px;
+        margin: 0;
+        padding: 0;
+        background: #ffffff;
+        border-bottom: 1px solid #e9edf3;
+        box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+
+    .admin-topbar {
+        width: 100%;
+        min-height: 72px;
+        margin: 0;
+        padding: 0 28px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+    }
+
+    .admin-topbar-left {
+        flex: 1;
+        min-width: 0;
+        margin: 0;
+        padding: 0;
+    }
+
+    .admin-page-title {
+        margin: 0;
+        padding: 0;
+        color: #1f2937;
+        font-size: 19px;
+        font-weight: 700;
+        line-height: 1.2;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .admin-page-subtitle {
+        margin: 4px 0 0;
+        padding: 0;
+        color: #8b93a1;
+        font-size: 12px;
+        line-height: 1.3;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .admin-topbar-right {
+        margin: 0;
+        padding: 0;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-shrink: 0;
+    }
+
+    .admin-home-link {
+        width: 40px;
+        height: 40px;
+        margin: 0;
+        padding: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 11px;
+        color: #667085;
+        background: #f6f8fb;
+        text-decoration: none;
+        transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .admin-home-link:hover {
+        color: #177dff;
+        background: rgba(23, 125, 255, 0.08);
+    }
+
+    .admin-profile-trigger {
+        margin: 0;
+        padding: 6px 10px 6px 7px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        border-radius: 12px;
+        color: #344054;
+        text-decoration: none;
+        transition: background-color 0.2s ease;
+    }
+
+    .admin-profile-trigger:hover,
+    .admin-profile-trigger:focus {
+        color: #344054;
+        background: #f7f8fb;
+    }
+
+    .admin-profile-trigger::after {
+        display: none;
+    }
+
+    .admin-avatar {
+        width: 40px;
+        height: 40px;
+        margin: 0;
+        padding: 0;
+        flex: 0 0 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        overflow: hidden;
+        background: linear-gradient(135deg, #177dff, #6c5ce7);
+        color: #ffffff;
+        font-size: 14px;
+        font-weight: 700;
+    }
+
+    .admin-user-info {
+        margin: 0;
+        padding: 0;
+        min-width: 0;
+        line-height: 1.2;
+    }
+
+    .admin-user-name {
+        display: block;
+        max-width: 140px;
+        margin: 0;
+        padding: 0;
+        color: #1f2937;
+        font-size: 13px;
+        font-weight: 700;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .admin-user-role {
+        display: block;
+        margin: 3px 0 0;
+        padding: 0;
+        color: #8b93a1;
+        font-size: 11px;
+    }
+
+    .admin-profile-menu {
+        width: 230px;
+        margin-top: 10px !important;
+        padding: 8px;
+        border: 0;
+        border-radius: 14px;
+        box-shadow: 0 14px 35px rgba(15, 23, 42, 0.14);
+    }
+
+    .admin-profile-menu .dropdown-item {
+        margin: 2px 0;
+        padding: 10px 12px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        border-radius: 9px;
+        font-size: 13px;
+    }
+
+    .admin-profile-menu .dropdown-divider {
+        margin: 6px 0;
+    }
+
+    .admin-profile-menu .logout-item {
+        color: #dc3545;
+    }
+
+    @media (max-width: 991.98px) {
+        .admin-header,
+        .admin-topbar {
+            min-height: 66px;
+        }
+
+        .admin-topbar {
+            padding: 0 18px;
+            gap: 14px;
+        }
+
+        .admin-page-title {
+            font-size: 17px;
+        }
+    }
+
+    @media (max-width: 767.98px) {
+        .admin-header,
+        .admin-topbar {
+            min-height: 60px;
+        }
+
+        .admin-topbar {
+            padding: 0 14px;
+            gap: 10px;
+        }
+
+        .admin-page-title {
+            font-size: 15px;
+        }
+
+        .admin-page-subtitle,
+        .admin-user-info {
+            display: none;
+        }
+
+        .admin-home-link {
+            width: 36px;
+            height: 36px;
+        }
+
+        .admin-profile-trigger {
+            padding: 3px;
+        }
+
+        .admin-avatar {
+            width: 36px;
+            height: 36px;
+            flex-basis: 36px;
+        }
+    }
+
+    @media (max-width: 420px) {
+        .admin-topbar {
+            padding: 0 10px;
+        }
+
+        .admin-page-title {
+            max-width: 150px;
+            font-size: 14px;
+        }
+
+        .admin-home-link {
+            display: none;
+        }
+    }
+</style>
+<nav class="navbar navbar-header navbar-header-transparent p-0 admin-header">
+
+    <div class="container-fluid admin-topbar">
+
+        <div class="admin-topbar-left">
+
+            <h2 class="admin-page-title">
+                @yield('title', 'Dashboard')
+            </h2>
+
+            <div class="admin-page-subtitle">
+                Gifts and Wraps Admin Panel
+            </div>
+
+        </div>
+
+        <div class="admin-topbar-right">
+
+            <a href="{{ route('admin.dashboard') }}"
+               class="admin-home-link"
+               title="Dashboard">
+
+                <i class="fas fa-home"></i>
+
+            </a>
+
+            <div class="dropdown">
+
+                <a href="#"
+                   class="admin-profile-trigger dropdown-toggle"
+                   data-bs-toggle="dropdown"
+                   aria-expanded="false">
+
+                    <div class="admin-avatar">
+                        {{ strtoupper(substr(Auth::user()->name ?? 'A', 0, 1)) }}
+                    </div>
+
+                    <div class="admin-user-info">
+
+                        <span class="admin-user-name">
+                            {{ Auth::user()->name ?? 'Admin' }}
+                        </span>
+
+                        <span class="admin-user-role">
+                            Administrator
+                        </span>
+
+                    </div>
+
+                    <i class="fas fa-chevron-down"
+                       style="font-size: 10px; color: #98a2b3;"></i>
+
+                </a>
+
+                <ul class="dropdown-menu dropdown-menu-end admin-profile-menu">
+
+                    <li class="px-3 py-2">
+
+                        <div class="fw-bold text-dark text-truncate">
+                            {{ Auth::user()->name ?? 'Admin' }}
+                        </div>
+
+                        <div class="small text-muted text-truncate">
+                            {{ Auth::user()->email ?? '' }}
+                        </div>
+
+                    </li>
+
+                    <li>
+                        <hr class="dropdown-divider">
+                    </li>
+
+                    <li>
+                        <a href="{{ route('profile.edit') }}"
+                           class="dropdown-item">
+
+                            <i class="fas fa-user"></i>
+                            My Profile
+
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="{{ route('admin.dashboard') }}"
+                           class="dropdown-item">
+
+                            <i class="fas fa-home"></i>
+                            Dashboard
+
+                        </a>
+                    </li>
+
+                    <li>
+                        <hr class="dropdown-divider">
+                    </li>
+
+                    <li>
+
+                        <form method="POST"
+                              action="{{ route('logout') }}">
+
+                            @csrf
+
+                            <button type="submit"
+                                    class="dropdown-item logout-item">
+
+                                <i class="fas fa-sign-out-alt"></i>
+                                Logout
+
+                            </button>
+
+                        </form>
+
+                    </li>
+
+                </ul>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</nav>
