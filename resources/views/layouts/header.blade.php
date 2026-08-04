@@ -29,7 +29,7 @@
                     </button>
                     <ul class="dropdown-menu dropdown-menu-end shadow border-0 rounded-3 mt-2">
                         <li>
-                            <a class="dropdown-item py-2" href="{{ route('dashboard') }}">
+                            <a class="dropdown-item py-2" href="{{ route('admin.dashboard') }}">
                                 <i class="fa-solid fa-gauge me-2 text-primary"></i>Dashboard
                             </a>
                         </li>
