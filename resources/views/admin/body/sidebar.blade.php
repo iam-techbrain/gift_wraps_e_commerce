@@ -1,5 +1,4 @@
 <style>
-
 /* ===============================
    SIDEBAR BASE
 ================================ */
@@ -12,8 +11,6 @@
 .sidebar .sidebar-wrapper {
     overflow-x:hidden;
 }
-
-
 
 /* ===============================
    LOGO HEADER
@@ -33,8 +30,6 @@
 
 }
 
-
-
 .sidebar-logo .logo {
 
     display:flex;
@@ -46,8 +41,6 @@
     width:150px;
 
 }
-
-
 
 /* Logo Image */
 
@@ -67,14 +60,9 @@
 
 }
 
-
-
-
-
 /* ===============================
    REMOVE HOVER EFFECT
 ================================ */
-
 
 .sidebar a,
 .sidebar a:hover,
@@ -86,28 +74,21 @@
 
 }
 
-
-
 .sidebar .nav-item > a:hover {
 
     background:transparent !important;
 
 }
 
-
-
 /* ===============================
    MENU DESIGN
 ================================ */
-
 
 .sidebar .nav > .nav-item {
 
     margin:5px 12px;
 
 }
-
-
 
 .sidebar .nav > .nav-item > a {
 
@@ -125,8 +106,6 @@
 
 }
 
-
-
 .sidebar .nav-item i {
 
     width:26px;
@@ -136,8 +115,6 @@
     color:#94a3b8;
 
 }
-
-
 
 .sidebar .nav-item p {
 
@@ -153,10 +130,6 @@
 
 }
 
-
-
-
-
 /* ===============================
    ACTIVE MENU
 ================================ */
@@ -168,18 +141,12 @@
 
 }
 
-
-
 .sidebar .nav-item.active i,
 .sidebar .nav-item.active p {
 
     color:#ffffff !important;
 
 }
-
-
-
-
 
 /* ===============================
    SECTION TITLE
@@ -196,8 +163,6 @@
 
 }
 
-
-
 .sidebar .text-section {
 
     font-size:11px;
@@ -210,14 +175,9 @@
 
 }
 
-
-
-
-
 /* ===============================
    TOGGLE BUTTON
 ================================ */
-
 
 .nav-toggle button,
 .topbar-toggler {
@@ -225,10 +185,6 @@
     color:#fff !important;
 
 }
-
-
-
-
 
 /* ===============================
    MOBILE RESPONSIVE
@@ -255,15 +211,11 @@
 
     }
 
-
-
     .sidebar .nav > .nav-item {
 
         margin:4px 10px;
 
     }
-
-
 
     .sidebar .nav > .nav-item > a {
 
@@ -273,8 +225,6 @@
 
 
 }
-
-
 
 @media(max-width:576px){
 
@@ -288,7 +238,6 @@
     }
 
 
-
     .sidebar .nav-item p {
 
         font-size:13px;
@@ -297,8 +246,6 @@
 
 
 }
-
-
 </style>
 
 
@@ -312,13 +259,9 @@
 
 
             <a href="{{ route('admin.dashboard') }}" class="logo">
-
-
                 <img src="{{ asset('assets/images/logo.png') }}"
                      alt="Gifts & Wraps"
                      class="navbar-brand">
-
-
             </a>
 
 
