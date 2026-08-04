@@ -259,13 +259,9 @@
 
 
             <a href="{{ route('admin.dashboard') }}" class="logo">
-
-
                 <img src="{{ asset('assets/images/logo.png') }}"
                      alt="Gifts & Wraps"
                      class="navbar-brand">
-
-
             </a>
 
 
