@@ -170,7 +170,7 @@
                     aria-expanded="false">
                     <div class="avatar-sm">
                         @if(auth()->user()->profile_photo)
-                            <img src="{{ asset('storage/' . auth()->user()->profile_photo) }}" alt="..." class="avatar-img rounded-circle" style="width: 36px; height: 36px; object-fit: cover;" />
+                            <img src="{{ Str::startsWith(auth()->user()->profile_photo, 'uploads/') ? asset(auth()->user()->profile_photo) : asset('storage/' . auth()->user()->profile_photo) }}" alt="..." class="avatar-img rounded-circle" style="width: 36px; height: 36px; object-fit: cover;" />
                         @else
                             <img src="{{ asset('assets/admin/img/profile.jpg') }}" alt="..." class="avatar-img rounded-circle" />
                         @endif
@@ -186,27 +186,36 @@
                             <div class="user-box">
                                 <div class="avatar-lg">
                                     @if(auth()->user()->profile_photo)
-                                        <img src="{{ asset('storage/' . auth()->user()->profile_photo) }}" alt="image profile" class="avatar-img rounded" style="width: 60px; height: 60px; object-fit: cover;" />
+                                        <img src="{{ Str::startsWith(auth()->user()->profile_photo, 'uploads/') ? asset(auth()->user()->profile_photo) : asset('storage/' . auth()->user()->profile_photo) }}" alt="image profile" class="avatar-img rounded" style="width: 60px; height: 60px; object-fit: cover;" />
                                     @else
                                         <img src="{{ asset('assets/admin/img/profile.jpg') }}" alt="image profile" class="avatar-img rounded" />
                                     @endif
                                 </div>
                                 <div class="u-text">
-                                    <h4>{{ Str::limit(auth()->user()->name, 12) }}</h4>
-                                    <p class="text-muted">{{ auth()->user()->email }}</p>
-                                    <a href="{{ route('profile.edit') }}" class="btn btn-xs btn-secondary btn-sm">View Profile</a>
+                                    <h4>{{ Str::limit(auth()->user()->name, 14) }}</h4>
+                                    <p class="text-muted small mb-2">{{ auth()->user()->email }}</p>
+                                    <a href="{{ route('admin.profile.view') }}" class="btn btn-xs btn-secondary btn-sm rounded-pill">View Profile</a>
                                 </div>
                             </div>
                         </li>
                         <li>
                             <div class="dropdown-divider"></div>
-                            <a class="dropdown-item" href="{{ route('profile.edit') }}">My Profile</a>
-                            <a class="dropdown-item" href="#">My Balance</a>
-                            <a class="dropdown-item" href="#">Inbox</a>
+                            <a class="dropdown-item" href="{{ route('admin.profile.view') }}">
+                                <i class="fas fa-user-circle me-2 text-primary"></i> Admin Profile
+                            </a>
+                            <a class="dropdown-item" href="{{ route('admin.dashboard') }}">
+                                <i class="fas fa-tachometer-alt me-2 text-info"></i> Dashboard
+                            </a>
+                            <a class="dropdown-item" href="{{ route('home') }}" target="_blank">
+                                <i class="fas fa-store me-2 text-success"></i> Visit Storefront
+                            </a>
                             <div class="dropdown-divider"></div>
-                            <a class="dropdown-item" href="#">Account Setting</a>
-                            <div class="dropdown-divider"></div>
-                            <a class="dropdown-item" href="#">Logout</a>
+                            <form method="POST" action="{{ route('logout') }}" id="adminLogoutForm" class="d-none">
+                                @csrf
+                            </form>
+                            <a class="dropdown-item text-danger fw-bold" href="#" onclick="event.preventDefault(); document.getElementById('adminLogoutForm').submit();">
+                                <i class="fas fa-sign-out-alt me-2"></i> Logout
+                            </a>
                         </li>
                     </div>
                 </ul>

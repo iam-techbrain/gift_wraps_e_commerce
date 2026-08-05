@@ -39,7 +39,14 @@ class RegisteredUserController extends Controller
 
         $photoPath = null;
         if ($request->hasFile('profile_photo')) {
-            $photoPath = $request->file('profile_photo')->store('users', 'public');
+            $uploadDir = public_path('uploads/users');
+            if (!file_exists($uploadDir)) {
+                mkdir($uploadDir, 0777, true);
+            }
+            $file = $request->file('profile_photo');
+            $filename = time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
+            $file->move($uploadDir, $filename);
+            $photoPath = 'uploads/users/' . $filename;
         }
 
         $user = User::create([

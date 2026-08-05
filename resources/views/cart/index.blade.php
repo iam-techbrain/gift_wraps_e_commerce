@@ -97,7 +97,7 @@
                                 <div class="d-flex align-items-center gap-3">
                                     <a href="{{ route('products.show', $item->product->id) }}">
                                         @if($item->product->image)
-                                            <img src="{{ Str::startsWith($item->product->image, 'http') ? $item->product->image : asset('storage/' . $item->product->image) }}" alt="{{ $item->product->name }}" class="cart-item-img">
+                                            <img src="{{ Str::startsWith($item->product->image, ['http://', 'https://']) ? $item->product->image : (Str::startsWith($item->product->image, 'uploads/') ? asset($item->product->image) : asset('storage/' . $item->product->image)) }}" alt="{{ $item->product->name }}" class="cart-item-img">
                                         @else
                                             <img src="https://images.unsplash.com/photo-1549465220-1a8b9238cd48?auto=format&fit=crop&w=300&q=80" alt="{{ $item->product->name }}" class="cart-item-img">
                                         @endif

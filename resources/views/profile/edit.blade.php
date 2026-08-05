@@ -59,7 +59,7 @@
                 <div class="col-lg-4 text-lg-end mt-4 mt-lg-0">
                     <div class="d-inline-flex align-items-center gap-3">
                         @if(auth()->user()->profile_photo)
-                            <img src="{{ asset('storage/' . auth()->user()->profile_photo) }}" alt="{{ auth()->user()->name }}" class="rounded-circle border-2 border-white shadow-lg" style="width: 64px; height: 64px; object-fit: cover;">
+                            <img src="{{ Str::startsWith(auth()->user()->profile_photo, 'uploads/') ? asset(auth()->user()->profile_photo) : asset('storage/' . auth()->user()->profile_photo) }}" alt="{{ auth()->user()->name }}" class="rounded-circle border-2 border-white shadow-lg" style="width: 64px; height: 64px; object-fit: cover;">
                         @else
                             <div class="rounded-circle bg-amber-400 text-slate-900 font-extrabold d-flex align-items-center justify-content-center shadow-lg" style="width: 64px; height: 64px; font-size: 24px;">
                                 {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
@@ -114,7 +114,7 @@
                                 <label class="form-label font-extrabold text-slate-800 small">Profile Picture <span class="text-slate-500 font-normal">(Optional)</span></label>
                                 <div class="d-flex align-items-center gap-3 p-3 rounded-2xl bg-slate-50 border border-slate-200">
                                     @if($user->profile_photo)
-                                        <img src="{{ asset('storage/' . $user->profile_photo) }}" alt="{{ $user->name }}" class="rounded-circle border shadow-sm flex-shrink-0" style="width: 56px; height: 56px; object-fit: cover;">
+                                        <img src="{{ Str::startsWith($user->profile_photo, 'uploads/') ? asset($user->profile_photo) : asset('storage/' . $user->profile_photo) }}" alt="{{ $user->name }}" class="rounded-circle border shadow-sm flex-shrink-0" style="width: 56px; height: 56px; object-fit: cover;">
                                     @else
                                         <div class="rounded-circle bg-pink-700 text-white font-extrabold d-flex align-items-center justify-content-center flex-shrink-0" style="width: 56px; height: 56px; font-size: 20px;">
                                             {{ strtoupper(substr($user->name, 0, 1)) }}

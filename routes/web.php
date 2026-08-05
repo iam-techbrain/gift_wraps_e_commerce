@@ -17,6 +17,7 @@ use App\Http\Controllers\ProductlistingController;
 use App\Http\Controllers\ServiceController;
 use App\Http\Controllers\BannerController;
 use App\Http\Controllers\SiteSettingController;
+use App\Http\Controllers\AdminProfileController;
 use App\Models\Product;
 use App\Models\Category;
 use App\Models\Banner;
@@ -73,6 +74,11 @@ Route::post('/razorpay/verify', [RazorpayController::class, 'verifyPayment'])->n
 
 // Admin Web Routes (Protected: Admin Only)
 Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () {
+
+    // Admin Profile Routes
+    Route::get('/profile', [AdminProfileController::class, 'index'])->name('admin.profile.view');
+    Route::post('/profile/update', [AdminProfileController::class, 'update'])->name('admin.profile.update');
+    Route::post('/profile/password', [AdminProfileController::class, 'updatePassword'])->name('admin.profile.password');
 
     Route::get('/orders', [AdminOrderController::class, 'index'])->name('admin.orders.index');
     Route::patch('/orders/{order}/update-status', [AdminOrderController::class, 'updateStatus'])->name('admin.orders.change-status');

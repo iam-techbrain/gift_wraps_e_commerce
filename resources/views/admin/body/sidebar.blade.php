@@ -101,6 +101,12 @@
                         <p>Users & Permissions</p>
                     </a>
                 </li>
+                <li class="nav-item {{ request()->routeIs('admin.profile.*') ? 'active' : '' }}">
+                    <a href="{{ route('admin.profile.view') }}">
+                        <i class="fas fa-id-badge"></i>
+                        <p>My Admin Profile</p>
+                    </a>
+                </li>
             </ul>
         </div>
     </div>

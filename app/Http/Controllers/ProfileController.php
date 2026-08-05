@@ -44,10 +44,22 @@ class ProfileController extends Controller
         $user->fill($request->validated());
 
         if ($request->hasFile('profile_photo')) {
-            if ($user->profile_photo && \Illuminate\Support\Facades\Storage::disk('public')->exists($user->profile_photo)) {
-                \Illuminate\Support\Facades\Storage::disk('public')->delete($user->profile_photo);
+            $uploadDir = public_path('uploads/users');
+            if (!file_exists($uploadDir)) {
+                mkdir($uploadDir, 0777, true);
             }
-            $user->profile_photo = $request->file('profile_photo')->store('users', 'public');
+
+            if (!empty($user->profile_photo) && !\Illuminate\Support\Str::startsWith($user->profile_photo, ['http://', 'https://'])) {
+                $oldPath = public_path($user->profile_photo);
+                if (file_exists($oldPath)) {
+                    @unlink($oldPath);
+                }
+            }
+
+            $file = $request->file('profile_photo');
+            $filename = time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
+            $file->move($uploadDir, $filename);
+            $user->profile_photo = 'uploads/users/' . $filename;
         }
 
         if ($user->isDirty('email')) {

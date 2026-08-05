@@ -131,7 +131,7 @@
             <div class="col-lg-4">
                 <div class="account-card">
                     @if($user->profile_photo)
-                        <img src="{{ asset('storage/' . $user->profile_photo) }}" alt="{{ $user->name }}" class="user-avatar-lg">
+                        <img src="{{ Str::startsWith($user->profile_photo, 'uploads/') ? asset($user->profile_photo) : asset('storage/' . $user->profile_photo) }}" alt="{{ $user->name }}" class="user-avatar-lg">
                     @else
                         <div class="user-avatar-lg">
                             <i class="fa-solid fa-user"></i>
