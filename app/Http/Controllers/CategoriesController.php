@@ -104,21 +104,23 @@ class CategoriesController extends Controller
         return redirect()->route('categories.view')->with($notification);
     }
 
-    public function CategorieDelete($id)
+    public function CategorieToggleStatus($id)
     {
         $data = Category::findOrFail($id);
+        $data->is_active = !$data->is_active;
+        $data->save();
 
-        if (!empty($data->image) && file_exists(public_path($data->image))) {
-            @unlink(public_path($data->image));
-        }
-
-        $data->delete();
-
+        $statusText = $data->is_active ? 'Activated' : 'Deactivated';
         $notification = [
-            'message' => 'Category Deleted Successfully',
+            'message' => 'Category Status ' . $statusText . ' Successfully',
             'alert-type' => 'success'
         ];
 
         return redirect()->route('categories.view')->with($notification);
+    }
+
+    public function CategorieDelete($id)
+    {
+        return $this->CategorieToggleStatus($id);
     }
 }

@@ -44,9 +44,35 @@ class RazorpayController extends Controller
         }
 
         $subtotal = $cartItems->sum(fn ($item) => $item->subtotal);
-        $tax = round($subtotal * 0.05, 2);
-        $shippingCost = $subtotal >= 999 ? 0.00 : 99.00;
-        $totalAmount = $subtotal + $tax + $shippingCost;
+
+        // Fetch dynamic store settings
+        $taxRate = (float) \App\Models\SiteSetting::get('tax_rate', 5);
+        $standardShippingFee = (float) \App\Models\SiteSetting::get('shipping_fee', 50);
+        $freeShippingThreshold = (float) \App\Models\SiteSetting::get('free_shipping_threshold', 500);
+        $giftWrapFeeSetting = (float) \App\Models\SiteSetting::get('gift_wrap_fee', 40);
+        $serviceFeeSetting = (float) \App\Models\SiteSetting::get('service_fee', 60);
+
+        // Optional User Add-ons
+        $giftWrapCost = $request->boolean('add_gift_wrap') ? $giftWrapFeeSetting : 0.00;
+        $serviceCharge = $request->boolean('add_express_service') ? $serviceFeeSetting : 0.00;
+
+        // Coupon Discount
+        $couponCode = null;
+        $discountAmount = 0.00;
+
+        if (\Illuminate\Support\Facades\Session::has('coupon')) {
+            $couponSession = \Illuminate\Support\Facades\Session::get('coupon');
+            $couponModel = \App\Models\Coupon::where('code', $couponSession['code'])->where('status', 1)->first();
+            if ($couponModel && $couponModel->isValidFor($subtotal)) {
+                $couponCode = $couponModel->code;
+                $discountAmount = $couponModel->calculateDiscount($subtotal);
+            }
+        }
+
+        $subtotalAfterDiscount = max(0, $subtotal - $discountAmount);
+        $tax = round(($subtotalAfterDiscount * $taxRate) / 100, 2);
+        $shippingCost = ($freeShippingThreshold > 0 && $subtotalAfterDiscount >= $freeShippingThreshold) ? 0.00 : $standardShippingFee;
+        $totalAmount = $subtotalAfterDiscount + $tax + $shippingCost + $giftWrapCost + $serviceCharge;
 
         // Create Pending Order in Database
         $order = Order::create([
@@ -57,14 +83,20 @@ class RazorpayController extends Controller
             'customer_phone' => $validated['customer_phone'],
             'shipping_address' => $validated['shipping_address'],
             'subtotal' => $subtotal,
+            'coupon_code' => $couponCode,
+            'discount_amount' => $discountAmount,
             'tax' => $tax,
             'shipping_cost' => $shippingCost,
+            'gift_wrap_cost' => $giftWrapCost,
+            'service_charge' => $serviceCharge,
             'total_amount' => $totalAmount,
             'payment_status' => 'pending',
             'payment_method' => 'razorpay',
             'order_status' => 'pending',
             'notes' => $validated['notes'] ?? null,
         ]);
+
+        \Illuminate\Support\Facades\Session::forget('coupon');
 
         foreach ($cartItems as $item) {
             if (!$item->product) {

@@ -176,34 +176,82 @@
                     @if($cartItems->count() > 0)
                         @php
                             $subtotal = $total;
-                            $shipping = $subtotal >= 999 ? 0 : 99;
-                            $grandTotal = $subtotal + $shipping;
+                            $taxRate = (float) \App\Models\SiteSetting::get('tax_rate', 5);
+                            $standardShippingFee = (float) \App\Models\SiteSetting::get('shipping_fee', 50);
+                            $freeShippingThreshold = (float) \App\Models\SiteSetting::get('free_shipping_threshold', 500);
+                            $giftWrapFeeSetting = (float) \App\Models\SiteSetting::get('gift_wrap_fee', 40);
+                            $serviceFeeSetting = (float) \App\Models\SiteSetting::get('service_fee', 60);
+
+                            $appliedCoupon = session('coupon');
+                            $discountAmount = $appliedCoupon ? $appliedCoupon['calculated_discount'] : 0;
+                            $subtotalAfterDiscount = max(0, $subtotal - $discountAmount);
+                            $taxAmount = round(($subtotalAfterDiscount * $taxRate) / 100, 2);
+                            $shippingCost = ($freeShippingThreshold > 0 && $subtotalAfterDiscount >= $freeShippingThreshold) ? 0 : $standardShippingFee;
+                            $baseGrandTotal = $subtotalAfterDiscount + $taxAmount + $shippingCost;
                         @endphp
+
+                        <!-- Coupon Code Apply Box -->
+                        <div class="p-3 rounded-2xl border border-slate-200 mb-4" style="background: #f8fafc;">
+                            <label class="font-bold text-slate-800 small mb-2 d-block">
+                                <i class="fa-solid fa-ticket text-pink-700 me-1"></i> Apply Coupon Code
+                            </label>
+                            @if($appliedCoupon)
+                                <div class="d-flex align-items-center justify-content-between bg-emerald-50 border border-emerald-200 p-2.5 rounded-xl">
+                                    <div>
+                                        <span class="badge bg-emerald-600 text-white font-mono uppercase px-2 py-1">{{ $appliedCoupon['code'] }}</span>
+                                        <span class="text-emerald-800 font-bold small ms-2">-₹{{ number_format($discountAmount, 2) }}</span>
+                                    </div>
+                                    <form action="{{ route('coupon.remove') }}" method="POST" class="d-inline">
+                                        @csrf
+                                        <button type="submit" class="btn btn-sm btn-link text-rose-600 p-0 font-bold text-decoration-none" title="Remove Coupon">
+                                            <i class="fa-solid fa-xmark fs-6"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            @else
+                                <form action="{{ route('coupon.apply') }}" method="POST" class="d-flex gap-2">
+                                    @csrf
+                                    <input type="text" name="code" placeholder="Enter coupon code" required class="form-control rounded-xl uppercase font-mono font-bold text-slate-900 border-slate-300">
+                                    <button type="submit" class="btn btn-dark rounded-xl px-3 font-bold shadow-sm" style="background: #5c1830;">Apply</button>
+                                </form>
+                            @endif
+                        </div>
 
                         <div class="d-flex justify-content-between text-slate-600 font-medium mb-2.5">
                             <span>Bag Subtotal</span>
                             <span class="text-slate-900 font-bold">₹{{ number_format($subtotal, 2) }}</span>
                         </div>
+
+                        @if($discountAmount > 0)
+                            <div class="d-flex justify-content-between text-emerald-700 font-medium mb-2.5">
+                                <span>Coupon Discount</span>
+                                <span class="font-bold">-₹{{ number_format($discountAmount, 2) }}</span>
+                            </div>
+                        @endif
+
+                        @if($taxRate > 0)
+                            <div class="d-flex justify-content-between text-slate-600 font-medium mb-2.5">
+                                <span>Estimated Tax ({{ $taxRate }}%)</span>
+                                <span class="text-slate-900 font-bold">₹{{ number_format($taxAmount, 2) }}</span>
+                            </div>
+                        @endif
+
                         <div class="d-flex justify-content-between text-slate-600 font-medium mb-2.5">
                             <span>Delivery Charges</span>
                             <span class="text-slate-900 font-bold">
-                                @if($shipping == 0)
+                                @if($shippingCost == 0)
                                     <span class="text-emerald-600 font-extrabold">FREE</span>
                                 @else
-                                    ₹{{ number_format($shipping, 2) }}
+                                    ₹{{ number_format($shippingCost, 2) }}
                                 @endif
                             </span>
-                        </div>
-                        <div class="d-flex justify-content-between text-slate-600 font-medium mb-3">
-                            <span>Gift Wrapping</span>
-                            <span class="text-emerald-600 font-extrabold">COMPLIMENTARY</span>
                         </div>
 
                         <hr class="border-slate-200 my-3">
 
                         <div class="d-flex justify-content-between align-items-center mb-4">
-                            <span class="fs-5 text-slate-900 font-extrabold">Total Amount</span>
-                            <span class="fs-3 font-black" style="color: #8e2a4e;">₹{{ number_format($grandTotal, 2) }}</span>
+                            <span class="fs-5 text-slate-900 font-extrabold">Grand Total</span>
+                            <span class="fs-3 font-black text-pink-800" id="summary-grand-total">₹{{ number_format($baseGrandTotal, 2) }}</span>
                         </div>
 
                         <button type="button" class="btn btn-gradient w-100 py-3 rounded-full font-bold shadow-md mb-2" data-bs-toggle="modal" data-bs-target="#checkoutModal">
@@ -267,8 +315,30 @@
                                         if (auth()->user()->pincode) $defaultAddress .= ' - ' . auth()->user()->pincode;
                                     }
                                 @endphp
-                                <textarea id="cust_address" name="shipping_address" required rows="3" class="form-control rounded-xl border-slate-300 p-2.5 font-semibold text-slate-900" placeholder="Enter complete shipping address with landmark and PIN code">{{ old('shipping_address', $defaultAddress) }}</textarea>
+                                <textarea id="cust_address" name="shipping_address" required rows="2" class="form-control rounded-xl border-slate-300 p-2.5 font-semibold text-slate-900" placeholder="Enter complete shipping address with landmark and PIN code">{{ old('shipping_address', $defaultAddress) }}</textarea>
                             </div>
+
+                            {{-- Optional Extra Charges Section --}}
+                            <div class="col-12">
+                                <div class="p-3 rounded-xl border border-slate-200 bg-slate-50">
+                                    <h6 class="font-extrabold text-slate-900 mb-2 small text-uppercase"><i class="fa-solid fa-wand-magic-sparkles text-pink-700 me-1"></i> Optional Add-ons & Extra Services</h6>
+                                    
+                                    <div class="form-check mb-2">
+                                        <input class="form-check-input addon-checkbox" type="checkbox" name="add_gift_wrap" value="1" id="add_gift_wrap" data-fee="{{ $giftWrapFeeSetting }}">
+                                        <label class="form-check-label font-bold text-slate-800 small" for="add_gift_wrap">
+                                            🎁 Premium Luxury Gift Wrapping & Card (+ ₹{{ number_format($giftWrapFeeSetting, 2) }})
+                                        </label>
+                                    </div>
+
+                                    <div class="form-check">
+                                        <input class="form-check-input addon-checkbox" type="checkbox" name="add_express_service" value="1" id="add_express_service" data-fee="{{ $serviceFeeSetting }}">
+                                        <label class="form-check-label font-bold text-slate-800 small" for="add_express_service">
+                                            ⚡ Express Priority Handling & Delivery (+ ₹{{ number_format($serviceFeeSetting, 2) }})
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+
                             <div class="col-12">
                                 <label class="form-label font-bold text-slate-800 small mb-1">Delivery Notes (Optional)</label>
                                 <input type="text" id="cust_notes" name="notes" placeholder="Special delivery time or instructions" class="form-control rounded-xl border-slate-300 p-2.5 font-medium text-slate-900">
@@ -281,7 +351,7 @@
                     <div class="modal-footer border-top border-slate-200 p-3.5 bg-slate-50 d-flex justify-content-between align-items-center">
                         <button type="button" class="btn btn-light rounded-full px-4 font-bold" data-bs-dismiss="modal">Cancel</button>
                         <button type="submit" id="pay-submit-btn" class="btn btn-gradient rounded-full px-5 py-2.5 font-bold shadow-md">
-                            <i class="fa-solid fa-lock me-1.5"></i> <span id="btn-text">Pay with Razorpay (₹{{ number_format($grandTotal, 2) }})</span>
+                            <i class="fa-solid fa-lock me-1.5"></i> <span id="btn-text">Pay with Razorpay (₹<span id="modal-pay-amount">{{ number_format($baseGrandTotal, 2) }}</span>)</span>
                         </button>
                     </div>
                 </form>

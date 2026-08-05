@@ -116,9 +116,15 @@
                                             <a href="{{ route('product.edit', $product->id) }}" class="btn btn-sm btn-outline-primary btn-round" title="Edit Product">
                                                 <i class="fas fa-edit me-1"></i> Edit
                                             </a>
-                                            <a href="{{ route('product.delete', $product->id) }}" class="btn btn-sm btn-outline-danger btn-round delete-product" title="Delete Product">
-                                                <i class="fas fa-trash"></i>
-                                            </a>
+                                            @if($product->is_active == 1)
+                                                <a href="{{ route('product.delete', $product->id) }}" class="btn btn-sm btn-outline-warning btn-round toggle-product-status" title="Deactivate Product">
+                                                    <i class="fas fa-eye-slash me-1"></i> Deactivate
+                                                </a>
+                                            @else
+                                                <a href="{{ route('product.delete', $product->id) }}" class="btn btn-sm btn-outline-success btn-round toggle-product-status" title="Activate Product">
+                                                    <i class="fas fa-check-circle me-1"></i> Activate
+                                                </a>
+                                            @endif
                                         </div>
                                     </td>
                                 </tr>
@@ -149,20 +155,20 @@
             }
         });
 
-        $(document).on('click', '.delete-product', function (event) {
+        $(document).on('click', '.toggle-product-status', function (event) {
             event.preventDefault();
-            const deleteUrl = $(this).attr('href');
+            const targetUrl = $(this).attr('href');
             swal({
-                title: 'Are you sure?',
-                text: 'Do you want to delete this product?',
-                icon: 'warning',
+                title: 'Toggle Product Status?',
+                text: 'Do you want to change the active/inactive status of this product?',
+                icon: 'info',
                 buttons: {
                     cancel: { visible: true, text: 'Cancel', className: 'btn btn-secondary btn-round' },
-                    confirm: { text: 'Yes, delete it', className: 'btn btn-danger btn-round' }
+                    confirm: { text: 'Yes, change status', className: 'btn btn-primary btn-round' }
                 }
             }).then((confirmed) => {
                 if (confirmed) {
-                    window.location.href = deleteUrl;
+                    window.location.href = targetUrl;
                 }
             });
         });

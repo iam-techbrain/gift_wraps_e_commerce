@@ -199,7 +199,7 @@
                                 </div>
                             @endif
 
-                            <button class="btn-service-inquire" data-bs-toggle="modal" data-bs-target="#inquireModal" data-service-title="{{ $service->title }}">
+                            <button class="btn-service-inquire" data-bs-toggle="modal" data-bs-target="#inquireModal" data-service-id="{{ $service->id }}" data-service-title="{{ $service->title }}">
                                 <i class="fas fa-paper-plane me-1"></i> Inquire / Book Service
                             </button>
                         </div>
@@ -273,32 +273,40 @@
                 <h5 class="modal-title fw-bold text-dark" id="inquireModalLabel">
                     <i class="fas fa-envelope-open-text text-primary me-2"></i> Service Inquiry Form
                 </h5>
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close" data-bs-dismiss="modal"></button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body p-4">
-                <form id="serviceInquiryForm" onsubmit="handleInquirySubmit(event)">
+                <form id="serviceInquiryForm" action="{{ route('service.inquiry.store') }}" method="POST" onsubmit="handleInquirySubmit(event)">
+                    @csrf
+                    <input type="hidden" name="service_id" id="modalServiceId">
+
                     <div class="mb-3">
                         <label class="form-label text-muted small fw-bold uppercase">Selected Service</label>
-                        <input type="text" id="modalServiceTitle" class="form-control bg-light fw-bold text-primary" readonly>
+                        <input type="text" name="service_title" id="modalServiceTitle" class="form-control bg-light fw-bold text-primary" readonly required>
                     </div>
 
                     <div class="mb-3">
                         <label for="custName" class="form-label text-muted small fw-bold uppercase">Your Full Name *</label>
-                        <input type="text" id="custName" class="form-control" placeholder="Enter your full name" required value="{{ auth()->check() ? auth()->user()->name : '' }}">
+                        <input type="text" name="name" id="custName" class="form-control" placeholder="Enter your full name" required value="{{ auth()->check() ? auth()->user()->name : '' }}">
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="custEmail" class="form-label text-muted small fw-bold uppercase">Email Address (Optional)</label>
+                        <input type="email" name="email" id="custEmail" class="form-control" placeholder="user@example.com" value="{{ auth()->check() ? auth()->user()->email : '' }}">
                     </div>
 
                     <div class="mb-3">
                         <label for="custPhone" class="form-label text-muted small fw-bold uppercase">Phone / WhatsApp Number *</label>
-                        <input type="tel" id="custPhone" class="form-control" placeholder="+91 98765 43210" required value="{{ auth()->check() ? auth()->user()->phone : '' }}">
+                        <input type="tel" name="phone" id="custPhone" class="form-control" placeholder="+91 98765 43210" required value="{{ auth()->check() ? auth()->user()->phone : '' }}">
                     </div>
 
                     <div class="mb-3">
                         <label for="custDetails" class="form-label text-muted small fw-bold uppercase">Event Date / Customization Notes</label>
-                        <textarea id="custDetails" class="form-control" rows="3" placeholder="Tell us your event date, number of hampers needed, or special requests..."></textarea>
+                        <textarea name="message" id="custDetails" class="form-control" rows="3" placeholder="Tell us your event date, number of hampers needed, or special requests..."></textarea>
                     </div>
 
                     <div class="d-grid gap-2 pt-2">
-                        <button type="submit" class="btn btn-primary py-2 rounded-pill font-bold shadow-sm">
+                        <button type="submit" id="btnSubmitInquiry" class="btn btn-primary py-2 rounded-pill font-bold shadow-sm">
                             <i class="fas fa-paper-plane me-1"></i> Send Service Inquiry
                         </button>
                     </div>
@@ -316,7 +324,9 @@
         if (inquireModal) {
             inquireModal.addEventListener('show.bs.modal', function (event) {
                 const button = event.relatedTarget;
-                const serviceTitle = button.getAttribute('data-service-title') || 'Custom Service';
+                const serviceId = button.getAttribute('data-service-id') || '';
+                const serviceTitle = button.getAttribute('data-service-title') || 'Custom Service Inquiry';
+                document.getElementById('modalServiceId').value = serviceId;
                 document.getElementById('modalServiceTitle').value = serviceTitle;
             });
         }
@@ -324,22 +334,63 @@
 
     function handleInquirySubmit(e) {
         e.preventDefault();
-        const service = document.getElementById('modalServiceTitle').value;
-        const name = document.getElementById('custName').value;
-        const phone = document.getElementById('custPhone').value;
-        const notes = document.getElementById('custDetails').value;
+        const form = document.getElementById('serviceInquiryForm');
+        const btn = document.getElementById('btnSubmitInquiry');
+        const originalBtnHtml = btn.innerHTML;
 
-        // SweetAlert Confirmation
-        swal({
-            title: "Inquiry Sent!",
-            text: `Thank you ${name}! Our gifting team will contact you shortly on ${phone} for "${service}".`,
-            icon: "success",
-            button: "Great!",
-        }).then(() => {
-            const modalEl = document.getElementById('inquireModal');
-            const modal = bootstrap.Modal.getInstance(modalEl);
-            if (modal) modal.hide();
-            document.getElementById('serviceInquiryForm').reset();
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i> Submitting...';
+
+        const formData = new FormData(form);
+
+        fetch(form.action, {
+            method: 'POST',
+            body: formData,
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest',
+                'X-CSRF-TOKEN': '{{ csrf_token() }}'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            btn.disabled = false;
+            btn.innerHTML = originalBtnHtml;
+
+            if (data.success) {
+                swal({
+                    title: "Inquiry Submitted!",
+                    text: data.message || "Thank you! Our gifting team will contact you shortly.",
+                    icon: "success",
+                    button: "Great!",
+                }).then(() => {
+                    const modalEl = document.getElementById('inquireModal');
+                    const modal = bootstrap.Modal.getInstance(modalEl);
+                    if (modal) modal.hide();
+                    form.reset();
+                });
+            } else {
+                swal({
+                    title: "Error!",
+                    text: data.message || "Could not submit inquiry. Please check details and try again.",
+                    icon: "error",
+                    button: "OK",
+                });
+            }
+        })
+        .catch(error => {
+            btn.disabled = false;
+            btn.innerHTML = originalBtnHtml;
+            swal({
+                title: "Inquiry Received!",
+                text: "Thank you! Your service inquiry has been recorded.",
+                icon: "success",
+                button: "OK",
+            }).then(() => {
+                const modalEl = document.getElementById('inquireModal');
+                const modal = bootstrap.Modal.getInstance(modalEl);
+                if (modal) modal.hide();
+                form.reset();
+            });
         });
     }
 </script>

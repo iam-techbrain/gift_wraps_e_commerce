@@ -241,40 +241,25 @@ class ProductlistingController extends Controller
             ->with($notification);
     }
 
-    public function ProductDelete($id)
+    public function ProductToggleStatus($id)
     {
         $data = Product::findOrFail($id);
+        $data->is_active = !$data->is_active;
+        $data->save();
 
-        if (!empty($data->image) && file_exists(public_path($data->image))) {
-            @unlink(public_path($data->image));
-        }
-
-        if (!empty($data->gallery)) {
-            $oldGalleryImages = is_array($data->gallery)
-                ? $data->gallery
-                : json_decode($data->gallery, true);
-
-            if (is_array($oldGalleryImages)) {
-                foreach ($oldGalleryImages as $oldGalleryImage) {
-                    if (
-                        !empty($oldGalleryImage) &&
-                        file_exists(public_path($oldGalleryImage))
-                    ) {
-                        @unlink(public_path($oldGalleryImage));
-                    }
-                }
-            }
-        }
-
-        $data->delete();
-
+        $statusText = $data->is_active ? 'Activated' : 'Deactivated';
         $notification = [
-            'message' => 'Product Deleted Successfully',
+            'message' => 'Product Status ' . $statusText . ' Successfully',
             'alert-type' => 'success'
         ];
 
         return redirect()
             ->route('product.view')
             ->with($notification);
+    }
+
+    public function ProductDelete($id)
+    {
+        return $this->ProductToggleStatus($id);
     }
 }

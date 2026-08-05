@@ -65,36 +65,47 @@
                     </li>
                 </ul>
             </li>
+            @php
+                $pendingInquiriesCount = \App\Models\ServiceInquiry::where('status', 'pending')->count();
+                $recentInquiries = \App\Models\ServiceInquiry::where('status', 'pending')->latest()->take(5)->get();
+            @endphp
             <li class="nav-item topbar-icon dropdown hidden-caret">
                 <a class="nav-link dropdown-toggle" href="#" id="notifDropdown" role="button"
                     data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                     <i class="fa fa-bell"></i>
-                    <span class="notification">4</span>
+                    @if($pendingInquiriesCount > 0)
+                        <span class="notification bg-danger text-white">{{ $pendingInquiriesCount }}</span>
+                    @endif
                 </a>
                 <ul class="dropdown-menu notif-box animated fadeIn" aria-labelledby="notifDropdown">
                     <li>
-                        <div class="dropdown-title">
-                            You have 4 new notification
+                        <div class="dropdown-title d-flex justify-content-between align-items-center">
+                            <span>Service Inquiries</span>
+                            <span class="badge bg-warning text-dark">{{ $pendingInquiriesCount }} Pending</span>
                         </div>
                     </li>
                     <li>
                         <div class="notif-scroll scrollbar-outer">
                             <div class="notif-center">
-                                <a href="#">
-                                    <div class="notif-icon notif-primary">
-                                        <i class="fa fa-user-plus"></i>
-                                    </div>
-                                    <div class="notif-content">
-                                        <span class="block"> New user registered </span>
-                                        <span class="time">5 minutes ago</span>
-                                    </div>
-                                </a>
+                                @forelse($recentInquiries as $inqNotif)
+                                    <a href="{{ route('services.inquiries.index') }}">
+                                        <div class="notif-icon notif-warning">
+                                            <i class="fa fa-concierge-bell"></i>
+                                        </div>
+                                        <div class="notif-content">
+                                            <span class="block fw-bold text-dark">{{ $inqNotif->name }}</span>
+                                            <span class="block small text-muted">{{ $inqNotif->service_title }}</span>
+                                            <span class="time small text-primary">{{ $inqNotif->created_at->diffForHumans() }}</span>
+                                        </div>
+                                    </a>
+                                @empty
+                                    <div class="p-3 text-center text-muted small">No pending service inquiries</div>
+                                @endforelse
                             </div>
                         </div>
                     </li>
                     <li>
-                        <a class="see-all" href="javascript:void(0);">See all notifications<i
-                                class="fa fa-angle-right"></i>
+                        <a class="see-all" href="{{ route('services.inquiries.index') }}">View All Service Inquiries <i class="fa fa-angle-right"></i>
                         </a>
                     </li>
                 </ul>

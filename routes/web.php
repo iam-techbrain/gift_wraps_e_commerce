@@ -23,10 +23,7 @@ use App\Models\Category;
 use App\Models\Banner;
 use Illuminate\Support\Facades\Route;
 
-
-Route::get('/start_template', function () {
-    return view('admin.index');
-})->name('start_template');
+// Public Storefront Routes
 Route::get('/index', function () {
     return redirect()->route('home');
 })->name('index');
@@ -44,50 +41,75 @@ Route::get('/', function () {
     return view('welcome', compact('featuredProducts', 'categories', 'banners'));
 })->name('home');
 
-// Category Routes
+// Public Category & Product Catalog Routes
 Route::resource('categories', CategoryController::class);
-
-// Product Routes
 Route::resource('products', ProductController::class);
+Route::get('/services', [ServiceController::class, 'frontendIndex'])->name('services.index');
 
-// Cart Routes
-Route::get('/cart', [CartItemController::class, 'index'])->name('cart.index');
-Route::post('/cart', [CartItemController::class, 'store'])->name('cart.store');
-Route::put('/cart/{cartItem}', [CartItemController::class, 'update'])->name('cart.update');
-Route::delete('/cart/{cartItem}', [CartItemController::class, 'destroy'])->name('cart.destroy');
-Route::delete('/cart-clear', [CartItemController::class, 'clear'])->name('cart.clear');
+// Customer Protected Routes (Requires Login)
+Route::middleware('auth')->group(function () {
+    // Dashboard & Profile
+    Route::get('/dashboard', function () {
+        return view('dashboard');
+    })->name('dashboard');
 
-// Wishlist Routes
-Route::get('/wishlist', [WishlistController::class, 'index'])->name('wishlist.index');
-Route::post('/wishlist/toggle', [WishlistController::class, 'toggle'])->name('wishlist.toggle');
-Route::delete('/wishlist/{wishlist}', [WishlistController::class, 'destroy'])->name('wishlist.destroy');
+    Route::get('/profile', [ProfileController::class, 'index'])->name('profile.index');
+    Route::get('/profile/edit', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
-// Customer Order Routes
-Route::resource('orders', OrderController::class)->only(['index', 'store', 'show', 'destroy']);
-Route::patch('/orders/{order}/status', [OrderController::class, 'updateStatus'])->name('orders.update-status');
+    // Cart Routes
+    Route::get('/cart', [CartItemController::class, 'index'])->name('cart.index');
+    Route::post('/cart', [CartItemController::class, 'store'])->name('cart.store');
+    Route::put('/cart/{cartItem}', [CartItemController::class, 'update'])->name('cart.update');
+    Route::delete('/cart/{cartItem}', [CartItemController::class, 'destroy'])->name('cart.destroy');
+    Route::delete('/cart-clear', [CartItemController::class, 'clear'])->name('cart.clear');
 
-// Razorpay Payment Routes
-Route::post('/razorpay/initiate', [RazorpayController::class, 'initiatePayment'])->name('razorpay.initiate');
-Route::post('/orders/{order}/razorpay/initiate', [RazorpayController::class, 'initiatePaymentForExistingOrder'])->name('razorpay.initiate-order');
-Route::post('/razorpay/verify', [RazorpayController::class, 'verifyPayment'])->name('razorpay.verify');
+    // Wishlist Routes
+    Route::get('/wishlist', [WishlistController::class, 'index'])->name('wishlist.index');
+    Route::post('/wishlist/toggle', [WishlistController::class, 'toggle'])->name('wishlist.toggle');
+    Route::delete('/wishlist/{wishlist}', [WishlistController::class, 'destroy'])->name('wishlist.destroy');
+
+    // Customer Order Routes
+    Route::resource('orders', OrderController::class)->only(['index', 'store', 'show', 'destroy']);
+    Route::patch('/orders/{order}/status', [OrderController::class, 'updateStatus'])->name('orders.update-status');
+
+    // Razorpay Payment Routes
+    Route::post('/razorpay/initiate', [RazorpayController::class, 'initiatePayment'])->name('razorpay.initiate');
+    Route::post('/orders/{order}/razorpay/initiate', [RazorpayController::class, 'initiatePaymentForExistingOrder'])->name('razorpay.initiate-order');
+    Route::post('/razorpay/verify', [RazorpayController::class, 'verifyPayment'])->name('razorpay.verify');
+
+    // Review Routes
+    Route::post('/reviews', [ReviewController::class, 'store'])->name('reviews.store');
+    Route::delete('/reviews/{review}', [ReviewController::class, 'destroy'])->name('reviews.destroy');
+});
 
 
-// Admin Web Routes (Protected: Admin Only)
-Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () {
+// Admin Protected Web Routes (Requires Login AND Admin Role)
+Route::middleware(['auth', 'role:admin'])->group(function () {
+
+    Route::get('/start_template', function () {
+        return view('admin.index');
+    })->name('start_template');
+
+    // Admin Dashboard
+    Route::get('/admin-dashboard', [AdminDashboardController::class, 'AdminDashboard'])->name('admin.dashboard');
 
     // Admin Profile Routes
-    Route::get('/profile', [AdminProfileController::class, 'index'])->name('admin.profile.view');
-    Route::post('/profile/update', [AdminProfileController::class, 'update'])->name('admin.profile.update');
-    Route::post('/profile/password', [AdminProfileController::class, 'updatePassword'])->name('admin.profile.password');
+    Route::get('/admin/profile', [AdminProfileController::class, 'index'])->name('admin.profile.view');
+    Route::post('/admin/profile/update', [AdminProfileController::class, 'update'])->name('admin.profile.update');
+    Route::post('/admin/profile/password', [AdminProfileController::class, 'updatePassword'])->name('admin.profile.password');
 
-    Route::get('/orders', [AdminOrderController::class, 'index'])->name('admin.orders.index');
-    Route::patch('/orders/{order}/update-status', [AdminOrderController::class, 'updateStatus'])->name('admin.orders.change-status');
-    Route::delete('/orders/{order}', [AdminOrderController::class, 'destroy'])->name('admin.orders.destroy');
+    // Admin Orders & Reports
+    Route::get('/admin/orders', [AdminOrderController::class, 'index'])->name('admin.orders.index');
+    Route::patch('/admin/orders/{order}/update-status', [AdminOrderController::class, 'updateStatus'])->name('admin.orders.change-status');
+    Route::delete('/admin/orders/{order}', [AdminOrderController::class, 'destroy'])->name('admin.orders.destroy');
 
-    Route::get('/reports', [AdminReportController::class, 'index'])->name('admin.reports.index');
-    Route::patch('/orders/{order}/status', [AdminReportController::class, 'updateOrderStatus'])->name('admin.orders.update-status');
+    Route::get('/admin/reports', [AdminReportController::class, 'index'])->name('admin.reports.index');
+    Route::patch('/admin/orders/{order}/status', [AdminReportController::class, 'updateOrderStatus'])->name('admin.orders.update-status');
 
-    Route::name('admin.')->group(function () {
+    // Users & Permissions Management
+    Route::name('admin.')->prefix('admin')->group(function () {
         Route::get('/users', [AdminUserController::class, 'index'])->name('users.index');
         Route::post('/users', [AdminUserController::class, 'store'])->name('users.store');
         Route::patch('/users/{user}/roles', [AdminUserController::class, 'updateRoles'])->name('users.update-roles');
@@ -95,68 +117,61 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () {
         Route::post('/roles', [AdminUserController::class, 'storeRole'])->name('roles.store');
         Route::post('/permissions', [AdminUserController::class, 'storePermission'])->name('permissions.store');
     });
+
+    // Categories Management (Admin)
+    Route::get('categories-view', [CategoriesController::class, 'Categoriesview'])->name('categories.view');
+    Route::get('categories-add', [CategoriesController::class, 'CategoriesAdd'])->name('categories.add');
+    Route::post('category-Store', [CategoriesController::class, 'CategorieStore'])->name('category.store');
+    Route::get('category-edit-{id}', [CategoriesController::class, 'CategorieEdit'])->name('category.edit');
+    Route::post('category-update/{id}', [CategoriesController::class, 'CategorieUpdate'])->name('category.update');
+    Route::get('category-delete/{id}', [CategoriesController::class, 'CategorieDelete'])->name('category.delete');
+
+    // Product Listing Management (Admin)
+    Route::get('product-view', [ProductlistingController::class, 'Productview'])->name('product.view');
+    Route::get('product-add', [ProductlistingController::class, 'ProductAdd'])->name('product.add');
+    Route::post('product-Store', [ProductlistingController::class, 'ProductStore'])->name('product.store');
+    Route::get('product-edit-{id}', [ProductlistingController::class, 'ProductEdit'])->name('product.edit');
+    Route::post('product-update/{id}', [ProductlistingController::class, 'ProductUpdate'])->name('product.update');
+    Route::get('product-delete/{id}', [ProductlistingController::class, 'ProductDelete'])->name('product.delete');
+
+    // Banner Management (Admin)
+    Route::get('banners-view', [BannerController::class, 'index'])->name('banners.view');
+    Route::get('banners-add', [BannerController::class, 'create'])->name('banners.add');
+    Route::post('banners-store', [BannerController::class, 'store'])->name('banners.store');
+    Route::get('banners-edit/{id}', [BannerController::class, 'edit'])->name('banners.edit');
+    Route::post('banners-update/{id}', [BannerController::class, 'update'])->name('banners.update');
+    Route::get('banners-delete/{id}', [BannerController::class, 'delete'])->name('banners.delete');
+
+    // Header Notice & Site Settings (Admin)
+    Route::get('settings-view', [SiteSettingController::class, 'index'])->name('settings.view');
+    Route::post('settings-update', [SiteSettingController::class, 'update'])->name('settings.update');
+
+    // Services Management (Admin)
+    Route::get('services-view', [ServiceController::class, 'index'])->name('services.view');
+    Route::get('services-add', [ServiceController::class, 'create'])->name('services.add');
+    Route::post('services-store', [ServiceController::class, 'store'])->name('services.store');
+    Route::get('services-edit/{id}', [ServiceController::class, 'edit'])->name('services.edit');
+    Route::post('services-update/{id}', [ServiceController::class, 'update'])->name('services.update');
+    Route::get('services-delete/{id}', [ServiceController::class, 'delete'])->name('services.delete');
+
+    // Service Inquiries Management (Admin)
+    Route::get('services/inquiries', [\App\Http\Controllers\ServiceInquiryController::class, 'adminIndex'])->name('services.inquiries.index');
+    Route::post('services/inquiries/{id}/reply', [\App\Http\Controllers\ServiceInquiryController::class, 'adminReply'])->name('services.inquiries.reply');
+    Route::delete('services/inquiries/{id}', [\App\Http\Controllers\ServiceInquiryController::class, 'adminDestroy'])->name('services.inquiries.destroy');
+
+    // Coupon Management (Admin)
+    Route::get('coupons-view', [\App\Http\Controllers\CouponController::class, 'adminIndex'])->name('admin.coupons.index');
+    Route::post('coupons-store', [\App\Http\Controllers\CouponController::class, 'adminStore'])->name('admin.coupons.store');
+    Route::get('coupons-toggle/{id}', [\App\Http\Controllers\CouponController::class, 'adminToggle'])->name('admin.coupons.toggle');
+    Route::delete('coupons/{id}', [\App\Http\Controllers\CouponController::class, 'adminDestroy'])->name('admin.coupons.destroy');
 });
 
+// Public Service Inquiry Submission
+Route::post('/service-inquiry', [\App\Http\Controllers\ServiceInquiryController::class, 'store'])->name('service.inquiry.store');
 
-// Review Routes
-Route::post('/reviews', [ReviewController::class, 'store'])->name('reviews.store');
-Route::delete('/reviews/{review}', [ReviewController::class, 'destroy'])->name('reviews.destroy');
-
-// Dashboard & Auth
-Route::get('/dashboard', function () {
-    return view('dashboard');
-})->middleware(['auth', 'verified'])->name('dashboard');
-
-Route::middleware('auth')->group(function () {
-    Route::get('/profile', [ProfileController::class, 'index'])->name('profile.index');
-    Route::get('/profile/edit', [ProfileController::class, 'edit'])->name('profile.edit');
-    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
-    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
-});
-
-
-// Admin Dashboard
-Route::get('/admin-dashboard', [AdminDashboardController::class, 'AdminDashboard'])->name('admin.dashboard');
-
-// categories
-Route::get('categories-view', [CategoriesController::class, 'Categoriesview'])->name('categories.view');
-Route::get('categories-add', [CategoriesController::class, 'CategoriesAdd'])->name('categories.add');
-Route::post('category-Store', [CategoriesController::class, 'CategorieStore'])->name('category.store');
-Route::get('category-edit-{id}', [CategoriesController::class, 'CategorieEdit'])->name('category.edit');
-Route::post('category-update/{id}', [CategoriesController::class, 'CategorieUpdate'])->name('category.update');
-Route::get('category-delete/{id}', [CategoriesController::class, 'CategorieDelete'])->name('category.delete');
-
-
-// Product Listing
-Route::get('product-view', [ProductlistingController::class, 'Productview'])->name('product.view');
-Route::get('product-add', [ProductlistingController::class, 'ProductAdd'])->name('product.add');
-Route::post('product-Store', [ProductlistingController::class, 'ProductStore'])->name('product.store');
-Route::get('product-edit-{id}', [ProductlistingController::class, 'ProductEdit'])->name('product.edit');
-Route::post('product-update/{id}', [ProductlistingController::class, 'ProductUpdate'])->name('product.update');
-Route::get('product-delete/{id}', [ProductlistingController::class, 'ProductDelete'])->name('product.delete');
-
-// Banner Management
-Route::get('banners-view', [BannerController::class, 'index'])->name('banners.view');
-Route::get('banners-add', [BannerController::class, 'create'])->name('banners.add');
-Route::post('banners-store', [BannerController::class, 'store'])->name('banners.store');
-Route::get('banners-edit/{id}', [BannerController::class, 'edit'])->name('banners.edit');
-Route::post('banners-update/{id}', [BannerController::class, 'update'])->name('banners.update');
-Route::get('banners-delete/{id}', [BannerController::class, 'delete'])->name('banners.delete');
-
-// Storefront Services Route
-Route::get('/services', [ServiceController::class, 'frontendIndex'])->name('services.index');
-
-// Header Notice & Site Settings
-Route::get('settings-view', [SiteSettingController::class, 'index'])->name('settings.view');
-Route::post('settings-update', [SiteSettingController::class, 'update'])->name('settings.update');
-
-// Services Management
-Route::get('services-view', [ServiceController::class, 'index'])->name('services.view');
-Route::get('services-add', [ServiceController::class, 'create'])->name('services.add');
-Route::post('services-store', [ServiceController::class, 'store'])->name('services.store');
-Route::get('services-edit/{id}', [ServiceController::class, 'edit'])->name('services.edit');
-Route::post('services-update/{id}', [ServiceController::class, 'update'])->name('services.update');
-Route::get('services-delete/{id}', [ServiceController::class, 'delete'])->name('services.delete');
+// Public Coupon Code Apply & Remove
+Route::post('/coupon/apply', [\App\Http\Controllers\CouponController::class, 'apply'])->name('coupon.apply');
+Route::post('/coupon/remove', [\App\Http\Controllers\CouponController::class, 'remove'])->name('coupon.remove');
 
 
 require __DIR__ . '/auth.php';
