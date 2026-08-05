@@ -440,7 +440,10 @@ body {
     border-radius: 18px;
     text-decoration: none;
     color: var(--ink);
-    transition: transform 0.3s cubic-bezier(0.165, 0.84, 0.44, 1), box-shadow 0.3s ease, border-color 0.3s ease;
+    transition:
+        transform 0.3s cubic-bezier(0.165, 0.84, 0.44, 1),
+        box-shadow 0.3s ease,
+        border-color 0.3s ease;
     box-shadow: 0 4px 12px rgba(80, 24, 44, 0.03);
     overflow: hidden;
 }
@@ -456,7 +459,9 @@ body {
     margin: 0 auto 8px;
     overflow: hidden;
     border: 2px solid #f8e8ee;
-    transition: border-color 0.3s ease, transform 0.3s ease;
+    transition:
+        border-color 0.3s ease,
+        transform 0.3s ease;
 }
 .category-card:hover .cat-img-ring {
     border-color: #8e2a4e;
@@ -484,7 +489,10 @@ body {
     border: 1px solid var(--line);
     border-radius: 22px;
     overflow: hidden;
-    transition: transform 0.4s cubic-bezier(0.165, 0.84, 0.44, 1), box-shadow 0.4s ease, border-color 0.3s ease;
+    transition:
+        transform 0.4s cubic-bezier(0.165, 0.84, 0.44, 1),
+        box-shadow 0.4s ease,
+        border-color 0.3s ease;
     box-shadow: 0 8px 24px rgba(65, 24, 37, 0.06);
 }
 .product-card:hover {
@@ -1574,5 +1582,178 @@ footer {
     }
     .footer-image-brand img {
         height: 90px;
+    }
+}
+
+@media (max-width: 700px) {
+    .image-brand {
+        max-width: 190px;
+    }
+    .image-brand img {
+        height: 58px;
+    }
+    .footer-image-brand {
+        max-width: 230px;
+    }
+    .footer-image-brand img {
+        height: 90px;
+    }
+}
+
+@media (max-width: 900px) {
+    .header-row {
+        justify-content: space-between;
+    }
+
+    .image-brand {
+        max-width: 160px;
+    }
+
+    .image-brand img {
+        height: 55px;
+    }
+
+    .header-actions {
+        gap: 12px;
+    }
+
+    .main-nav .container-max {
+        flex-direction: column;
+        gap: 0;
+        padding: 10px 20px;
+    }
+
+    .main-nav a {
+        padding: 12px 0;
+        border-bottom: 1px solid var(--line);
+    }
+}
+
+/* ================================
+   MOBILE HEADER FIX
+================================ */
+
+@media (max-width: 900px) {
+    .header-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 10px 15px;
+    }
+
+    /* Logo */
+
+    .image-brand {
+        flex: 0 0 auto;
+        width: 120px;
+    }
+
+    .image-brand img {
+        width: 100%;
+        height: auto;
+        object-fit: contain;
+    }
+
+    /* Hide Search */
+
+    .search-form {
+        display: none;
+    }
+
+    /* Right Icons */
+
+    .header-actions {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-left: auto;
+    }
+
+    .header-actions > a {
+        font-size: 20px;
+    }
+
+    .header-actions small {
+        display: none;
+    }
+
+    .menu-btn {
+        display: block;
+        font-size: 26px;
+        padding: 0;
+        margin-left: 5px;
+    }
+
+    /* Navigation */
+
+    .main-nav {
+        display: none;
+        background: #fff;
+    }
+
+    .main-nav.open {
+        display: block;
+    }
+
+    .main-nav .container-max {
+        display: flex;
+        flex-direction: column;
+        padding: 10px 20px;
+        gap: 0;
+    }
+
+    .main-nav a {
+        padding: 13px 0;
+        border-bottom: 1px solid #eee;
+        text-align: left;
+    }
+}
+
+/* ================================
+   SMALL MOBILE
+================================ */
+
+@media (max-width: 480px) {
+    .header-row {
+        padding: 8px 12px;
+    }
+
+    .image-brand {
+        width: 95px;
+    }
+
+    .header-actions {
+        gap: 8px;
+    }
+
+    .header-actions > a {
+        font-size: 17px;
+    }
+
+    .counter-wrap b {
+        width: 14px;
+        height: 14px;
+        font-size: 8px;
+    }
+
+    .menu-btn {
+        font-size: 22px;
+    }
+}
+
+/* Mobile Hero Top Spacing Fix */
+@media (max-width: 900px) {
+    .hero3d {
+        padding-top: 25px;
+    }
+
+    .hero-copy {
+        padding-top: 10px;
+    }
+
+    .eyebrow {
+        margin-bottom: 18px;
+        display: block;
+        letter-spacing: 3px;
     }
 }
