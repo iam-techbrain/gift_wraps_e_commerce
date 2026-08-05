@@ -91,9 +91,15 @@
                                             <a href="{{ route('category.edit', $category->id) }}" class="btn btn-sm btn-outline-primary btn-round" title="Edit Category">
                                                 <i class="fas fa-edit me-1"></i> Edit
                                             </a>
-                                            <a href="{{ route('category.delete', $category->id) }}" class="btn btn-sm btn-outline-danger btn-round delete-category" title="Delete Category">
-                                                <i class="fas fa-trash"></i>
-                                            </a>
+                                            @if($category->is_active == 1)
+                                                <a href="{{ route('category.delete', $category->id) }}" class="btn btn-sm btn-outline-warning btn-round toggle-category-status" title="Deactivate Category">
+                                                    <i class="fas fa-eye-slash me-1"></i> Deactivate
+                                                </a>
+                                            @else
+                                                <a href="{{ route('category.delete', $category->id) }}" class="btn btn-sm btn-outline-success btn-round toggle-category-status" title="Activate Category">
+                                                    <i class="fas fa-check-circle me-1"></i> Activate
+                                                </a>
+                                            @endif
                                         </div>
                                     </td>
                                 </tr>
@@ -124,20 +130,20 @@
             }
         });
 
-        $(document).on('click', '.delete-category', function (event) {
+        $(document).on('click', '.toggle-category-status', function (event) {
             event.preventDefault();
-            const deleteUrl = $(this).attr('href');
+            const targetUrl = $(this).attr('href');
             swal({
-                title: 'Are you sure?',
-                text: 'Do you want to delete this category?',
-                icon: 'warning',
+                title: 'Toggle Category Status?',
+                text: 'Do you want to change the active/inactive status of this category?',
+                icon: 'info',
                 buttons: {
                     cancel: { visible: true, text: 'Cancel', className: 'btn btn-secondary btn-round' },
-                    confirm: { text: 'Yes, delete it', className: 'btn btn-danger btn-round' }
+                    confirm: { text: 'Yes, change status', className: 'btn btn-primary btn-round' }
                 }
             }).then((confirmed) => {
                 if (confirmed) {
-                    window.location.href = deleteUrl;
+                    window.location.href = targetUrl;
                 }
             });
         });
