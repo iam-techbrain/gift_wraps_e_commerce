@@ -145,7 +145,14 @@
                         <div class="img-wrapper">
                             <a href="{{ route('categories.show', $cat->id) }}">
                                 @if($cat->image)
-                                    <img src="{{ Str::startsWith($cat->image, 'http') ? $cat->image : asset('storage/' . $cat->image) }}" alt="{{ $cat->name }}">
+                                    @php
+                                        $catImgUrl = Str::startsWith($cat->image, ['http://', 'https://'])
+                                            ? $cat->image
+                                            : (Str::startsWith($cat->image, ['uploads/', 'storage/'])
+                                                ? asset($cat->image)
+                                                : asset('storage/' . $cat->image));
+                                    @endphp
+                                    <img src="{{ $catImgUrl }}" alt="{{ $cat->name }}">
                                 @else
                                     <img src="https://images.unsplash.com/photo-1549465220-1a8b9238cd48?auto=format&fit=crop&w=800&q=80" alt="{{ $cat->name }}">
                                 @endif

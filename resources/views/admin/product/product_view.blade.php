@@ -238,15 +238,24 @@
 
                                     <td>
 
-                                        <div class="form-button-action">
+                                        <div class="form-button-action d-flex gap-2">
 
                                             <a href="{{ route('product.edit', $product->id) }}"
-                                               class="btn btn-link btn-primary btn-lg"
+                                               class="btn btn-link btn-primary btn-lg p-1"
                                                title="Edit Product">
 
                                                 <i class="fa fa-edit"></i>
 
                                             </a>
+
+                                            <a href="{{ route('product.delete', $product->id) }}"
+                                               class="btn btn-link btn-danger btn-lg delete-product p-1"
+                                               title="Delete Product">
+
+                                                <i class="fa fa-times"></i>
+
+                                            </a>
+
                                         </div>
 
                                     </td>

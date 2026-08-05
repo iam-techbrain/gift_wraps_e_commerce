@@ -23,15 +23,18 @@ Route::get('/start_template', function () {
     return view('admin.index');
 })->name('start_template');
 Route::get('/index', function () {
-    return view('index');
+    return redirect()->route('home');
 })->name('index');
 
 Route::get('/', function () {
-    $featuredProducts = Product::with('category')->where('is_featured', true)->where('is_active', true)->take(6)->get();
+    $featuredProducts = Product::with('category')->where('is_featured', 1)->where('is_active', 1)->take(6)->get();
     if ($featuredProducts->isEmpty()) {
-        $featuredProducts = Product::with('category')->where('is_active', true)->take(6)->get();
+        $featuredProducts = Product::with('category')->where('is_active', 1)->take(6)->get();
     }
-    $categories = Category::where('is_active', true)->take(6)->get();
+    $categories = Category::where('is_active', 1)->withCount('products')->take(8)->get();
+    if ($categories->isEmpty()) {
+        $categories = Category::withCount('products')->take(8)->get();
+    }
     return view('welcome', compact('featuredProducts', 'categories'));
 })->name('home');
 
@@ -105,22 +108,19 @@ Route::get('/admin-dashboard', [AdminDashboardController::class, 'AdminDashboard
 
 // categories
 Route::get('categories-view', [CategoriesController::class, 'Categoriesview'])->name('categories.view');
-
 Route::get('categories-add', [CategoriesController::class, 'CategoriesAdd'])->name('categories.add');
-
 Route::post('category-Store', [CategoriesController::class, 'CategorieStore'])->name('category.store');
-
 Route::get('category-edit-{id}', [CategoriesController::class, 'CategorieEdit'])->name('category.edit');
-
 Route::post('category-update/{id}', [CategoriesController::class, 'CategorieUpdate'])->name('category.update');
+Route::get('category-delete/{id}', [CategoriesController::class, 'CategorieDelete'])->name('category.delete');
 
 
 // Product Listing
 Route::get('product-view', [ProductlistingController::class, 'Productview'])->name('product.view');
-
 Route::get('product-add', [ProductlistingController::class, 'ProductAdd'])->name('product.add');
 Route::post('product-Store', [ProductlistingController::class, 'ProductStore'])->name('product.store');
 Route::get('product-edit-{id}', [ProductlistingController::class, 'ProductEdit'])->name('product.edit');
 Route::post('product-update/{id}', [ProductlistingController::class, 'ProductUpdate'])->name('product.update');
+Route::get('product-delete/{id}', [ProductlistingController::class, 'ProductDelete'])->name('product.delete');
 
 require __DIR__ . '/auth.php';

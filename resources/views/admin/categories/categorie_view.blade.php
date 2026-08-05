@@ -167,23 +167,23 @@
 
                                     <td>
 
-                                        <div class="form-button-action">
+                                        <div class="form-button-action d-flex gap-2">
 
                                             <a href="{{ route('category.edit', $category->id) }}"
-                                               {{-- class="btn btn-link btn-primary btn-lg" --}}
+                                               class="btn btn-link btn-primary btn-lg p-1"
                                                title="Edit Category">
 
                                                 <i class="fa fa-edit"></i>
 
                                             </a>
 
-                                            {{-- <a href="{{ route('categories.delete', $category->id) }}"
-                                               class="btn btn-link btn-danger delete-category"
+                                            <a href="{{ route('category.delete', $category->id) }}"
+                                               class="btn btn-link btn-danger btn-lg delete-category p-1"
                                                title="Delete Category">
 
                                                 <i class="fa fa-times"></i>
 
-                                            </a> --}}
+                                            </a>
 
                                         </div>
 

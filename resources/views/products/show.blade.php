@@ -75,14 +75,20 @@
 
         <div class="product-detail-luxury">
             <div class="row g-5 align-items-center">
-                <!-- Product Gallery -->
                 <div class="col-lg-6">
                     <div class="detail-gallery-box">
-                        @if($product->image)
-                            <img id="main-product-img" src="{{ Str::startsWith($product->image, 'http') ? $product->image : asset('storage/' . $product->image) }}" alt="{{ $product->name }}">
-                        @else
-                            <img id="main-product-img" src="https://images.unsplash.com/photo-1549465220-1a8b9238cd48?auto=format&fit=crop&w=1000&q=80" alt="{{ $product->name }}">
-                        @endif
+                        @php
+                            $mainImgUrl = 'https://images.unsplash.com/photo-1549465220-1a8b9238cd48?auto=format&fit=crop&w=1000&q=80';
+                            if ($product->image) {
+                                $mainImgUrl = Str::startsWith($product->image, ['http://', 'https://'])
+                                    ? $product->image
+                                    : (Str::startsWith($product->image, ['uploads/', 'storage/'])
+                                        ? asset($product->image)
+                                        : asset('storage/' . $product->image));
+                            }
+                        @endphp
+
+                        <img id="main-product-img" src="{{ $mainImgUrl }}" alt="{{ $product->name }}">
 
                         @if($product->sale_price)
                             <span class="position-absolute top-4 start-4 badge bg-rose-600 text-white px-3.5 py-2 rounded-full font-bold shadow text-sm">
@@ -90,6 +96,48 @@
                             </span>
                         @endif
                     </div>
+
+                    {{-- Product Gallery Thumbnails --}}
+                    @php
+                        $galleryImages = [];
+                        if (!empty($product->gallery)) {
+                            $galleryImages = is_array($product->gallery)
+                                ? $product->gallery
+                                : json_decode($product->gallery, true);
+                        }
+                    @endphp
+
+                    @if(!empty($galleryImages) && is_array($galleryImages))
+                        <div class="d-flex flex-wrap gap-2 mt-3 justify-content-start align-items-center">
+                            @if($product->image)
+                                <img src="{{ $mainImgUrl }}"
+                                     onclick="document.getElementById('main-product-img').src='{{ $mainImgUrl }}'"
+                                     class="gallery-thumb rounded-2 border"
+                                     style="width: 75px; height: 75px; object-fit: cover; cursor: pointer; transition: transform 0.2s;"
+                                     onmouseover="this.style.transform='scale(1.06)'"
+                                     onmouseout="this.style.transform='scale(1)'"
+                                     alt="Main Thumbnail">
+                            @endif
+
+                            @foreach($galleryImages as $gImg)
+                                @php
+                                    $gUrl = Str::startsWith($gImg, ['http://', 'https://'])
+                                        ? $gImg
+                                        : (Str::startsWith($gImg, ['uploads/', 'storage/'])
+                                            ? asset($gImg)
+                                            : asset('storage/' . $gImg));
+                                @endphp
+
+                                <img src="{{ $gUrl }}"
+                                     onclick="document.getElementById('main-product-img').src='{{ $gUrl }}'"
+                                     class="gallery-thumb rounded-2 border"
+                                     style="width: 75px; height: 75px; object-fit: cover; cursor: pointer; transition: transform 0.2s;"
+                                     onmouseover="this.style.transform='scale(1.06)'"
+                                     onmouseout="this.style.transform='scale(1)'"
+                                     alt="Gallery Thumbnail">
+                            @endforeach
+                        </div>
+                    @endif
                 </div>
 
                 <!-- Product Details & Purchase Controls -->

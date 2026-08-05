@@ -110,7 +110,14 @@
                         <div class="img-wrap-box">
                             <a href="{{ route('products.show', $product->id) }}">
                                 @if ($product->image)
-                                    <img loading="lazy" src="{{ Str::startsWith($product->image, 'http') ? $product->image : asset('storage/' . $product->image) }}" alt="{{ $product->name }}">
+                                    @php
+                                        $prodImgUrl = Str::startsWith($product->image, ['http://', 'https://'])
+                                            ? $product->image
+                                            : (Str::startsWith($product->image, ['uploads/', 'storage/'])
+                                                ? asset($product->image)
+                                                : asset('storage/' . $product->image));
+                                    @endphp
+                                    <img loading="lazy" src="{{ $prodImgUrl }}" alt="{{ $product->name }}">
                                 @else
                                     <img loading="lazy" src="https://images.unsplash.com/photo-1549465220-1a8b9238cd48?auto=format&fit=crop&w=600&q=80" alt="{{ $product->name }}">
                                 @endif

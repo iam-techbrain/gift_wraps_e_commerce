@@ -92,7 +92,7 @@ class ProductlistingController extends Controller
                     'uploads/products/gallery/' . $galleryImageName;
             }
 
-            $data->gallery = json_encode($galleryImages);
+            $data->gallery = $galleryImages;
         }
 
         $data->save();
@@ -152,19 +152,17 @@ class ProductlistingController extends Controller
         $data->is_active = $request->is_active;
 
         /*
-    |--------------------------------------------------------------------------
-    | Update main product image
-    |--------------------------------------------------------------------------
-    */
+        |--------------------------------------------------------------------------
+        | Update main product image
+        |--------------------------------------------------------------------------
+        */
 
         if ($request->hasFile('image')) {
-
-            // Purani main image delete
             if (
                 !empty($data->image) &&
                 file_exists(public_path($data->image))
             ) {
-                unlink(public_path($data->image));
+                @unlink(public_path($data->image));
             }
 
             $imagePath = public_path('uploads/products');
@@ -184,29 +182,24 @@ class ProductlistingController extends Controller
         }
 
         /*
-    |--------------------------------------------------------------------------
-    | Update product gallery
-    |--------------------------------------------------------------------------
-    */
+        |--------------------------------------------------------------------------
+        | Update product gallery
+        |--------------------------------------------------------------------------
+        */
 
         if ($request->hasFile('gallery')) {
-
-            // Purani gallery images delete
             if (!empty($data->gallery)) {
-
                 $oldGalleryImages = is_array($data->gallery)
                     ? $data->gallery
                     : json_decode($data->gallery, true);
 
                 if (is_array($oldGalleryImages)) {
-
                     foreach ($oldGalleryImages as $oldGalleryImage) {
-
                         if (
                             !empty($oldGalleryImage) &&
                             file_exists(public_path($oldGalleryImage))
                         ) {
-                            unlink(public_path($oldGalleryImage));
+                            @unlink(public_path($oldGalleryImage));
                         }
                     }
                 }
@@ -221,7 +214,6 @@ class ProductlistingController extends Controller
             $galleryImages = [];
 
             foreach ($request->file('gallery') as $galleryImage) {
-
                 $galleryImageName = time() . '_gallery_' . uniqid() . '.' .
                     $galleryImage->getClientOriginalExtension();
 
@@ -234,13 +226,50 @@ class ProductlistingController extends Controller
                     'uploads/products/gallery/' . $galleryImageName;
             }
 
-            $data->gallery = json_encode($galleryImages);
+            $data->gallery = $galleryImages;
         }
 
         $data->save();
 
         $notification = [
             'message' => 'Product Updated Successfully',
+            'alert-type' => 'success'
+        ];
+
+        return redirect()
+            ->route('product.view')
+            ->with($notification);
+    }
+
+    public function ProductDelete($id)
+    {
+        $data = Product::findOrFail($id);
+
+        if (!empty($data->image) && file_exists(public_path($data->image))) {
+            @unlink(public_path($data->image));
+        }
+
+        if (!empty($data->gallery)) {
+            $oldGalleryImages = is_array($data->gallery)
+                ? $data->gallery
+                : json_decode($data->gallery, true);
+
+            if (is_array($oldGalleryImages)) {
+                foreach ($oldGalleryImages as $oldGalleryImage) {
+                    if (
+                        !empty($oldGalleryImage) &&
+                        file_exists(public_path($oldGalleryImage))
+                    ) {
+                        @unlink(public_path($oldGalleryImage));
+                    }
+                }
+            }
+        }
+
+        $data->delete();
+
+        $notification = [
+            'message' => 'Product Deleted Successfully',
             'alert-type' => 'success'
         ];
 

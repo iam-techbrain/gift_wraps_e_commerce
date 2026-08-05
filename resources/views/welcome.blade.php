@@ -105,18 +105,25 @@
         <div class="category-grid">
             @forelse($categories as $category)
                 <a class="category-card" href="{{ route('categories.show', $category->slug ?? $category->id) }}">
-                    <span>
+                    <span class="d-flex align-items-center justify-content-center mx-auto overflow-hidden rounded-circle mb-2" style="width: 75px; height: 75px; background: #fff5f8;">
                         @if ($category->image)
-                            <img src="{{ Str::startsWith($category->image, 'http') ? $category->image : asset('storage/' . $category->image) }}" alt="{{ $category->name }}"
-                                class="w-100 h-100 object-cover">
+                            @php
+                                $catImgUrl = Str::startsWith($category->image, ['http://', 'https://'])
+                                    ? $category->image
+                                    : (Str::startsWith($category->image, ['uploads/', 'storage/'])
+                                        ? asset($category->image)
+                                        : asset('storage/' . $category->image));
+                            @endphp
+                            <img src="{{ $catImgUrl }}" alt="{{ $category->name }}"
+                                style="width: 100%; height: 100%; object-fit: cover;">
                         @else
-                            <div class="w-100 h-100 d-flex align-items-center justify-content-center text-pink-400 fs-1">
+                            <div class="w-100 h-100 d-flex align-items-center justify-content-center text-pink-500 fs-2">
                                 <i class="fa-solid fa-gift"></i>
                             </div>
                         @endif
                     </span>
                     <b>{{ $category->name }}</b>
-                    <small class="text-muted">{{ $category->products_count ?? 0 }} items</small>
+                    <small class="text-muted d-block mt-1">{{ $category->products_count ?? $category->products()->count() }} items</small>
                 </a>
             @empty
                 <div class="col-12">
@@ -152,7 +159,14 @@
                     <div class="product-image">
                         <a href="{{ route('products.show', $product->id) }}">
                             @if ($product->image)
-                                <img loading="lazy" src="{{ Str::startsWith($product->image, 'http') ? $product->image : asset('storage/' . $product->image) }}" alt="{{ $product->name }}">
+                                @php
+                                    $prodImgUrl = Str::startsWith($product->image, ['http://', 'https://'])
+                                        ? $product->image
+                                        : (Str::startsWith($product->image, ['uploads/', 'storage/'])
+                                            ? asset($product->image)
+                                            : asset('storage/' . $product->image));
+                                @endphp
+                                <img loading="lazy" src="{{ $prodImgUrl }}" alt="{{ $product->name }}">
                             @else
                                 <img loading="lazy" src="https://images.unsplash.com/photo-1549465220-1a8b9238cd48?auto=format&fit=crop&w=600&q=80" alt="{{ $product->name }}">
                             @endif
