@@ -169,7 +169,11 @@
                 <a class="dropdown-toggle profile-pic" data-bs-toggle="dropdown" href="#"
                     aria-expanded="false">
                     <div class="avatar-sm">
-                        <img src="{{ asset('assets/admin/img/profile.jpg') }}" alt="..." class="avatar-img rounded-circle" />
+                        @if(auth()->user()->profile_photo)
+                            <img src="{{ asset('storage/' . auth()->user()->profile_photo) }}" alt="..." class="avatar-img rounded-circle" style="width: 36px; height: 36px; object-fit: cover;" />
+                        @else
+                            <img src="{{ asset('assets/admin/img/profile.jpg') }}" alt="..." class="avatar-img rounded-circle" />
+                        @endif
                     </div>
                     <span class="profile-username">
                         <span class="op-7">Hi,</span>
@@ -181,18 +185,22 @@
                         <li>
                             <div class="user-box">
                                 <div class="avatar-lg">
-                                    <img src="{{ asset('assets/admin/img/profile.jpg') }}" alt="image profile" class="avatar-img rounded" />
+                                    @if(auth()->user()->profile_photo)
+                                        <img src="{{ asset('storage/' . auth()->user()->profile_photo) }}" alt="image profile" class="avatar-img rounded" style="width: 60px; height: 60px; object-fit: cover;" />
+                                    @else
+                                        <img src="{{ asset('assets/admin/img/profile.jpg') }}" alt="image profile" class="avatar-img rounded" />
+                                    @endif
                                 </div>
                                 <div class="u-text">
                                     <h4>{{ Str::limit(auth()->user()->name, 12) }}</h4>
                                     <p class="text-muted">{{ auth()->user()->email }}</p>
-                                    <a href="#" class="btn btn-xs btn-secondary btn-sm">View Profile</a>
+                                    <a href="{{ route('profile.edit') }}" class="btn btn-xs btn-secondary btn-sm">View Profile</a>
                                 </div>
                             </div>
                         </li>
                         <li>
                             <div class="dropdown-divider"></div>
-                            <a class="dropdown-item" href="#">My Profile</a>
+                            <a class="dropdown-item" href="{{ route('profile.edit') }}">My Profile</a>
                             <a class="dropdown-item" href="#">My Balance</a>
                             <a class="dropdown-item" href="#">Inbox</a>
                             <div class="dropdown-divider"></div>

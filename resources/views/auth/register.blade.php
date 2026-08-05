@@ -636,7 +636,7 @@
                         Register your account and start exploring premium gifts.
                     </p>
 
-                    <form method="POST" action="{{ route('register') }}">
+                    <form method="POST" action="{{ route('register') }}" enctype="multipart/form-data">
                         @csrf
 
                         <!-- Name -->
@@ -697,6 +697,35 @@
                             </div>
 
                             @error('email')
+                                <span class="error-message">
+                                    {{ $message }}
+                                </span>
+                            @enderror
+
+                        </div>
+
+                        <!-- Profile Photo (Optional) -->
+                        <div class="mb-3">
+
+                            <label for="profile_photo" class="form-label">
+                                Profile Photo <span class="text-muted fw-normal">(Optional)</span>
+                            </label>
+
+                            <div class="input-wrapper">
+
+                                <i class="fa-regular fa-image input-icon"></i>
+
+                                <input
+                                    id="profile_photo"
+                                    type="file"
+                                    name="profile_photo"
+                                    class="form-control @error('profile_photo') is-invalid @enderror"
+                                    accept="image/*"
+                                >
+
+                            </div>
+
+                            @error('profile_photo')
                                 <span class="error-message">
                                     {{ $message }}
                                 </span>

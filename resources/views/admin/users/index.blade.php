@@ -98,9 +98,13 @@
                                         <tr>
                                             <td>
                                                 <div class="d-flex align-items-center gap-3">
-                                                    <div class="avatar avatar-sm bg-primary text-white rounded-circle d-flex align-items-center justify-content-center fw-bold">
-                                                        {{ strtoupper(substr($u->name, 0, 1)) }}
-                                                    </div>
+                                                    @if($u->profile_photo)
+                                                        <img src="{{ asset('storage/' . $u->profile_photo) }}" alt="{{ $u->name }}" class="rounded-circle border shadow-sm" style="width: 42px; height: 42px; object-fit: cover;">
+                                                    @else
+                                                        <div class="avatar avatar-sm bg-primary text-white rounded-circle d-flex align-items-center justify-content-center fw-bold" style="width: 42px; height: 42px; font-size: 16px;">
+                                                            {{ strtoupper(substr($u->name, 0, 1)) }}
+                                                        </div>
+                                                    @endif
                                                     <div>
                                                         <span class="fw-bold text-dark d-block">{{ $u->name }}</span>
                                                         <small class="text-muted">{{ $u->email }}</small>
@@ -226,7 +230,7 @@
                 </h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
-            <form action="{{ route('admin.users.store') }}" method="POST">
+            <form action="{{ route('admin.users.store') }}" method="POST" enctype="multipart/form-data">
                 @csrf
                 <div class="modal-body">
                     <div class="mb-3">
@@ -240,6 +244,11 @@
                     <div class="mb-3">
                         <label class="form-label fw-bold small mb-1">Password</label>
                         <input type="password" name="password" required placeholder="Minimum 8 characters" class="form-control">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold small mb-1">Profile Photo <span class="text-muted font-weight-normal">(Optional)</span></label>
+                        <input type="file" name="profile_photo" class="form-control" accept="image/*">
+                        <small class="text-muted d-block mt-1"><i class="fas fa-info-circle me-1"></i>Saved to storage/app/public/users. Allowed: JPG, PNG, WEBP, GIF (Max 2MB)</small>
                     </div>
                     <div class="mb-3">
                         <label class="form-label fw-bold small mb-1">Assign Initial Role</label>

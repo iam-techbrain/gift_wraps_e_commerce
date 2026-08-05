@@ -24,7 +24,11 @@
                         class="btn btn-sm btn-outline-custom rounded-pill px-3 dropdown-toggle d-flex align-items-center gap-2"
                         type="button" data-bs-toggle="dropdown" aria-expanded="false">
 
-                        <i class="fa-solid fa-circle-user"></i>
+                        @if(auth()->user()->profile_photo)
+                            <img src="{{ asset('storage/' . auth()->user()->profile_photo) }}" alt="{{ auth()->user()->name }}" class="rounded-circle" style="width: 24px; height: 24px; object-fit: cover;">
+                        @else
+                            <i class="fa-solid fa-circle-user"></i>
+                        @endif
                         <span>{{ Str::limit(auth()->user()->name, 12) }}</span>
                     </button>
                     <ul class="dropdown-menu dropdown-menu-end shadow border-0 rounded-3 mt-2">

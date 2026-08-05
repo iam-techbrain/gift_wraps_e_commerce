@@ -57,9 +57,18 @@
                     </p>
                 </div>
                 <div class="col-lg-4 text-lg-end mt-4 mt-lg-0">
-                    <div class="d-inline-flex flex-column align-items-lg-end">
-                        <span class="text-2xl font-black text-amber-300 mb-1">{{ Str::limit(auth()->user()->name, 18) }}</span>
-                        <span class="text-slate-200 text-sm font-semibold uppercase tracking-wider">{{ auth()->user()->email }}</span>
+                    <div class="d-inline-flex align-items-center gap-3">
+                        @if(auth()->user()->profile_photo)
+                            <img src="{{ asset('storage/' . auth()->user()->profile_photo) }}" alt="{{ auth()->user()->name }}" class="rounded-circle border-2 border-white shadow-lg" style="width: 64px; height: 64px; object-fit: cover;">
+                        @else
+                            <div class="rounded-circle bg-amber-400 text-slate-900 font-extrabold d-flex align-items-center justify-content-center shadow-lg" style="width: 64px; height: 64px; font-size: 24px;">
+                                {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
+                            </div>
+                        @endif
+                        <div class="d-flex flex-column align-items-start text-start">
+                            <span class="text-2xl font-black text-amber-300 mb-1">{{ Str::limit(auth()->user()->name, 18) }}</span>
+                            <span class="text-slate-200 text-sm font-semibold uppercase tracking-wider">{{ auth()->user()->email }}</span>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -71,7 +80,7 @@
                 <i class="fa-solid fa-circle-check text-emerald-600 fs-4"></i>
                 <div>
                     <h6 class="text-emerald-900 font-extrabold mb-0">Profile Updated Successfully!</h6>
-                    <p class="text-emerald-700 small mb-0 font-medium">Your name, contact phone, and delivery address details have been saved.</p>
+                    <p class="text-emerald-700 small mb-0 font-medium">Your profile photo, contact phone, and delivery details have been saved.</p>
                 </div>
             </div>
         @endif
@@ -95,11 +104,32 @@
                     </h3>
                     <p class="text-slate-500 small mb-4 font-medium">This information will automatically pre-fill your gift checkout forms.</p>
 
-                    <form method="post" action="{{ route('profile.update') }}">
+                    <form method="post" action="{{ route('profile.update') }}" enctype="multipart/form-data">
                         @csrf
                         @method('patch')
 
                         <div class="row g-3">
+                            <!-- Profile Photo Upload -->
+                            <div class="col-12">
+                                <label class="form-label font-extrabold text-slate-800 small">Profile Picture <span class="text-slate-500 font-normal">(Optional)</span></label>
+                                <div class="d-flex align-items-center gap-3 p-3 rounded-2xl bg-slate-50 border border-slate-200">
+                                    @if($user->profile_photo)
+                                        <img src="{{ asset('storage/' . $user->profile_photo) }}" alt="{{ $user->name }}" class="rounded-circle border shadow-sm flex-shrink-0" style="width: 56px; height: 56px; object-fit: cover;">
+                                    @else
+                                        <div class="rounded-circle bg-pink-700 text-white font-extrabold d-flex align-items-center justify-content-center flex-shrink-0" style="width: 56px; height: 56px; font-size: 20px;">
+                                            {{ strtoupper(substr($user->name, 0, 1)) }}
+                                        </div>
+                                    @endif
+                                    <div class="flex-grow-1">
+                                        <input type="file" name="profile_photo" class="form-control form-control-luxury text-sm" accept="image/*">
+                                        <small class="text-slate-500 font-medium d-block mt-1"><i class="fa-solid fa-info-circle me-1 text-pink-600"></i>Stored in storage/app/public/users. Formats: JPG, PNG, WEBP, GIF (Max 2MB)</small>
+                                    </div>
+                                </div>
+                                @error('profile_photo')
+                                    <span class="text-rose-600 small font-semibold mt-1 d-block">{{ $message }}</span>
+                                @enderror
+                            </div>
+
                             <!-- Full Name -->
                             <div class="col-md-6">
                                 <label class="form-label font-extrabold text-slate-800 small">Full Name <span class="text-rose-600">*</span></label>

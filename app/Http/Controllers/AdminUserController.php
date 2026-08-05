@@ -32,13 +32,20 @@ class AdminUserController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:users,email'],
             'password' => ['required', 'string', 'min:8'],
+            'profile_photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,gif,webp', 'max:2048'],
             'role' => ['nullable', 'string', 'exists:roles,name'],
         ]);
+
+        $photoPath = null;
+        if ($request->hasFile('profile_photo')) {
+            $photoPath = $request->file('profile_photo')->store('users', 'public');
+        }
 
         $user = User::create([
             'name' => $validated['name'],
             'email' => $validated['email'],
             'password' => Hash::make($validated['password']),
+            'profile_photo' => $photoPath,
         ]);
 
         if (!empty($validated['role'])) {
@@ -111,6 +118,10 @@ class AdminUserController extends Controller
     {
         if (auth()->id() === $user->id) {
             return redirect()->back()->with('error', 'You cannot delete your own logged in account!');
+        }
+
+        if ($user->profile_photo && \Illuminate\Support\Facades\Storage::disk('public')->exists($user->profile_photo)) {
+            \Illuminate\Support\Facades\Storage::disk('public')->delete($user->profile_photo);
         }
 
         $user->delete();
