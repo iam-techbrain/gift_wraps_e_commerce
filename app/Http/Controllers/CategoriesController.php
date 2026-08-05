@@ -19,31 +19,6 @@ class CategoriesController extends Controller
         return view('admin.categories.categorie_add');
     }
 
-
-    // public function CategoriesStore(Request $request){
-    //     $categories = Category::where('name',$request->name)->first();
-    //     if ($categories == true) {
-    //         return redirect()->back()->with('success', 'All Ready Available');
-    //         }
-    //         else{
-
-    //     	$validatedData = $request->validate([
-    //     		'name' => 'required|unique:designations,name',
-
-    //     	]);
-
-    //     	$data = new Category();
-    //     	$data->name = $request->name;
-    //     	$data->save();
-    // 		}
-    //     	$notification = array(
-    //     		'message' => 'categories Inserted Successfully',
-    //     		'alert-type' => 'success'
-    //     	);
-    //      return redirect()->route('categories.view')->with($notification);
-
-    //     }
-
     public function CategorieStore(Request $request)
     {
         $categories = Category::where('name', $request->name)->first();
@@ -55,10 +30,7 @@ class CategoriesController extends Controller
                 ->with('success', 'Already Available');
         } else {
 
-
-
             $data = new Category();
-
             $data->name = $request->name;
             $data->slug = $request->slug;
             $data->description = $request->description;
@@ -103,45 +75,45 @@ class CategoriesController extends Controller
     {
         $data = Category::findOrFail($id);
 
-        $categories = Category::where('name', $request->name)->first();
+        // $categories = Category::where('name', $request->name)->first();
 
-        if ($categories == true) {
+        // if ($categories == true) {
 
-            return redirect()
-                ->back()
-                ->with('success', 'Already Available');
-        } else {
+        //     return redirect()
+        //         ->back()
+        //         ->with('success', 'Already Available');
+        // } else {
 
-            $data->name = $request->name;
-            $data->slug = $request->slug;
-            $data->description = $request->description;
-            $data->is_active = $request->is_active;
+        $data->name = $request->name;
+        $data->slug = $request->slug;
+        $data->description = $request->description;
+        $data->is_active = $request->is_active;
 
-            if ($request->hasFile('image')) {
+        if ($request->hasFile('image')) {
 
-                // Purani image delete karega
-                if (
-                    !empty($data->image) &&
-                    file_exists(public_path($data->image))
-                ) {
-                    unlink(public_path($data->image));
-                }
-
-                $image = $request->file('image');
-
-                $imageName = time() . '_' . uniqid() . '.' .
-                    $image->getClientOriginalExtension();
-
-                $image->move(
-                    public_path('uploads/categories'),
-                    $imageName
-                );
-
-                $data->image = 'uploads/categories/' . $imageName;
+            // Purani image delete karega
+            if (
+                !empty($data->image) &&
+                file_exists(public_path($data->image))
+            ) {
+                unlink(public_path($data->image));
             }
 
-            $data->save();
+            $image = $request->file('image');
+
+            $imageName = time() . '_' . uniqid() . '.' .
+                $image->getClientOriginalExtension();
+
+            $image->move(
+                public_path('uploads/categories'),
+                $imageName
+            );
+
+            $data->image = 'uploads/categories/' . $imageName;
         }
+
+        $data->save();
+        // }
         $notification = [
             'message' => 'Category Updated Successfully',
             'alert-type' => 'success'

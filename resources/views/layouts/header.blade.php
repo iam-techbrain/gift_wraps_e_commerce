@@ -1,7 +1,7 @@
 {{-- Offer Bar --}}
 <div class="offer-bar">
     <div class="container-max flex justify-between">
-        <span>Complimentary gift wrap on orders above ₹999</span>
+        <span>Complimentary gift wrap on orders above ₹999 Free Delivery</span>
         <a href="{{ route('orders.index') }}">Track Order</a>
     </div>
 </div>
@@ -103,6 +103,7 @@
             <a class="nav-link {{ request()->routeIs('categories.*') ? 'active' : '' }}" href="{{ route('categories.index') }}">Categories</a>
             <a class="nav-link {{ request()->routeIs('orders.*') && !request()->routeIs('admin.*') ? 'active' : '' }}" href="{{ route('orders.index') }}">My Orders</a>
             <a class="nav-link {{ request()->routeIs('orders.*') ? 'active' : '' }}" href="{{ route('orders.index') }}">My account</a>
+            <a class="nav-link {{ request()->routeIs('orders.*') ? 'active' : '' }}" href="{{ route('orders.index') }}">Our Services</a>
 
             @if(auth()->check() && auth()->user()->hasRole('admin'))
                 <!-- <a class="nav-link {{ request()->routeIs('admin.orders.*') ? 'active' : '' }}" href="{{ route('admin.orders.index') }}">
