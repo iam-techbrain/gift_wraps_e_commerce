@@ -68,6 +68,31 @@
                     <span class="sidebar-mini-icon">
                         <i class="fa fa-ellipsis-h"></i>
                     </span>
+                    <h4 class="text-section">Storefront & Customization</h4>
+                </li>
+                <li class="nav-item {{ request()->routeIs('banners.*') ? 'active' : '' }}">
+                    <a href="{{ route('banners.view') }}">
+                        <i class="fas fa-images"></i>
+                        <p>Banner Management</p>
+                    </a>
+                </li>
+                <li class="nav-item {{ request()->routeIs('services.*') ? 'active' : '' }}">
+                    <a href="{{ route('services.view') }}">
+                        <i class="fas fa-concierge-bell"></i>
+                        <p>Services Management</p>
+                    </a>
+                </li>
+                <li class="nav-item {{ request()->routeIs('settings.*') ? 'active' : '' }}">
+                    <a href="{{ route('settings.view') }}">
+                        <i class="fas fa-sliders-h"></i>
+                        <p>Header Notice & Settings</p>
+                    </a>
+                </li>
+
+                <li class="nav-section">
+                    <span class="sidebar-mini-icon">
+                        <i class="fa fa-ellipsis-h"></i>
+                    </span>
                     <h4 class="text-section">Administration & Access</h4>
                 </li>
                 <li class="nav-item {{ request()->routeIs('admin.users.*') ? 'active' : '' }}">

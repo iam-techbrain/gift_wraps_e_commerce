@@ -418,38 +418,61 @@ body {
 }
 .category-grid {
     display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    gap: 18px;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 14px;
+}
+@media (max-width: 992px) {
+    .category-grid {
+        grid-template-columns: repeat(4, 1fr);
+    }
+}
+@media (max-width: 576px) {
+    .category-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+    }
 }
 .category-card {
-    background: linear-gradient(145deg, #ffffff, #fff3f7);
-    border: 1px solid var(--line);
-    padding: 24px 15px;
+    background: #ffffff;
+    border: 1px solid #f1e2e7;
+    padding: 14px 10px;
     text-align: center;
-    border-radius: 22px;
+    border-radius: 18px;
     text-decoration: none;
     color: var(--ink);
-    transition: transform 0.4s cubic-bezier(0.165, 0.84, 0.44, 1), box-shadow 0.4s ease, border-color 0.3s ease;
-    box-shadow: 0 8px 20px rgba(80, 24, 44, 0.05);
+    transition: transform 0.3s cubic-bezier(0.165, 0.84, 0.44, 1), box-shadow 0.3s ease, border-color 0.3s ease;
+    box-shadow: 0 4px 12px rgba(80, 24, 44, 0.03);
     overflow: hidden;
 }
 .category-card:hover {
-    transform: translateY(-6px);
-    box-shadow: 0 16px 35px rgba(90, 33, 52, 0.12);
-    border-color: var(--rose);
+    transform: translateY(-4px);
+    box-shadow: 0 10px 24px rgba(142, 42, 78, 0.12);
+    border-color: #8e2a4e;
 }
-.category-card span {
-    font-size: 38px;
-    display: block;
-    filter: drop-shadow(0 6px 10px rgba(0,0,0,0.06));
-    transition: transform 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+.category-card .cat-img-ring {
+    width: 62px;
+    height: 62px;
+    border-radius: 50%;
+    margin: 0 auto 8px;
+    overflow: hidden;
+    border: 2px solid #f8e8ee;
+    transition: border-color 0.3s ease, transform 0.3s ease;
 }
-.category-card:hover span {
-    transform: scale(1.08);
+.category-card:hover .cat-img-ring {
+    border-color: #8e2a4e;
+    transform: scale(1.06);
 }
 .category-card b {
     display: block;
-    margin-top: 12px;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.25;
+    color: #1e293b;
+    margin-top: 4px;
+}
+.category-card small {
+    font-size: 11px;
+    color: #94a3b8;
 }
 .product-grid {
     display: grid;

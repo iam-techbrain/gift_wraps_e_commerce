@@ -4,36 +4,228 @@
 
 @push('styles')
 <style>
-    .motion-strip {
-        width: 100%;
+    /* Ultra-Luxury Hero Banner Slider */
+    .banner-showcase-section {
+        position: relative;
+        padding: 10px 0 25px;
+    }
+
+    .banner-showcase-card {
+        border-radius: 20px !important;
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        box-shadow: 0 16px 36px -10px rgba(88, 14, 38, 0.22), 0 8px 16px -6px rgba(0, 0, 0, 0.1);
         overflow: hidden;
-        background: #2c151d;
-        color: #ffffff;
-        padding: 18px 0;
+        position: relative;
+        background: #1a080e;
     }
 
-    .motion-track {
-        display: flex;
-        width: max-content;
-        white-space: nowrap;
-        gap: 55px;
-        animation: moveMarquee 15s linear infinite;
-        will-change: transform;
+    .banner-showcase-card .carousel-inner {
+        border-radius: 20px;
     }
 
-    .motion-track span {
-        display: inline-block;
-        flex-shrink: 0;
+    .banner-showcase-card .carousel-item {
+        min-height: 250px;
+        max-height: 300px;
+        overflow: hidden;
+    }
+
+    .banner-showcase-card .banner-img {
+        height: 300px;
+        object-fit: cover;
+        width: 100%;
+        transform: scale(1.02);
+        transition: transform 6s ease-out;
+    }
+
+    .banner-showcase-card .carousel-item.active .banner-img {
+        transform: scale(1.08);
+    }
+
+    .banner-showcase-card .carousel-caption {
+        background: linear-gradient(105deg, rgba(22, 6, 12, 0.88) 0%, rgba(22, 6, 12, 0.55) 50%, rgba(10, 3, 6, 0.1) 100%) !important;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        padding: 30px 40px !important;
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: center !important;
+        align-items: flex-start !important;
+    }
+
+    .banner-tag-badge {
+        background: rgba(255, 255, 255, 0.15) !important;
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 1px solid rgba(255, 255, 255, 0.3) !important;
+        color: #ffffff !important;
+        letter-spacing: 1.5px;
+        font-size: 10px;
+        font-weight: 800;
+        padding: 5px 14px;
+        border-radius: 30px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        text-transform: uppercase;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        margin-bottom: 10px;
+    }
+
+    .banner-title {
+        font-family: 'Playfair Display', Georgia, serif !important;
+        font-size: 2.1rem !important;
+        font-weight: 800 !important;
+        line-height: 1.2 !important;
+        color: #ffffff !important;
+        text-shadow: 0 3px 15px rgba(0, 0, 0, 0.4);
+        letter-spacing: -0.5px;
+        max-width: 580px;
+        margin-bottom: 8px !important;
+    }
+
+    .banner-subtitle {
+        font-size: 0.95rem !important;
+        color: rgba(255, 255, 255, 0.9) !important;
+        font-weight: 400 !important;
+        line-height: 1.5 !important;
+        margin-bottom: 18px !important;
+        max-width: 500px;
+        text-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+    }
+
+    .banner-btn {
+        background: linear-gradient(135deg, #a82855 0%, #691733 100%) !important;
+        color: #ffffff !important;
+        border: 1px solid rgba(255, 255, 255, 0.28) !important;
+        padding: 10px 24px !important;
+        font-size: 13.5px;
         font-weight: 700;
+        border-radius: 50px !important;
+        box-shadow: 0 8px 22px rgba(105, 23, 51, 0.45);
+        transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) !important;
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        text-decoration: none;
     }
 
-    @keyframes moveMarquee {
-        from {
-            transform: translateX(0);
+    .banner-btn:hover {
+        transform: translateY(-2px) scale(1.02);
+        box-shadow: 0 10px 28px rgba(168, 40, 85, 0.6);
+        background: linear-gradient(135deg, #be2c5f 0%, #7d1b3d 100%) !important;
+        color: #ffffff !important;
+    }
+
+    .banner-btn i {
+        transition: transform 0.3s ease;
+    }
+
+    .banner-btn:hover i {
+        transform: translateX(4px);
+    }
+
+    /* Sleek Floating Glass Navigation Widget at Bottom-Right */
+    .banner-controls-widget {
+        position: absolute;
+        bottom: 18px;
+        right: 24px;
+        z-index: 10;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        background: rgba(0, 0, 0, 0.35);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        padding: 5px 8px;
+        border-radius: 40px;
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+    }
+
+    .banner-nav-btn {
+        width: 34px !important;
+        height: 34px !important;
+        border-radius: 50% !important;
+        background: rgba(255, 255, 255, 0.15) !important;
+        border: 1px solid rgba(255, 255, 255, 0.3) !important;
+        color: #ffffff !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        transition: all 0.25s ease !important;
+        cursor: pointer;
+        font-size: 12px;
+        padding: 0;
+    }
+
+    .banner-nav-btn:hover {
+        background: #ffffff !important;
+        color: #691733 !important;
+        transform: scale(1.08) !important;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3) !important;
+    }
+
+    /* Expanding Pill Indicators */
+    .banner-showcase-card .carousel-indicators {
+        margin-bottom: 18px !important;
+        gap: 8px;
+        justify-content: flex-start !important;
+        left: 40px !important;
+        right: auto !important;
+    }
+
+    .banner-showcase-card .carousel-indicators [data-bs-target] {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background-color: rgba(255, 255, 255, 0.45);
+        border: none;
+        transition: all 0.4s ease;
+        margin: 0;
+    }
+
+    .banner-showcase-card .carousel-indicators .active {
+        width: 28px;
+        border-radius: 20px;
+        background-color: #ffffff;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+    }
+
+    @media (max-width: 768px) {
+        .banner-showcase-card .carousel-caption {
+            padding: 20px 20px !important;
         }
 
-        to {
-            transform: translateX(-50%);
+        .banner-title {
+            font-size: 1.5rem !important;
+        }
+
+        .banner-showcase-card .carousel-item {
+            min-height: 220px;
+            max-height: 260px;
+        }
+
+        .banner-showcase-card .banner-img {
+            height: 260px;
+        }
+
+        .banner-controls-widget {
+            bottom: 14px;
+            right: 14px;
+            padding: 4px 6px;
+        }
+
+        .banner-nav-btn {
+            width: 30px !important;
+            height: 30px !important;
+            font-size: 10px;
+        }
+
+        .banner-showcase-card .carousel-indicators {
+            left: 20px !important;
+            margin-bottom: 14px !important;
         }
     }
 </style>
@@ -93,19 +285,19 @@
     </div>
 </div>
 
-<section class="section reveal">
+<section class="section py-4 reveal">
     <div class="container-max">
-        <div class="section-head">
+        <div class="section-head mb-3">
             <div>
                 <div class="eyebrow">Find the perfect surprise</div>
-                <h2 class="section-title">Shop by category</h2>
+                <h2 class="section-title fs-3">Shop by Category</h2>
             </div>
-            <a class="view-link" href="{{ route('categories.index') }}">View all →</a>
+            <a class="view-link text-sm" href="{{ route('categories.index') }}">View all →</a>
         </div>
         <div class="category-grid">
             @forelse($categories as $category)
                 <a class="category-card" href="{{ route('categories.show', $category->slug ?? $category->id) }}">
-                    <span class="d-flex align-items-center justify-content-center mx-auto overflow-hidden rounded-circle mb-2" style="width: 75px; height: 75px; background: #fff5f8;">
+                    <div class="cat-img-ring">
                         @if ($category->image)
                             @php
                                 $catImgUrl = Str::startsWith($category->image, ['http://', 'https://'])
@@ -114,27 +306,82 @@
                                         ? asset($category->image)
                                         : asset('storage/' . $category->image));
                             @endphp
-                            <img src="{{ $catImgUrl }}" alt="{{ $category->name }}"
-                                style="width: 100%; height: 100%; object-fit: cover;">
+                            <img src="{{ $catImgUrl }}" alt="{{ $category->name }}" style="width: 100%; height: 100%; object-fit: cover;">
                         @else
-                            <div class="w-100 h-100 d-flex align-items-center justify-content-center text-pink-500 fs-2">
+                            <div class="w-100 h-100 d-flex align-items-center justify-content-center text-pink-500 bg-pink-50 fs-4">
                                 <i class="fa-solid fa-gift"></i>
                             </div>
                         @endif
-                    </span>
-                    <b>{{ $category->name }}</b>
-                    <small class="text-muted d-block mt-1">{{ $category->products_count ?? $category->products()->count() }} items</small>
+                    </div>
+                    <b class="text-truncate d-block">{{ $category->name }}</b>
+                    <small>{{ $category->products_count ?? $category->products()->count() }} items</small>
                 </a>
             @empty
-                <div class="col-12">
-                    <div class="glass-card text-center p-4">
-                        <p class="text-muted mb-0">No categories found yet.</p>
-                    </div>
+                <div class="col-12 text-center py-3">
+                    <p class="text-muted mb-0 small">No categories found yet.</p>
                 </div>
             @endforelse
         </div>
     </div>
 </section>
+
+{{-- Dynamic Storefront Banner Showcase --}}
+@if(isset($banners) && count($banners) > 0)
+<section class="banner-showcase-section">
+    <div class="container-max">
+        <div id="homeHeroCarousel" class="carousel slide carousel-fade banner-showcase-card" data-bs-ride="carousel" data-bs-interval="4500">
+            <div class="carousel-indicators">
+                @foreach($banners as $index => $b)
+                    <button type="button" data-bs-target="#homeHeroCarousel" data-bs-slide-to="{{ $index }}" class="{{ $index === 0 ? 'active' : '' }}" aria-current="{{ $index === 0 ? 'true' : 'false' }}" aria-label="Slide {{ $index + 1 }}"></button>
+                @endforeach
+            </div>
+            <div class="carousel-inner">
+                @foreach($banners as $index => $b)
+                    @php
+                        $bImgUrl = Str::startsWith($b->image, ['http://', 'https://']) ? $b->image : asset($b->image);
+                    @endphp
+                    <div class="carousel-item {{ $index === 0 ? 'active' : '' }}">
+                        <img src="{{ $bImgUrl }}" class="banner-img" alt="{{ $b->title ?? 'Banner' }}">
+                        <div class="carousel-caption">
+                            @if($b->title)
+                                <div class="banner-tag-badge">
+                                    <i class="fa-solid fa-sparkles text-amber-300"></i> SPECIAL PROMOTION
+                                </div>
+                                <h2 class="banner-title">
+                                    {{ $b->title }}
+                                </h2>
+                            @endif
+                            @if($b->subtitle)
+                                <p class="banner-subtitle d-none d-md-block">
+                                    {{ $b->subtitle }}
+                                </p>
+                            @endif
+                            @if($b->button_text || $b->button_link)
+                                <div>
+                                    <a href="{{ $b->button_link ?? route('products.index') }}" class="banner-btn">
+                                        <span>{{ $b->button_text ?? 'Explore Now' }}</span>
+                                        <i class="fa-solid fa-arrow-right"></i>
+                                    </a>
+                                </div>
+                            @endif
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+            @if(count($banners) > 1)
+                <div class="banner-controls-widget">
+                    <button class="banner-nav-btn" type="button" data-bs-target="#homeHeroCarousel" data-bs-slide="prev" aria-label="Previous Slide">
+                        <i class="fa-solid fa-chevron-left"></i>
+                    </button>
+                    <button class="banner-nav-btn" type="button" data-bs-target="#homeHeroCarousel" data-bs-slide="next" aria-label="Next Slide">
+                        <i class="fa-solid fa-chevron-right"></i>
+                    </button>
+                </div>
+            @endif
+        </div>
+    </div>
+</section>
+@endif
 
 <section class="section section-soft reveal">
     <div class="container-max">

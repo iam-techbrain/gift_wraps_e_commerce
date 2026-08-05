@@ -42,7 +42,7 @@
                     <span class="badge bg-white/20 text-white border border-white/30 px-3.5 py-2 rounded-pill mb-3 inline-block font-bold">
                         <i class="fa-solid fa-box-open me-1 text-amber-300"></i> Customer Dashboard
                     </span>
-                    <h1 class="text-4xl lg:text-5xl font-extrabold text-white mb-2 leading-tight">
+                    <h1 class="text-4xl lg:text-5xl font-extrabold text-white mb-2 leading-tight" style="font-family: 'Playfair Display', Georgia, serif;">
                         My Purchase History
                     </h1>
                     <p class="text-slate-100 text-lg mb-0 font-medium max-w-2xl">

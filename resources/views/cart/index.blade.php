@@ -37,21 +37,40 @@
         padding: 28px !important;
         box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05) !important;
     }
+    .hero-banner-cart {
+        background: linear-gradient(135deg, rgba(92, 24, 48, 0.88) 0%, rgba(142, 42, 78, 0.88) 100%), url('https://images.unsplash.com/photo-1549465220-1a8b9238cd48?auto=format&fit=crop&w=1600&q=80');
+        background-size: cover;
+        background-position: center;
+        border-radius: 28px;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        box-shadow: 0 15px 35px rgba(142, 42, 78, 0.25);
+    }
 </style>
 @endpush
 
 @section('content')
 <section class="page-wrap py-5">
     <div class="container-max">
-        <!-- Header Title -->
-        <div class="d-flex justify-content-between align-items-center mb-4">
-            <div>
-                <h1 class="text-4xl font-extrabold text-slate-900 mb-1">My Shopping Cart</h1>
-                <p class="text-slate-500 font-medium mb-0">Review items in your cart and proceed to instant checkout.</p>
+        <!-- Hero Header Banner -->
+        <div class="hero-banner-cart p-4 p-md-5 mb-5 text-white">
+            <div class="row align-items-center">
+                <div class="col-lg-8">
+                    <span class="badge bg-white/20 text-white border border-white/30 px-3.5 py-2 rounded-pill mb-3 inline-block font-bold">
+                        <i class="fa-solid fa-bag-shopping text-amber-300 me-1"></i> Your Shopping Bag
+                    </span>
+                    <h1 class="text-4xl lg:text-5xl font-extrabold text-white mb-2 leading-tight" style="font-family: 'Playfair Display', Georgia, serif;">
+                        Review & Complete Your Gift Bag
+                    </h1>
+                    <p class="text-slate-200 text-lg mb-0 font-medium max-w-2xl">
+                        Handcrafted packaging, complimentary gift wrapping, and instant express delivery across India.
+                    </p>
+                </div>
+                <div class="col-lg-4 text-lg-end mt-4 mt-lg-0">
+                    <a href="{{ route('products.index') }}" class="btn btn-light rounded-pill px-4 py-2.5 font-bold shadow-md">
+                        <i class="fa-solid fa-plus me-1 text-pink-700"></i> Add More Gifts
+                    </a>
+                </div>
             </div>
-            <a href="{{ route('products.index') }}" class="btn btn-sm btn-outline-custom rounded-pill px-4 py-2 font-bold">
-                <i class="fa-solid fa-plus me-1"></i> Add More Gifts
-            </a>
         </div>
 
         @if(session('success'))

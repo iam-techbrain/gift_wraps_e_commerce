@@ -12,6 +12,20 @@ use Illuminate\View\View;
 class ProfileController extends Controller
 {
     /**
+     * Display the user's main profile dashboard page.
+     */
+    public function index(Request $request): View
+    {
+        $user = $request->user();
+        $ordersCount = \App\Models\Order::where('user_id', $user->id)->count();
+        $wishCount = \App\Models\Wishlist::where('user_id', $user->id)->whereHas('product')->count();
+        $cartCount = \App\Models\CartItem::where('user_id', $user->id)->whereHas('product')->sum('quantity');
+        $recentOrders = \App\Models\Order::where('user_id', $user->id)->with('items')->latest()->take(3)->get();
+
+        return view('profile.index', compact('user', 'ordersCount', 'wishCount', 'cartCount', 'recentOrders'));
+    }
+
+    /**
      * Display the user's profile form.
      */
     public function edit(Request $request): View

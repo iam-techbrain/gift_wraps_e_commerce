@@ -14,8 +14,12 @@ use App\Http\Controllers\RazorpayController;
 use App\Http\Controllers\AdminDashboardController;
 use App\Http\Controllers\CategoriesController;
 use App\Http\Controllers\ProductlistingController;
+use App\Http\Controllers\ServiceController;
+use App\Http\Controllers\BannerController;
+use App\Http\Controllers\SiteSettingController;
 use App\Models\Product;
 use App\Models\Category;
+use App\Models\Banner;
 use Illuminate\Support\Facades\Route;
 
 
@@ -31,11 +35,12 @@ Route::get('/', function () {
     if ($featuredProducts->isEmpty()) {
         $featuredProducts = Product::with('category')->where('is_active', 1)->take(6)->get();
     }
-    $categories = Category::where('is_active', 1)->withCount('products')->take(8)->get();
+    $categories = Category::where('is_active', 1)->withCount('products')->take(12)->get();
     if ($categories->isEmpty()) {
-        $categories = Category::withCount('products')->take(8)->get();
+        $categories = Category::withCount('products')->take(12)->get();
     }
-    return view('welcome', compact('featuredProducts', 'categories'));
+    $banners = Banner::where('is_active', true)->latest()->get();
+    return view('welcome', compact('featuredProducts', 'categories', 'banners'));
 })->name('home');
 
 // Category Routes
@@ -97,7 +102,8 @@ Route::get('/dashboard', function () {
 })->middleware(['auth', 'verified'])->name('dashboard');
 
 Route::middleware('auth')->group(function () {
-    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::get('/profile', [ProfileController::class, 'index'])->name('profile.index');
+    Route::get('/profile/edit', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
@@ -122,5 +128,29 @@ Route::post('product-Store', [ProductlistingController::class, 'ProductStore'])-
 Route::get('product-edit-{id}', [ProductlistingController::class, 'ProductEdit'])->name('product.edit');
 Route::post('product-update/{id}', [ProductlistingController::class, 'ProductUpdate'])->name('product.update');
 Route::get('product-delete/{id}', [ProductlistingController::class, 'ProductDelete'])->name('product.delete');
+
+// Banner Management
+Route::get('banners-view', [BannerController::class, 'index'])->name('banners.view');
+Route::get('banners-add', [BannerController::class, 'create'])->name('banners.add');
+Route::post('banners-store', [BannerController::class, 'store'])->name('banners.store');
+Route::get('banners-edit/{id}', [BannerController::class, 'edit'])->name('banners.edit');
+Route::post('banners-update/{id}', [BannerController::class, 'update'])->name('banners.update');
+Route::get('banners-delete/{id}', [BannerController::class, 'delete'])->name('banners.delete');
+
+// Storefront Services Route
+Route::get('/services', [ServiceController::class, 'frontendIndex'])->name('services.index');
+
+// Header Notice & Site Settings
+Route::get('settings-view', [SiteSettingController::class, 'index'])->name('settings.view');
+Route::post('settings-update', [SiteSettingController::class, 'update'])->name('settings.update');
+
+// Services Management
+Route::get('services-view', [ServiceController::class, 'index'])->name('services.view');
+Route::get('services-add', [ServiceController::class, 'create'])->name('services.add');
+Route::post('services-store', [ServiceController::class, 'store'])->name('services.store');
+Route::get('services-edit/{id}', [ServiceController::class, 'edit'])->name('services.edit');
+Route::post('services-update/{id}', [ServiceController::class, 'update'])->name('services.update');
+Route::get('services-delete/{id}', [ServiceController::class, 'delete'])->name('services.delete');
+
 
 require __DIR__ . '/auth.php';

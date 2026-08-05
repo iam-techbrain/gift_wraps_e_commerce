@@ -1,7 +1,7 @@
 {{-- Offer Bar --}}
 <div class="offer-bar">
-    <div class="container-max flex justify-between">
-        <span>Complimentary gift wrap on orders above ₹999 Free Delivery</span>
+    <div class="container-max flex justify-between align-items-center">
+        <span>{{ \App\Models\SiteSetting::get('top_announcement', '✨ Complimentary gift wrap on orders above ₹999 | Free Delivery across India') }}</span>
         <a href="{{ route('orders.index') }}">Track Order</a>
     </div>
 </div>
@@ -32,14 +32,16 @@
                         <span>{{ Str::limit(auth()->user()->name, 12) }}</span>
                     </button>
                     <ul class="dropdown-menu dropdown-menu-end shadow border-0 rounded-3 mt-2">
+                        @if(auth()->check() && auth()->user()->hasRole('admin'))
                         <li>
                             <a class="dropdown-item py-2" href="{{ route('admin.dashboard') }}">
                                 <i class="fa-solid fa-gauge me-2 text-primary"></i>Dashboard
                             </a>
                         </li>
+                        @endif
                         <li>
-                            <a class="dropdown-item py-2" href="{{ route('profile.edit') }}">
-                                <i class="fa-solid fa-user-pen me-2 text-success"></i>Profile
+                            <a class="dropdown-item py-2" href="{{ route('profile.index') }}">
+                                <i class="fa-solid fa-user-circle me-2 text-success"></i>My Profile
                             </a>
                         </li>
                         <li>
@@ -105,20 +107,10 @@
             <a class="nav-link {{ request()->routeIs('home') ? 'active' : '' }}" href="{{ route('home') }}">Home</a>
             <a class="nav-link {{ request()->routeIs('products.*') ? 'active' : '' }}" href="{{ route('products.index') }}">Products</a>
             <a class="nav-link {{ request()->routeIs('categories.*') ? 'active' : '' }}" href="{{ route('categories.index') }}">Categories</a>
-            <a class="nav-link {{ request()->routeIs('orders.*') && !request()->routeIs('admin.*') ? 'active' : '' }}" href="{{ route('orders.index') }}">My Orders</a>
-            <a class="nav-link {{ request()->routeIs('orders.*') ? 'active' : '' }}" href="{{ route('orders.index') }}">My account</a>
-            <a class="nav-link {{ request()->routeIs('orders.*') ? 'active' : '' }}" href="{{ route('orders.index') }}">Our Services</a>
+            <a class="nav-link {{ request()->routeIs('services.*') ? 'active' : '' }}" href="{{ route('services.index') }}">Our Services</a>
+            <a class="nav-link {{ request()->routeIs('profile.*') || request()->routeIs('orders.*') ? 'active' : '' }}" href="{{ route('profile.index') }}">My account</a>
 
             @if(auth()->check() && auth()->user()->hasRole('admin'))
-                <!-- <a class="nav-link {{ request()->routeIs('admin.orders.*') ? 'active' : '' }}" href="{{ route('admin.orders.index') }}">
-                    <i class="fa-solid fa-boxes-packing me-1 text-amber-400"></i> Manage Orders
-                </a>
-                <a class="nav-link {{ request()->routeIs('admin.reports.*') ? 'active' : '' }}" href="{{ route('admin.reports.index') }}">
-                    <i class="fa-solid fa-chart-line me-1 text-amber-400"></i> Reports
-                </a>
-                <a class="nav-link {{ request()->routeIs('admin.users.*') ? 'active' : '' }}" href="{{ route('admin.users.index') }}">
-                    <i class="fa-solid fa-user-shield me-1 text-amber-400"></i> Users & Permissions
-                </a> -->
                 <a class="nav-link {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}" href="{{ route('admin.dashboard') }}">
                     <i class="fa-solid fa-user-shield me-1 text-amber-400"></i> Dashboard
                 </a>

@@ -3,14 +3,21 @@
 
 <div class="container">
     <div class="page-inner">
-        <div class="d-flex align-items-left align-items-md-center flex-column flex-md-row pt-2 pb-4">
+        {{-- Page Header --}}
+        <div class="d-flex align-items-center justify-content-between flex-column flex-md-row pt-2 pb-4">
             <div>
-                <h3 class="fw-bold mb-3">Dashboard</h3>
-                <h6 class="op-7 mb-2">Free Bootstrap 5 Admin Dashboard</h6>
+                <h3 class="fw-bold mb-1">Store Overview & Performance</h3>
+                <p class="text-muted mb-0 small">
+                    Monitor real-time sales performance, manage system users, track order fulfillment, and update store settings.
+                </p>
             </div>
-            <div class="ms-md-auto py-2 py-md-0">
-                <a href="#" class="btn btn-label-info btn-round me-2">Manage</a>
-                <a href="#" class="btn btn-primary btn-round">Add Customer</a>
+            <div class="mt-3 mt-md-0 d-flex gap-2">
+                <a href="{{ route('product.add') }}" class="btn btn-primary btn-round">
+                    <i class="fas fa-plus me-1"></i> Add Product
+                </a>
+                <a href="{{ route('admin.orders.index') }}" class="btn btn-outline-primary btn-round">
+                    <i class="fas fa-shopping-bag me-1"></i> View Orders
+                </a>
             </div>
         </div>
         <div class="row">

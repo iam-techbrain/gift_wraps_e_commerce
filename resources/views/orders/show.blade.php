@@ -34,17 +34,40 @@
         padding: 16px !important;
         border-bottom: 1px solid #f1f5f9 !important;
     }
+    .hero-banner-order-show {
+        background: linear-gradient(135deg, rgba(92, 24, 48, 0.88) 0%, rgba(142, 42, 78, 0.88) 100%), url('https://images.unsplash.com/photo-1549465220-1a8b9238cd48?auto=format&fit=crop&w=1600&q=80');
+        background-size: cover;
+        background-position: center;
+        border-radius: 28px;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        box-shadow: 0 15px 35px rgba(142, 42, 78, 0.25);
+    }
 </style>
 @endpush
 
 @section('content')
 <section class="page-wrap py-5">
     <div class="container-max">
-        <!-- Back Link -->
-        <div class="mb-4">
-            <a href="{{ route('orders.index') }}" class="btn btn-sm btn-outline-custom rounded-pill px-4 py-2">
-                <i class="fa-solid fa-arrow-left me-1.5"></i> Back to My Orders
-            </a>
+        <!-- Hero Header Banner -->
+        <div class="hero-banner-order-show p-4 p-md-5 mb-4 text-white">
+            <div class="row align-items-center">
+                <div class="col-lg-8">
+                    <span class="badge bg-white/20 text-white border border-white/30 px-3.5 py-2 rounded-pill mb-3 inline-block font-bold">
+                        <i class="fa-solid fa-file-invoice text-amber-300 me-1"></i> Official Gift Invoice
+                    </span>
+                    <h1 class="text-4xl lg:text-5xl font-extrabold text-white mb-2 leading-tight" style="font-family: 'Playfair Display', Georgia, serif;">
+                        Order Details
+                    </h1>
+                    <p class="text-slate-200 text-lg mb-0 font-medium max-w-2xl">
+                        Placed on {{ $order->created_at->format('F d, Y - h:i A') }} | Live Tracking & Payment Verification
+                    </p>
+                </div>
+                <div class="col-lg-4 text-lg-end mt-4 mt-lg-0">
+                    <a href="{{ route('orders.index') }}" class="btn btn-light rounded-pill px-4 py-2.5 font-bold shadow-md">
+                        <i class="fa-solid fa-arrow-left me-1 text-pink-700"></i> Back to Orders
+                    </a>
+                </div>
+            </div>
         </div>
 
         <!-- Main Order Container (Clean White) -->

@@ -2,65 +2,33 @@
 @section('title', 'Edit Product')
 @section('admin')
 
-<div class="page-header">
-    <h3 class="fw-bold mb-3">Edit Product</h3>
+<div class="container">
+    <div class="page-inner">
 
-    <ul class="breadcrumbs mb-3">
-
-        <li class="nav-home">
-            <a href="{{ route('dashboard') }}">
-                <i class="icon-home"></i>
-            </a>
-        </li>
-
-        <li class="separator">
-            <i class="icon-arrow-right"></i>
-        </li>
-
-        <li class="nav-item">
-            <a href="{{ route('product.view') }}">
-                Products
-            </a>
-        </li>
-
-        <li class="separator">
-            <i class="icon-arrow-right"></i>
-        </li>
-
-        <li class="nav-item">
-            <a href="#">Edit Product</a>
-        </li>
-
-    </ul>
-</div>
-
-<div class="row">
-
-    <div class="col-md-12">
-
-        <div class="card">
-
-            <div class="card-header">
-
-                <div class="d-flex align-items-center">
-
-                    <h4 class="card-title mb-0">
-                        Update Product
-                    </h4>
-
-                    <a href="{{ route('product.view') }}"
-                       class="btn btn-secondary btn-round ms-auto">
-
-                        <i class="fa fa-arrow-left me-1"></i>
-                        Back
-
-                    </a>
-
-                </div>
-
+        {{-- Page Header --}}
+        <div class="d-flex align-items-center justify-content-between flex-column flex-md-row pt-2 pb-4">
+            <div>
+                <h3 class="fw-bold mb-1">Edit Product</h3>
+                <p class="text-muted mb-0 small">
+                    Modify product details, update category, pricing, stock levels, and upload product gallery photos.
+                </p>
             </div>
+            <div class="mt-3 mt-md-0">
+                <a href="{{ route('product.view') }}" class="btn btn-outline-secondary btn-round">
+                    <i class="fas fa-arrow-left me-1"></i> Back to Products
+                </a>
+            </div>
+        </div>
 
-            <div class="card-body">
+        <div class="row">
+            <div class="col-12">
+                <div class="card card-round shadow-sm mb-4">
+                    <div class="card-header bg-white py-3">
+                        <h5 class="card-title mb-0 fw-bold">
+                            <i class="fas fa-edit text-primary me-2"></i> Update Product: {{ $editData->name }}
+                        </h5>
+                    </div>
+                    <div class="card-body p-4">
 
                 <form method="POST" action="{{ route('product.update', $editData->id) }}" enctype="multipart/form-data">
     
@@ -465,6 +433,7 @@
 
     </div>
 
+    </div>
 </div>
 
 @endsection
