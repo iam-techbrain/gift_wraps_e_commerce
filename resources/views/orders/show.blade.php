@@ -151,12 +151,23 @@
                             <span>Items Subtotal</span>
                             <span class="text-slate-900 font-bold">₹{{ number_format($order->subtotal, 2) }}</span>
                         </div>
+
+                        @if($order->discount_amount > 0)
+                            <div class="d-flex justify-content-between text-emerald-700 mb-2 font-medium">
+                                <span>Coupon Discount ({{ $order->coupon_code }})</span>
+                                <span class="font-bold">-₹{{ number_format($order->discount_amount, 2) }}</span>
+                            </div>
+                        @endif
+
+                        @if($order->tax > 0)
+                            <div class="d-flex justify-content-between text-slate-600 mb-2 font-medium">
+                                <span>GST / Taxes</span>
+                                <span class="text-slate-900 font-bold">₹{{ number_format($order->tax, 2) }}</span>
+                            </div>
+                        @endif
+
                         <div class="d-flex justify-content-between text-slate-600 mb-2 font-medium">
-                            <span>GST / Taxes</span>
-                            <span class="text-slate-900 font-bold">₹{{ number_format($order->tax, 2) }}</span>
-                        </div>
-                        <div class="d-flex justify-content-between text-slate-600 mb-3 font-medium">
-                            <span>Express Shipping Fee</span>
+                            <span>Delivery Charges</span>
                             <span class="text-slate-900 font-bold">
                                 @if($order->shipping_cost > 0)
                                     ₹{{ number_format($order->shipping_cost, 2) }}
@@ -165,6 +176,21 @@
                                 @endif
                             </span>
                         </div>
+
+                        @if($order->gift_wrap_cost > 0)
+                            <div class="d-flex justify-content-between text-slate-600 mb-2 font-medium">
+                                <span>Premium Gift Wrapping</span>
+                                <span class="text-slate-900 font-bold">₹{{ number_format($order->gift_wrap_cost, 2) }}</span>
+                            </div>
+                        @endif
+
+                        @if($order->service_charge > 0)
+                            <div class="d-flex justify-content-between text-slate-600 mb-2 font-medium">
+                                <span>Express Priority Service</span>
+                                <span class="text-slate-900 font-bold">₹{{ number_format($order->service_charge, 2) }}</span>
+                            </div>
+                        @endif
+
                         <hr class="border-slate-200 mt-auto">
                         <div class="d-flex justify-content-between align-items-center pt-2">
                             <span class="font-extrabold text-slate-900 fs-5">Total Paid Amount</span>

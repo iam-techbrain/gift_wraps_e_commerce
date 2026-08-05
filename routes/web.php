@@ -153,7 +153,25 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::get('services-edit/{id}', [ServiceController::class, 'edit'])->name('services.edit');
     Route::post('services-update/{id}', [ServiceController::class, 'update'])->name('services.update');
     Route::get('services-delete/{id}', [ServiceController::class, 'delete'])->name('services.delete');
+
+    // Service Inquiries Management (Admin)
+    Route::get('services/inquiries', [\App\Http\Controllers\ServiceInquiryController::class, 'adminIndex'])->name('services.inquiries.index');
+    Route::post('services/inquiries/{id}/reply', [\App\Http\Controllers\ServiceInquiryController::class, 'adminReply'])->name('services.inquiries.reply');
+    Route::delete('services/inquiries/{id}', [\App\Http\Controllers\ServiceInquiryController::class, 'adminDestroy'])->name('services.inquiries.destroy');
+
+    // Coupon Management (Admin)
+    Route::get('coupons-view', [\App\Http\Controllers\CouponController::class, 'adminIndex'])->name('admin.coupons.index');
+    Route::post('coupons-store', [\App\Http\Controllers\CouponController::class, 'adminStore'])->name('admin.coupons.store');
+    Route::get('coupons-toggle/{id}', [\App\Http\Controllers\CouponController::class, 'adminToggle'])->name('admin.coupons.toggle');
+    Route::delete('coupons/{id}', [\App\Http\Controllers\CouponController::class, 'adminDestroy'])->name('admin.coupons.destroy');
 });
+
+// Public Service Inquiry Submission
+Route::post('/service-inquiry', [\App\Http\Controllers\ServiceInquiryController::class, 'store'])->name('service.inquiry.store');
+
+// Public Coupon Code Apply & Remove
+Route::post('/coupon/apply', [\App\Http\Controllers\CouponController::class, 'apply'])->name('coupon.apply');
+Route::post('/coupon/remove', [\App\Http\Controllers\CouponController::class, 'remove'])->name('coupon.remove');
 
 
 require __DIR__ . '/auth.php';

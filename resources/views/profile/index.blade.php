@@ -313,6 +313,73 @@
                     </div>
                 @endif
 
+                {{-- Service Inquiries Section --}}
+                <div class="bg-white p-4 rounded-4 border shadow-sm mt-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h4 class="fw-bold text-dark mb-0 fs-5">
+                            <i class="fa-solid fa-concierge-bell text-pink-700 me-2"></i> My Service Inquiries & Consultations
+                        </h4>
+                        <a href="{{ route('services.index') }}" class="btn btn-sm btn-custom rounded-pill">
+                            <i class="fa-solid fa-plus me-1"></i> New Inquiry
+                        </a>
+                    </div>
+
+                    @if(isset($serviceInquiries) && count($serviceInquiries) > 0)
+                        <div class="table-responsive">
+                            <table class="table align-middle mb-0">
+                                <thead class="table-light small">
+                                    <tr>
+                                        <th>Inquiry ID</th>
+                                        <th>Service Title</th>
+                                        <th>Date</th>
+                                        <th>Status</th>
+                                        <th>Admin Response</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach($serviceInquiries as $inq)
+                                        <tr>
+                                            <td class="fw-bold text-dark">#INQ-{{ str_pad($inq->id, 5, '0', STR_PAD_LEFT) }}</td>
+                                            <td>
+                                                <span class="fw-semibold text-dark">{{ $inq->service_title }}</span>
+                                                @if($inq->message)
+                                                    <small class="text-muted d-block text-truncate" style="max-width: 220px;">{{ $inq->message }}</small>
+                                                @endif
+                                            </td>
+                                            <td class="small text-muted">{{ $inq->created_at->format('M d, Y') }}</td>
+                                            <td>
+                                                @if($inq->status == 'pending')
+                                                    <span class="badge bg-warning text-dark"><i class="fa-solid fa-clock me-1"></i> Pending</span>
+                                                @elseif($inq->status == 'replied')
+                                                    <span class="badge bg-success"><i class="fa-solid fa-check-circle me-1"></i> Contacted / Replied</span>
+                                                @else
+                                                    <span class="badge bg-secondary"><i class="fa-solid fa-folder-closed me-1"></i> Closed</span>
+                                                @endif
+                                            </td>
+                                            <td>
+                                                @if($inq->admin_response)
+                                                    <div class="p-2 bg-light border rounded small text-dark">
+                                                        <strong class="text-primary d-block"><i class="fa-solid fa-reply me-1"></i> Response:</strong>
+                                                        {{ $inq->admin_response }}
+                                                    </div>
+                                                @else
+                                                    <span class="text-muted small italic">Awaiting concierge response</span>
+                                                @endif
+                                            </td>
+                                        </tr>
+                                    @endforeach
+                                </tbody>
+                            </table>
+                        </div>
+                    @else
+                        <div class="text-center py-4 text-muted">
+                            <i class="fa-solid fa-envelope-open-text display-6 text-muted mb-2 d-block"></i>
+                            <p class="mb-2">You haven't submitted any service inquiries yet.</p>
+                            <a href="{{ route('services.index') }}" class="btn btn-sm btn-outline-custom rounded-pill">Explore Our Gifting Services</a>
+                        </div>
+                    @endif
+                </div>
+
             </div>
         </div>
     </div>

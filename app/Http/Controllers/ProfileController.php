@@ -21,8 +21,12 @@ class ProfileController extends Controller
         $wishCount = \App\Models\Wishlist::where('user_id', $user->id)->whereHas('product')->count();
         $cartCount = \App\Models\CartItem::where('user_id', $user->id)->whereHas('product')->sum('quantity');
         $recentOrders = \App\Models\Order::where('user_id', $user->id)->with('items')->latest()->take(3)->get();
+        $serviceInquiries = \App\Models\ServiceInquiry::where('user_id', $user->id)
+            ->orWhere('email', $user->email)
+            ->latest()
+            ->get();
 
-        return view('profile.index', compact('user', 'ordersCount', 'wishCount', 'cartCount', 'recentOrders'));
+        return view('profile.index', compact('user', 'ordersCount', 'wishCount', 'cartCount', 'recentOrders', 'serviceInquiries'));
     }
 
     /**

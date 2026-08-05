@@ -94,13 +94,33 @@
                 @endcanany
 
                 @canany(['manage services', 'create service', 'edit service'])
-                    <li class="nav-item {{ request()->routeIs('services.*') ? 'active' : '' }}">
+                    <li class="nav-item {{ request()->routeIs('services.view') || request()->routeIs('services.add') || request()->routeIs('services.edit') ? 'active' : '' }}">
                         <a href="{{ route('services.view') }}">
                             <i class="fas fa-concierge-bell"></i>
-                            <p>Services Management</p>
+                            <p>Services Catalog</p>
+                        </a>
+                    </li>
+                    <li class="nav-item {{ request()->routeIs('services.inquiries.*') ? 'active' : '' }}">
+                        <a href="{{ route('services.inquiries.index') }}">
+                            <i class="fas fa-envelope-open-text"></i>
+                            <p>Service Inquiries</p>
+                            @php
+                                $pendingInq = \App\Models\ServiceInquiry::where('status', 'pending')->count();
+                            @endphp
+                            @if($pendingInq > 0)
+                                <span class="badge badge-warning text-dark">{{ $pendingInq }}</span>
+                            @endif
                         </a>
                     </li>
                 @endcanany
+                @can('manage site settings')
+                    <li class="nav-item {{ request()->routeIs('admin.coupons.*') ? 'active' : '' }}">
+                        <a href="{{ route('admin.coupons.index') }}">
+                            <i class="fas fa-ticket-alt"></i>
+                            <p>Coupon Codes</p>
+                        </a>
+                    </li>
+                @endcan
 
                 @can('manage site settings')
                     <li class="nav-item {{ request()->routeIs('settings.*') ? 'active' : '' }}">

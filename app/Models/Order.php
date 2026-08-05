@@ -19,8 +19,12 @@ class Order extends Model
         'customer_phone',
         'shipping_address',
         'subtotal',
+        'coupon_code',
+        'discount_amount',
         'tax',
         'shipping_cost',
+        'gift_wrap_cost',
+        'service_charge',
         'total_amount',
         'payment_status',
         'payment_method',
@@ -30,8 +34,11 @@ class Order extends Model
 
     protected $casts = [
         'subtotal' => 'decimal:2',
+        'discount_amount' => 'decimal:2',
         'tax' => 'decimal:2',
         'shipping_cost' => 'decimal:2',
+        'gift_wrap_cost' => 'decimal:2',
+        'service_charge' => 'decimal:2',
         'total_amount' => 'decimal:2',
     ];
 
