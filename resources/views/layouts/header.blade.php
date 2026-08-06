@@ -1,3 +1,81 @@
+<style>
+    @media(max-width:768px){
+
+    .header-row{
+        display:flex;
+        flex-wrap:wrap;
+        align-items:center;
+        justify-content:space-between;
+        padding:8px 12px;
+    }
+
+
+    /* Logo + Actions same row */
+    .image-brand{
+        width:85px;
+        flex-shrink:0;
+    }
+
+    .image-brand img{
+        width:85px;
+        height:auto;
+    }
+
+
+    .header-actions{
+        display:flex;
+        align-items:center;
+        gap:5px;
+        margin-left:auto;
+    }
+
+
+    /* Login Register small */
+    .header-actions .btn{
+        padding:5px 8px !important;
+        font-size:12px;
+        height:32px;
+    }
+
+
+    .header-actions .btn i{
+        margin-right:2px!important;
+    }
+
+
+    /* Wishlist Cart */
+    .counter-wrap{
+        font-size:18px;
+    }
+
+
+    /* Menu */
+    .menu-btn{
+        display:block;
+        font-size:22px;
+        padding:0;
+        background:none;
+        border:0;
+    }
+
+
+    /* Search goes below */
+    .search-form{
+        order:10;
+        width:100%;
+        margin-top:8px;
+    }
+
+
+    .search-form input{
+        width:100%;
+        height:38px;
+    }
+
+
+}
+</style>
+
 {{-- Offer Bar --}}
 <div class="offer-bar">
     <div class="container-max flex justify-between align-items-center">
