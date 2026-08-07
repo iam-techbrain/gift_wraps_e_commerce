@@ -33,9 +33,9 @@ Route::get('/', function () {
     if ($featuredProducts->isEmpty()) {
         $featuredProducts = Product::with('category')->where('is_active', 1)->take(6)->get();
     }
-    $categories = Category::where('is_active', 1)->withCount('products')->take(12)->get();
+    $categories = Category::where('is_active', 1)->withCount('products')->take(14)->get();
     if ($categories->isEmpty()) {
-        $categories = Category::withCount('products')->take(12)->get();
+        $categories = Category::withCount('products')->take(14)->get();
     }
     $banners = Banner::where('is_active', true)->latest()->get();
     return view('welcome', compact('featuredProducts', 'categories', 'banners'));

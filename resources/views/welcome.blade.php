@@ -365,7 +365,13 @@
                 font-size:11px;
             }
 
+    /* 7 Categories Per Row on Desktop */
+    @media (min-width: 1201px) {
+        .category-grid {
+            grid-template-columns: repeat(7, 1fr) !important;
+            gap: 12px !important;
         }
+    }
 </style>
 @endpush
 
