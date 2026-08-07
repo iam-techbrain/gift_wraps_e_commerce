@@ -82,10 +82,12 @@ class CartItemController extends Controller
             ]);
         }
 
-        if ($request->wantsJson()) {
+        if ($request->wantsJson() || $request->ajax() || $request->expectsJson()) {
+            $cartCount = $this->getCartQuery($request)->sum('quantity');
             return response()->json([
                 'success' => true,
-                'message' => 'Product added to cart successfully',
+                'message' => 'Product added to cart successfully!',
+                'cart_count' => $cartCount,
                 'data' => $cartItem->load('product'),
             ]);
         }

@@ -372,6 +372,300 @@
             gap: 12px !important;
         }
     }
+
+    /* Ultra Premium Product Grid Showcase */
+    .product-grid {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr) !important;
+        gap: 20px !important;
+    }
+
+    @media (max-width: 1400px) {
+        .product-grid {
+            grid-template-columns: repeat(4, 1fr) !important;
+            gap: 18px !important;
+        }
+    }
+
+    @media (max-width: 992px) {
+        .product-grid {
+            grid-template-columns: repeat(3, 1fr) !important;
+            gap: 14px !important;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .product-grid {
+            grid-template-columns: repeat(2, 1fr) !important;
+            gap: 12px !important;
+        }
+    }
+
+    @media (max-width: 440px) {
+        .product-grid {
+            grid-template-columns: repeat(2, 1fr) !important;
+            gap: 10px !important;
+        }
+    }
+
+    /* Flipkart Professional E-Commerce Product Card Design */
+    .product-card {
+        background: #ffffff !important;
+        border: 1px solid #e2e8f0 !important;
+        border-radius: 12px !important;
+        overflow: hidden;
+        transition: all 0.3s cubic-bezier(0.165, 0.84, 0.44, 1) !important;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04) !important;
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        position: relative;
+    }
+
+    .product-card:hover {
+        transform: translateY(-5px) !important;
+        box-shadow: 0 12px 28px rgba(0, 0, 0, 0.12) !important;
+        border-color: #cbd5e1 !important;
+    }
+
+    .product-image {
+        height: 210px !important;
+        position: relative;
+        background: #ffffff !important;
+        padding: 10px;
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .product-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        border-radius: 8px;
+        transition: transform 0.4s ease !important;
+    }
+
+    .product-card:hover .product-image img {
+        transform: scale(1.05) !important;
+    }
+
+    .product-badge-sale {
+        position: absolute;
+        top: 10px;
+        left: 10px;
+        background: #26a541;
+        color: #ffffff;
+        font-size: 10.5px;
+        font-weight: 700;
+        padding: 3px 8px;
+        border-radius: 4px;
+        letter-spacing: 0.3px;
+        text-transform: uppercase;
+        z-index: 2;
+    }
+
+    .product-badge-featured {
+        position: absolute;
+        top: 10px;
+        left: 10px;
+        background: #fb641b;
+        color: #ffffff;
+        font-size: 10.5px;
+        font-weight: 700;
+        padding: 3px 8px;
+        border-radius: 4px;
+        letter-spacing: 0.3px;
+        text-transform: uppercase;
+        z-index: 2;
+    }
+
+    .wish-btn {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        color: #94a3b8;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 16px;
+        box-shadow: 0 3px 8px rgba(0, 0, 0, 0.08);
+        transition: all 0.2s ease;
+        z-index: 2;
+        cursor: pointer;
+    }
+
+    .wish-btn:hover, .wish-btn.active {
+        background: #ffffff;
+        color: #e11d48;
+        border-color: #fca5a5;
+        box-shadow: 0 4px 12px rgba(225, 29, 72, 0.2);
+    }
+
+    .product-info {
+        padding: 14px !important;
+        display: flex;
+        flex-direction: column;
+        flex-grow: 1;
+        justify-content: space-between;
+        background: #ffffff;
+        border-top: 1px solid #f1f5f9;
+    }
+
+    .product-cat {
+        font-size: 10.5px !important;
+        font-weight: 600 !important;
+        letter-spacing: 0.5px;
+        text-transform: uppercase;
+        color: #64748b !important;
+        margin-bottom: 3px !important;
+    }
+
+    .product-name {
+        font-size: 14px !important;
+        font-weight: 600 !important;
+        line-height: 1.35 !important;
+        color: #0f172a !important;
+        text-decoration: none;
+        margin-bottom: 6px !important;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        min-height: 38px;
+        transition: color 0.2s ease;
+    }
+
+    .product-name:hover {
+        color: #2874f0 !important;
+    }
+
+    .rating-row {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 12px;
+        margin-bottom: 8px;
+    }
+
+    .rating-badge {
+        background: #388e3c;
+        color: #ffffff;
+        font-weight: 700;
+        font-size: 11px;
+        padding: 2px 6px;
+        border-radius: 4px;
+        display: inline-flex;
+        align-items: center;
+        gap: 2px;
+    }
+
+    .review-count {
+        color: #878787;
+        font-size: 11px;
+        font-weight: 500;
+    }
+
+    .price-row {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-top: 2px;
+        margin-bottom: 10px;
+        flex-wrap: wrap;
+    }
+
+    .price-current {
+        font-size: 17px !important;
+        font-weight: 800 !important;
+        color: #0f172a !important;
+        font-family: 'DM Sans', sans-serif;
+    }
+
+    .price-old {
+        font-size: 12px !important;
+        color: #878787 !important;
+        text-decoration: line-through;
+    }
+
+    .discount-pill {
+        color: #388e3c;
+        font-size: 12px;
+        font-weight: 700;
+        background: transparent;
+        border: none;
+        padding: 0;
+    }
+
+    /* Flipkart Dual Action Buttons Bar */
+    .product-actions-row {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        width: 100%;
+        margin-top: 4px;
+    }
+
+    .btn-add-cart {
+        background: #ff9f00 !important;
+        color: #111111 !important;
+        border: none !important;
+        padding: 9px 8px !important;
+        font-size: 11.5px !important;
+        font-weight: 800 !important;
+        border-radius: 8px !important;
+        transition: all 0.2s ease !important;
+        box-shadow: 0 2px 6px rgba(255, 159, 0, 0.25) !important;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        flex: 1;
+        text-decoration: none;
+        cursor: pointer;
+        white-space: nowrap;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+    }
+
+    .btn-add-cart:hover {
+        background: #f39700 !important;
+        color: #000000 !important;
+        box-shadow: 0 4px 12px rgba(255, 159, 0, 0.4) !important;
+    }
+
+    .btn-buy-now {
+        background: #fb641b !important;
+        color: #ffffff !important;
+        border: none !important;
+        padding: 9px 8px !important;
+        font-size: 11.5px !important;
+        font-weight: 800 !important;
+        border-radius: 8px !important;
+        transition: all 0.2s ease !important;
+        box-shadow: 0 2px 6px rgba(251, 100, 27, 0.25) !important;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        flex: 1;
+        text-decoration: none;
+        white-space: nowrap;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+    }
+
+    .btn-buy-now:hover {
+        background: #e8550d !important;
+        color: #ffffff !important;
+        box-shadow: 0 4px 12px rgba(251, 100, 27, 0.4) !important;
+    }
 </style>
 @endpush
 
@@ -529,12 +823,12 @@
 
 <section class="section section-soft reveal">
     <div class="container-max">
-        <div class="section-head">
+        <div class="section-head align-items-end mb-4">
             <div>
-                <div class="eyebrow">Loved right now</div>
-                <h2 class="section-title">Trending gifts</h2>
+                <div class="eyebrow"><i class="fa-solid fa-fire text-rose-500 me-1"></i> Loved right now</div>
+                <h2 class="section-title fw-bold">Trending Gifts & Hampers</h2>
             </div>
-            <a class="view-link" href="{{ route('products.index') }}">See collection →</a>
+            <a class="view-link fw-bold" href="{{ route('products.index') }}">See all collections →</a>
         </div>
         <div class="product-grid">
             @forelse($featuredProducts as $product)
@@ -544,6 +838,11 @@
                         $isWishlisted = \App\Models\Wishlist::where('user_id', auth()->id())->where('product_id', $product->id)->exists();
                     } else {
                         $isWishlisted = \App\Models\Wishlist::where('session_id', session()->getId())->where('product_id', $product->id)->exists();
+                    }
+
+                    $discountPercent = 0;
+                    if ($product->sale_price && $product->price > $product->sale_price) {
+                        $discountPercent = round((($product->price - $product->sale_price) / $product->price) * 100);
                     }
                 @endphp
                 <article class="product-card reveal" data-id="{{ $product->id }}">
@@ -562,45 +861,58 @@
                                 <img loading="lazy" src="https://images.unsplash.com/photo-1549465220-1a8b9238cd48?auto=format&fit=crop&w=600&q=80" alt="{{ $product->name }}">
                             @endif
                         </a>
+
                         @if ($product->sale_price)
-                            <span class="product-badge">Sale</span>
+                            <span class="product-badge-sale">SAVE {{ $discountPercent }}%</span>
+                        @elseif($product->is_featured)
+                            <span class="product-badge-featured">★ FEATURED</span>
                         @endif
-                        <button class="wish-btn {{ $isWishlisted ? 'active text-pink-400' : '' }}" type="button" data-action="wishlist" data-product-id="{{ $product->id }}" aria-label="Save {{ $product->name }}">
-                            {{ $isWishlisted ? '♥' : '♡' }}
+
+                        <button class="wish-btn {{ $isWishlisted ? 'active' : '' }}" type="button" data-action="wishlist" data-product-id="{{ $product->id }}" aria-label="Save {{ $product->name }}">
+                            <i class="fa-solid fa-heart" style="color: #e11d48;"></i>
                         </button>
                     </div>
-                    <div class="product-info">
-                        <p class="product-cat">{{ $product->category->name ?? 'Luxury Gift' }}</p>
-                        <a href="{{ route('products.show', $product->id) }}" class="product-name fw-bold">{{ $product->name }}</a>
-                        <div class="rating">
-                            ★ {{ $product->rating ?? '4.8' }}
-                            <span>({{ $product->reviews_count ?? 12 }})</span>
+
+                    <div class="product-info" style="padding: 12px !important; display: flex !important; flex-direction: column !important; justify-content: space-between !important; background: #ffffff !important;">
+                        <div>
+                            <p class="product-cat" style="font-size: 10px !important; font-weight: 700 !important; color: #8e2a4e !important; text-transform: uppercase !important; margin-bottom: 2px !important;">{{ $product->category->name ?? 'Gift Pack' }}</p>
+                            <a href="{{ route('products.show', $product->id) }}" class="product-name" style="font-size: 13.5px !important; font-weight: 600 !important; color: #0f172a !important; text-decoration: none !important; display: -webkit-box !important; -webkit-line-clamp: 2 !important; -webkit-box-orient: vertical !important; overflow: hidden !important; height: 36px !important;" title="{{ $product->name }}">{{ $product->name }}</a>
+
+                            <div class="rating-row" style="display: flex !important; align-items: center !important; gap: 5px !important; font-size: 11px !important; margin: 4px 0 !important;">
+                                <span class="rating-badge" style="background: #8e2a4e !important; color: #ffffff !important; font-weight: 700 !important; font-size: 10.5px !important; padding: 2px 6px !important; border-radius: 4px !important; display: inline-flex !important; align-items: center !important; gap: 2px !important;">★ {{ $product->rating ?? '4.5' }}</span>
+                                <span class="review-count" style="color: #878787 !important; font-size: 11px !important;">({{ $product->reviews_count ?? rand(15, 95) }})</span>
+                                <small class="ms-auto text-success fw-semibold" style="font-size: 10.5px !important; color: #26a541 !important;">⚡ Free Delivery</small>
+                            </div>
+
+                            <div class="price-row" style="display: flex !important; align-items: center !important; gap: 6px !important; margin: 4px 0 8px 0 !important;">
+                                <span class="price-current" style="font-size: 16.5px !important; font-weight: 800 !important; color: #8e2a4e !important;">₹{{ number_format($product->effective_price) }}</span>
+                                @if ($product->sale_price)
+                                    <span class="price-old" style="font-size: 12px !important; color: #878787 !important; text-decoration: line-through !important;">₹{{ number_format($product->price) }}</span>
+                                    <span class="discount-pill" style="color: #059669 !important; font-size: 11.5px !important; font-weight: 700 !important;">{{ $discountPercent }}% off</span>
+                                @endif
+                            </div>
                         </div>
-                        <div class="price">
-                            <b>₹{{ number_format($product->effective_price) }}</b>
-                            @if ($product->sale_price)
-                                <del>₹{{ number_format($product->price) }}</del>
-                                <em>{{ round((($product->price - $product->sale_price) / $product->price) * 100) }}% off</em>
-                            @endif
-                        </div>
-                        <div class="d-flex gap-2 mt-3">
-                            <form action="{{ route('cart.store') }}" method="POST" class="flex-grow-1">
-                                @csrf
-                                <input type="hidden" name="product_id" value="{{ $product->id }}">
-                                <input type="hidden" name="quantity" value="1">
-                                <button class="btn btn-outline-custom w-100 btn-sm rounded-pill" type="submit">
-                                    <i class="fa-solid fa-cart-plus me-1"></i> Add to Cart
-                                </button>
-                            </form>
-                            <a href="{{ route('products.show', $product->id) }}" class="btn btn-gradient btn-sm rounded-pill px-3 d-flex align-items-center">
-                                View
-                            </a>
+
+                        <div class="mt-2">
+                            <div class="product-actions-row" style="display: flex !important; flex-direction: row !important; gap: 6px !important; align-items: center !important; width: 100% !important;">
+                                <form action="{{ route('cart.store') }}" method="POST" class="ajax-cart-form" style="flex: 1 !important; margin: 0 !important; padding: 0 !important;">
+                                    @csrf
+                                    <input type="hidden" name="product_id" value="{{ $product->id }}">
+                                    <input type="hidden" name="quantity" value="1">
+                                    <button class="btn-add-cart" type="submit" style="width: 100% !important; background: linear-gradient(135deg, #8e2a4e 0%, #691733 100%) !important; color: #ffffff !important; border: none !important; padding: 8px 4px !important; font-size: 11px !important; font-weight: 800 !important; border-radius: 6px !important; display: flex !important; align-items: center !important; justify-content: center !important; gap: 3px !important; cursor: pointer !important; text-transform: uppercase !important; box-shadow: 0 3px 10px rgba(142,42,78,0.3) !important;">
+                                        <i class="fa-solid fa-cart-shopping me-1"></i> Add
+                                    </button>
+                                </form>
+                                <a href="{{ route('products.show', $product->id) }}" class="btn-buy-now" title="Buy Now" style="flex: 1 !important; background: linear-gradient(135deg, #8e2a4e 0%, #691733 100%) !important; color: #ffffff !important; border: none !important; padding: 8px 4px !important; font-size: 11px !important; font-weight: 800 !important; border-radius: 6px !important; display: flex !important; align-items: center !important; justify-content: center !important; gap: 3px !important; text-decoration: none !important; text-transform: uppercase !important; box-shadow: 0 3px 10px rgba(142,42,78,0.3) !important;">
+                                    <i class="fa-solid fa-bolt me-1"></i> Buy
+                                </a>
+                            </div>
                         </div>
                     </div>
                 </article>
             @empty
                 <div class="col-12 text-center py-5">
-                    <p class="text-muted">No trending products available right now.</p>
+                    <p class="text-muted fs-5">No trending products available right now.</p>
                 </div>
             @endforelse
         </div>
@@ -704,6 +1016,71 @@
                 })
                 .catch(err => console.error(err));
             }
+        // AJAX Add to Cart (No Page Refresh)
+        document.addEventListener('submit', function(e) {
+            const form = e.target.closest('.ajax-cart-form');
+            if (!form) return;
+            e.preventDefault();
+
+            const btn = form.querySelector('button[type="submit"]');
+            const originalHtml = btn.innerHTML;
+
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin me-1"></i>';
+
+            const formData = new FormData(form);
+
+            fetch(form.action, {
+                method: 'POST',
+                headers: {
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+                    'Accept': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: formData
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    btn.innerHTML = '<i class="fa-solid fa-check me-1"></i> Added';
+                    btn.style.background = 'linear-gradient(135deg, #10b981 0%, #059669 100%)';
+
+                    // Update header cart counters dynamically without page reload
+                    document.querySelectorAll('[data-cart-count]').forEach(el => {
+                        el.textContent = data.cart_count;
+                        el.classList.remove('d-none');
+                    });
+
+                    // Optional Toast notification using SweetAlert if present
+                    if (typeof Swal !== 'undefined') {
+                        Swal.fire({
+                            toast: true,
+                            position: 'top-end',
+                            icon: 'success',
+                            title: 'Added to cart successfully!',
+                            showConfirmButton: false,
+                            timer: 2000,
+                            timerProgressBar: true
+                        });
+                    }
+
+                    setTimeout(() => {
+                        btn.disabled = false;
+                        btn.innerHTML = originalHtml;
+                        btn.style.background = '';
+                    }, 1800);
+                } else {
+                    btn.disabled = false;
+                    btn.innerHTML = originalHtml;
+                    alert(data.message || 'Error adding item to cart.');
+                }
+            })
+            .catch(err => {
+                console.error(err);
+                btn.disabled = false;
+                btn.innerHTML = originalHtml;
+                form.submit();
+            });
         });
     });
 </script>

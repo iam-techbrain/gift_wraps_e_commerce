@@ -171,9 +171,7 @@
                             $cartCount = \App\Models\CartItem::where('session_id', session()->getId())->whereHas('product')->sum('quantity');
                         }
                     @endphp
-                    @if ($cartCount > 0)
-                        <span class="badge-cart">{{ $cartCount }}</span>
-                    @endif
+                    <span class="badge-cart {{ $cartCount > 0 ? '' : 'd-none' }}" data-cart-count>{{ $cartCount }}</span>
                 </b>
             </a>
 
