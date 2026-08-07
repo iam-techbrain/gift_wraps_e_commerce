@@ -1,3 +1,7 @@
+@extends('admin.admin_master')
+
+@section('title', 'Edit Product')
+
 @push('styles')
 <link href="https://cdn.jsdelivr.net/npm/summernote@0.8.18/dist/summernote-lite.min.css" rel="stylesheet">
 <style>
