@@ -1775,7 +1775,6 @@ footer {
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05) !important;
     display: flex !important;
     flex-direction: column !important;
-    height: 100% !important;
     position: relative !important;
 }
 
@@ -1786,10 +1785,10 @@ footer {
 }
 
 .product-image {
-    height: 200px !important;
+    height: 180px !important;
     position: relative !important;
     background: #ffffff !important;
-    padding: 8px !important;
+    padding: 6px !important;
     overflow: hidden !important;
     display: flex !important;
     align-items: center !important;
@@ -1812,7 +1811,7 @@ footer {
     position: absolute !important;
     top: 8px !important;
     left: 8px !important;
-    background: #388e3c !important;
+    background: #8e2a4e !important;
     color: #ffffff !important;
     font-size: 10px !important;
     font-weight: 700 !important;
@@ -1827,7 +1826,7 @@ footer {
     position: absolute !important;
     top: 8px !important;
     left: 8px !important;
-    background: #fb641b !important;
+    background: #d4af37 !important;
     color: #ffffff !important;
     font-size: 10px !important;
     font-weight: 700 !important;
@@ -1868,11 +1867,10 @@ footer {
 }
 
 .product-info {
-    padding: 12px !important;
+    padding: 10px 12px !important;
     display: flex !important;
     flex-direction: column !important;
-    flex-grow: 1 !important;
-    justify-content: space-between !important;
+    justify-content: flex-start !important;
     background: #ffffff !important;
     border-top: 1px solid #f1f5f9 !important;
 }
