@@ -728,8 +728,8 @@
                                                class="form-control @error('image') is-invalid @enderror"
                                                accept="image/png,image/jpeg,image/jpg,image/webp">
 
-                                        <small class="form-text">
-                                            Allowed: JPG, JPEG, PNG, WEBP. Maximum size: 2 MB.
+                                        <small class="form-text text-muted">
+                                            Allowed formats: JPG, JPEG, PNG, WEBP. Max size: 10 MB (Auto-compressed on upload).
                                         </small>
 
                                         @error('image')
@@ -767,8 +767,8 @@
                                                accept="image/png,image/jpeg,image/jpg,image/webp"
                                                multiple>
 
-                                        <small class="form-text">
-                                            Multiple images select kar sakte hain.
+                                        <small class="form-text text-muted">
+                                            You can select multiple gallery images (Auto-compressed on upload).
                                         </small>
 
                                         @error('gallery.*')

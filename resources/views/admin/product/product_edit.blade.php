@@ -277,7 +277,7 @@
                                    accept="image/png,image/jpeg,image/jpg,image/webp">
 
                             <small class="form-text text-muted">
-                                Image change nahi karni ho to blank chhod dein.
+                                Leave empty if you do not wish to update the main product image.
                             </small>
 
                             @error('image')
@@ -329,7 +329,7 @@
                                    multiple>
 
                             <small class="form-text text-muted">
-                                New gallery select karne par purani gallery replace hogi.
+                                Selecting new images will replace the existing gallery photos.
                             </small>
 
                             @error('gallery.*')
