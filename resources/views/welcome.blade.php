@@ -873,25 +873,27 @@
                         </button>
                     </div>
 
-                    <div class="product-info" style="padding: 10px 12px !important; display: flex !important; flex-direction: column !important; justify-content: flex-start !important; background: #ffffff !important;">
-                        <p class="product-cat" style="font-size: 10px !important; font-weight: 700 !important; color: #8e2a4e !important; text-transform: uppercase !important; margin-bottom: 2px !important;">{{ $product->category->name ?? 'Gift Pack' }}</p>
-                        <a href="{{ route('products.show', $product->id) }}" class="product-name" style="font-size: 13.5px !important; font-weight: 600 !important; color: #0f172a !important; text-decoration: none !important; display: -webkit-box !important; -webkit-line-clamp: 2 !important; -webkit-box-orient: vertical !important; overflow: hidden !important; height: 36px !important;" title="{{ $product->name }}">{{ $product->name }}</a>
+                    <div class="product-info" style="padding: 12px !important; display: flex !important; flex-direction: column !important; flex-grow: 1 !important; justify-content: space-between !important; background: #ffffff !important;">
+                        <div>
+                            <p class="product-cat" style="font-size: 10.5px !important; font-weight: 700 !important; color: #8e2a4e !important; text-transform: uppercase !important; margin-bottom: 4px !important; letter-spacing: 0.5px !important;">{{ $product->category->name ?? 'Gift Pack' }}</p>
+                            <a href="{{ route('products.show', $product->id) }}" class="product-name" style="font-size: 13.5px !important; font-weight: 600 !important; color: #0f172a !important; text-decoration: none !important; display: -webkit-box !important; -webkit-line-clamp: 2 !important; -webkit-box-orient: vertical !important; overflow: hidden !important; min-height: 38px !important; line-height: 1.35 !important; margin-bottom: 8px !important;" title="{{ $product->name }}">{{ $product->name }}</a>
 
-                        <div class="rating-row" style="display: flex !important; align-items: center !important; gap: 5px !important; font-size: 11px !important; margin: 3px 0 !important;">
-                            <span class="rating-badge" style="background: #8e2a4e !important; color: #ffffff !important; font-weight: 700 !important; font-size: 10.5px !important; padding: 2px 6px !important; border-radius: 4px !important; display: inline-flex !important; align-items: center !important; gap: 2px !important;">★ {{ $product->rating ?? '4.5' }}</span>
-                            <span class="review-count" style="color: #878787 !important; font-size: 11px !important;">({{ $product->reviews_count ?? rand(15, 95) }})</span>
-                            <small class="ms-auto text-success fw-semibold" style="font-size: 10.5px !important; color: #26a541 !important;">⚡ Free Delivery</small>
+                            <div class="rating-row" style="display: flex !important; align-items: center !important; gap: 6px !important; font-size: 11px !important; margin-bottom: 6px !important;">
+                                <span class="rating-badge" style="background: #8e2a4e !important; color: #ffffff !important; font-weight: 700 !important; font-size: 10.5px !important; padding: 2px 6px !important; border-radius: 4px !important; display: inline-flex !important; align-items: center !important; gap: 2px !important;">★ {{ $product->rating ?? '4.5' }}</span>
+                                <span class="review-count" style="color: #878787 !important; font-size: 11px !important;">({{ $product->reviews_count ?? rand(15, 95) }})</span>
+                                <small class="ms-auto text-success fw-semibold" style="font-size: 10.5px !important; color: #26a541 !important;">⚡ Free Delivery</small>
+                            </div>
+
+                            <div class="price-row" style="display: flex !important; align-items: center !important; gap: 6px !important; margin-bottom: 4px !important;">
+                                <span class="price-current" style="font-size: 16.5px !important; font-weight: 800 !important; color: #8e2a4e !important;">₹{{ number_format($product->effective_price) }}</span>
+                                @if ($product->sale_price)
+                                    <span class="price-old" style="font-size: 12px !important; color: #878787 !important; text-decoration: line-through !important;">₹{{ number_format($product->price) }}</span>
+                                    <span class="discount-pill" style="color: #059669 !important; font-size: 11.5px !important; font-weight: 700 !important;">{{ $discountPercent }}% off</span>
+                                @endif
+                            </div>
                         </div>
 
-                        <div class="price-row" style="display: flex !important; align-items: center !important; gap: 6px !important; margin: 2px 0 6px 0 !important;">
-                            <span class="price-current" style="font-size: 16.5px !important; font-weight: 800 !important; color: #8e2a4e !important;">₹{{ number_format($product->effective_price) }}</span>
-                            @if ($product->sale_price)
-                                <span class="price-old" style="font-size: 12px !important; color: #878787 !important; text-decoration: line-through !important;">₹{{ number_format($product->price) }}</span>
-                                <span class="discount-pill" style="color: #059669 !important; font-size: 11.5px !important; font-weight: 700 !important;">{{ $discountPercent }}% off</span>
-                            @endif
-                        </div>
-
-                        <div class="product-actions-row" style="display: flex !important; flex-direction: row !important; gap: 6px !important; align-items: center !important; width: 100% !important; margin-top: 4px !important;">
+                        <div class="product-actions-row" style="display: flex !important; flex-direction: row !important; gap: 6px !important; align-items: center !important; width: 100% !important; margin-top: 10px !important;">
                             <form action="{{ route('cart.store') }}" method="POST" class="ajax-cart-form" style="flex: 1 !important; margin: 0 !important; padding: 0 !important;">
                                 @csrf
                                 <input type="hidden" name="product_id" value="{{ $product->id }}">
