@@ -297,7 +297,7 @@
 
                     <div class="mb-3">
                         <label for="custPhone" class="form-label text-muted small fw-bold uppercase">Phone / WhatsApp Number *</label>
-                        <input type="tel" name="phone" id="custPhone" class="form-control" placeholder="+91 98765 43210" required value="{{ auth()->check() ? auth()->user()->phone : '' }}">
+                        <input type="tel" name="phone" id="custPhone" class="form-control" placeholder="+91 12345 67890" required value="{{ auth()->check() ? auth()->user()->phone : '' }}">
                     </div>
 
                     <div class="mb-3">
