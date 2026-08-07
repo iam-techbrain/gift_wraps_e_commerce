@@ -46,6 +46,17 @@ Route::resource('categories', CategoryController::class);
 Route::resource('products', ProductController::class);
 Route::get('/services', [ServiceController::class, 'frontendIndex'])->name('services.index');
 
+// Public Cart & Wishlist Routes (Works for both Guests and Auth users)
+Route::get('/cart', [CartItemController::class, 'index'])->name('cart.index');
+Route::post('/cart', [CartItemController::class, 'store'])->name('cart.store');
+Route::put('/cart/{cartItem}', [CartItemController::class, 'update'])->name('cart.update');
+Route::delete('/cart/{cartItem}', [CartItemController::class, 'destroy'])->name('cart.destroy');
+Route::delete('/cart-clear', [CartItemController::class, 'clear'])->name('cart.clear');
+
+Route::get('/wishlist', [WishlistController::class, 'index'])->name('wishlist.index');
+Route::post('/wishlist/toggle', [WishlistController::class, 'toggle'])->name('wishlist.toggle');
+Route::delete('/wishlist/{wishlist}', [WishlistController::class, 'destroy'])->name('wishlist.destroy');
+
 // Customer Protected Routes (Requires Login)
 Route::middleware('auth')->group(function () {
     // Dashboard & Profile
@@ -57,18 +68,6 @@ Route::middleware('auth')->group(function () {
     Route::get('/profile/edit', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
-
-    // Cart Routes
-    Route::get('/cart', [CartItemController::class, 'index'])->name('cart.index');
-    Route::post('/cart', [CartItemController::class, 'store'])->name('cart.store');
-    Route::put('/cart/{cartItem}', [CartItemController::class, 'update'])->name('cart.update');
-    Route::delete('/cart/{cartItem}', [CartItemController::class, 'destroy'])->name('cart.destroy');
-    Route::delete('/cart-clear', [CartItemController::class, 'clear'])->name('cart.clear');
-
-    // Wishlist Routes
-    Route::get('/wishlist', [WishlistController::class, 'index'])->name('wishlist.index');
-    Route::post('/wishlist/toggle', [WishlistController::class, 'toggle'])->name('wishlist.toggle');
-    Route::delete('/wishlist/{wishlist}', [WishlistController::class, 'destroy'])->name('wishlist.destroy');
 
     // Customer Order Routes
     Route::resource('orders', OrderController::class)->only(['index', 'store', 'show', 'destroy']);

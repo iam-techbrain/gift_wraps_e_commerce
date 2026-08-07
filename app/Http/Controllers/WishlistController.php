@@ -9,18 +9,31 @@ use Illuminate\Http\Request;
 class WishlistController extends Controller
 {
     /**
-     * Display customer wishlist.
+     * Helper query to get wishlist items for current user or session.
      */
-    public function index(Request $request)
+    private function getWishlistQuery()
     {
         $userId = auth()->id();
         $sessionId = session()->getId();
 
-        if ($userId) {
-            $wishlists = Wishlist::with('product.category')->where('user_id', $userId)->latest()->get();
-        } else {
-            $wishlists = Wishlist::with('product.category')->where('session_id', $sessionId)->latest()->get();
-        }
+        return Wishlist::where(function ($query) use ($userId, $sessionId) {
+            if ($userId) {
+                $query->where('user_id', $userId)->orWhere('session_id', $sessionId);
+            } else {
+                $query->where('session_id', $sessionId);
+            }
+        });
+    }
+
+    /**
+     * Display customer wishlist.
+     */
+    public function index(Request $request)
+    {
+        $wishlists = $this->getWishlistQuery()
+            ->with('product.category')
+            ->latest()
+            ->get();
 
         return view('wishlist.index', compact('wishlists'));
     }
@@ -38,14 +51,7 @@ class WishlistController extends Controller
         $userId = auth()->id();
         $sessionId = session()->getId();
 
-        $query = Wishlist::where('product_id', $productId);
-        if ($userId) {
-            $query->where('user_id', $userId);
-        } else {
-            $query->where('session_id', $sessionId);
-        }
-
-        $existing = $query->first();
+        $existing = $this->getWishlistQuery()->where('product_id', $productId)->first();
 
         if ($existing) {
             $existing->delete();
@@ -54,24 +60,18 @@ class WishlistController extends Controller
         } else {
             Wishlist::create([
                 'user_id' => $userId,
-                'session_id' => $userId ? null : $sessionId,
+                'session_id' => $sessionId,
                 'product_id' => $productId,
             ]);
             $status = 'added';
             $message = 'Item added to your wishlist!';
         }
 
-        // Calculate updated wishlist count
-        $countQuery = Wishlist::query();
-        if ($userId) {
-            $countQuery->where('user_id', $userId);
-        } else {
-            $countQuery->where('session_id', $sessionId);
-        }
-        $count = $countQuery->count();
+        $count = $this->getWishlistQuery()->count();
 
-        if ($request->wantsJson()) {
+        if ($request->wantsJson() || $request->ajax() || $request->expectsJson()) {
             return response()->json([
+                'success' => true,
                 'status' => $status,
                 'message' => $message,
                 'count' => $count,
@@ -84,17 +84,19 @@ class WishlistController extends Controller
     /**
      * Remove item from wishlist.
      */
-    public function destroy(Wishlist $wishlist)
+    public function destroy(Request $request, Wishlist $wishlist)
     {
-        $userId = auth()->id();
-        $sessionId = session()->getId();
+        $wishlist->delete();
+        $count = $this->getWishlistQuery()->count();
 
-        // Check ownership
-        if (($userId && $wishlist->user_id == $userId) || (!$userId && $wishlist->session_id == $sessionId)) {
-            $wishlist->delete();
-            return redirect()->back()->with('success', 'Product removed from wishlist.');
+        if ($request->wantsJson() || $request->ajax() || $request->expectsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Product removed from wishlist.',
+                'count' => $count,
+            ]);
         }
 
-        return redirect()->back()->with('error', 'Unauthorized action.');
+        return redirect()->back()->with('success', 'Product removed from wishlist.');
     }
 }

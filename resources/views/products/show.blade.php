@@ -190,6 +190,19 @@
                             <button type="submit" class="btn btn-gradient px-4 py-3 rounded-full font-bold flex-grow-1 shadow-md">
                                 <i class="fa-solid fa-cart-plus me-2"></i> Add To Cart
                             </button>
+
+                            @php
+                                $uId = auth()->id();
+                                $sId = session()->getId();
+                                $isWishlisted = \App\Models\Wishlist::where('product_id', $product->id)
+                                    ->where(function($q) use ($uId, $sId) {
+                                        if ($uId) $q->where('user_id', $uId);
+                                        else $q->where('session_id', $sId);
+                                    })->exists();
+                            @endphp
+                            <button class="btn {{ $isWishlisted ? 'btn-danger' : 'btn-outline-custom' }} px-3.5 py-3 rounded-full font-bold wish-btn" type="button" data-action="wishlist" data-product-id="{{ $product->id }}" title="Wishlist">
+                                <i class="fa-{{ $isWishlisted ? 'solid' : 'regular' }} fa-heart"></i>
+                            </button>
                         </div>
                     </form>
 

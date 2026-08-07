@@ -213,6 +213,66 @@
                     });
                 }
             });
+
+            // Global Wishlist AJAX Handler
+            document.addEventListener('click', function(e) {
+                const wishBtn = e.target.closest('[data-action="wishlist"], .wish-btn');
+                if (!wishBtn) return;
+
+                e.preventDefault();
+                e.stopPropagation();
+
+                const productId = wishBtn.dataset.productId || wishBtn.closest('[data-id]')?.dataset.id;
+                if (!productId) return;
+
+                const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
+
+                fetch('{{ route('wishlist.toggle') }}', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': csrfToken,
+                        'Accept': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    body: JSON.stringify({ product_id: productId })
+                })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success) {
+                        const icon = wishBtn.querySelector('i');
+                        if (data.status === 'added') {
+                            wishBtn.classList.remove('btn-light');
+                            wishBtn.classList.add('btn-danger', 'active');
+                            if (icon) {
+                                icon.className = 'fa-solid fa-heart text-white';
+                            }
+                            showLuxuryToast("Saved to Wishlist! ❤️", data.message, "success", "{{ route('wishlist.index') }}");
+                        } else {
+                            wishBtn.classList.remove('btn-danger', 'active');
+                            wishBtn.classList.add('btn-light');
+                            if (icon) {
+                                icon.className = 'fa-regular fa-heart text-danger';
+                            }
+                            showLuxuryToast("Removed from Wishlist", data.message, "info", "{{ route('wishlist.index') }}");
+                        }
+
+                        // Update header wishlist count badge
+                        const wishBadges = document.querySelectorAll('[data-wish-count]');
+                        wishBadges.forEach(badge => {
+                            badge.textContent = data.count;
+                            if (data.count > 0) {
+                                badge.classList.remove('d-none');
+                            } else {
+                                badge.classList.add('d-none');
+                            }
+                            badge.classList.add('pop-badge');
+                            setTimeout(() => badge.classList.remove('pop-badge'), 400);
+                        });
+                    }
+                })
+                .catch(err => console.error('Wishlist error:', err));
+            });
         });
     </script>
     @stack('scripts')

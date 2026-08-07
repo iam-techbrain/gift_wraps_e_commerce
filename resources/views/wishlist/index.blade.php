@@ -75,10 +75,10 @@
         @endif
 
         @if($wishlists->count() > 0)
-            <div class="row g-4">
+            <div class="row g-4" id="wishlist-items-grid">
                 @foreach($wishlists as $item)
                     @if($item->product)
-                        <div class="col-md-6 col-lg-4">
+                        <div class="col-md-6 col-lg-4" data-wishlist-card-id="{{ $item->id }}">
                             <div class="wishlist-card-luxury h-100 d-flex flex-column justify-content-between">
                                 <div>
                                     <div class="wishlist-img-box mb-3">
@@ -89,13 +89,9 @@
                                                 <img src="https://images.unsplash.com/photo-1549465220-1a8b9238cd48?auto=format&fit=crop&w=600&q=80" alt="{{ $item->product->name }}" class="wishlist-img">
                                             @endif
                                         </a>
-                                        <form action="{{ route('wishlist.destroy', $item->id) }}" method="POST" class="position-absolute top-3 end-3">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="btn btn-light rounded-circle shadow p-2 text-rose-600 border-0" style="width: 38px; height: 38px;" title="Remove from Wishlist">
-                                                <i class="fa-solid fa-xmark fs-5"></i>
-                                            </button>
-                                        </form>
+                                        <button type="button" class="btn btn-light rounded-circle shadow p-2 text-rose-600 border-0 position-absolute top-3 end-3 remove-wishlist-btn" data-id="{{ $item->id }}" data-url="{{ route('wishlist.destroy', $item->id) }}" style="width: 38px; height: 38px;" title="Remove from Wishlist">
+                                            <i class="fa-solid fa-xmark fs-5"></i>
+                                        </button>
                                     </div>
 
                                     <span class="badge bg-slate-100 text-slate-700 font-bold px-2.5 py-1 rounded-full text-xs uppercase mb-2 inline-block">
@@ -149,3 +145,57 @@
     </div>
 </section>
 @endsection
+
+@push('scripts')
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
+
+        document.querySelectorAll('.remove-wishlist-btn').forEach(btn => {
+            btn.addEventListener('click', function(e) {
+                e.preventDefault();
+                const id = this.dataset.id;
+                const url = this.dataset.url;
+                const card = document.querySelector(`[data-wishlist-card-id="${id}"]`);
+
+                fetch(url, {
+                    method: 'DELETE',
+                    headers: {
+                        'X-CSRF-TOKEN': csrfToken,
+                        'Accept': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success) {
+                        if (card) {
+                            card.style.transition = 'all 0.4s ease';
+                            card.style.opacity = '0';
+                            card.style.transform = 'translateY(-10px)';
+                            setTimeout(() => {
+                                card.remove();
+                                if (document.querySelectorAll('[data-wishlist-card-id]').length === 0) {
+                                    location.reload();
+                                }
+                            }, 400);
+                        }
+
+                        // Update header wishlist badge
+                        const wishBadges = document.querySelectorAll('[data-wish-count]');
+                        wishBadges.forEach(badge => {
+                            badge.textContent = data.count;
+                            if (data.count === 0) badge.classList.add('d-none');
+                        });
+
+                        if (window.showLuxuryToast) {
+                            window.showLuxuryToast("Removed from Wishlist", data.message, "info", "{{ route('wishlist.index') }}");
+                        }
+                    }
+                })
+                .catch(err => console.error('Wishlist removal error:', err));
+            });
+        });
+    });
+</script>
+@endpush
