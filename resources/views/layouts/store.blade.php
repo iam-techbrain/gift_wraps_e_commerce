@@ -66,12 +66,42 @@
             padding: 3px 8px;
             border-radius: 9999px;
             font-weight: 700;
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            display: inline-block;
+        }
+
+        .badge-cart.pop-badge {
+            transform: scale(1.4) !important;
+        }
+
+        .luxury-toast {
+            background: #ffffff !important;
+            color: #0f172a !important;
+            border: 1px solid #e2e8f0 !important;
+            border-left: 5px solid #8e2a4e !important;
+            border-radius: 16px !important;
+            padding: 14px 18px !important;
+            box-shadow: 0 14px 35px rgba(0, 0, 0, 0.12) !important;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            transform: translateX(120%);
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            pointer-events: auto;
+            max-width: 380px;
+        }
+
+        .luxury-toast.show {
+            transform: translateX(0);
         }
     </style>
     @stack('styles')
 </head>
 
 <body>
+    {{-- Toast Notification Container --}}
+    <div id="luxury-toast-container" class="position-fixed top-0 end-0 p-3" style="z-index: 99999; margin-top: 70px; pointer-events: none;"></div>
+
     {{-- Central Master Header --}}
     @include('layouts.header')
 
@@ -86,6 +116,105 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
     <script src="{{ asset('assets/users/js/app.js') }}"></script>
+
+    <script>
+        // Global Luxury Toast System
+        window.showLuxuryToast = function(title, text, type = 'success', viewBagUrl = '{{ route('cart.index') }}') {
+            const container = document.getElementById('luxury-toast-container');
+            if (!container) return;
+
+            const toast = document.createElement('div');
+            toast.className = 'luxury-toast mb-2';
+            toast.innerHTML = `
+                <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0" style="width: 38px; height: 38px; background: #fdf2f8; color: #8e2a4e;">
+                    <i class="fa-solid ${type === 'success' ? 'fa-bag-shopping' : 'fa-circle-info'} fs-5"></i>
+                </div>
+                <div class="flex-grow-1" style="min-width: 140px;">
+                    <h6 class="font-extrabold mb-0 text-slate-900" style="font-size: 13.5px;">${title}</h6>
+                    ${text ? `<p class="text-slate-500 mb-0 small text-truncate" style="max-width: 200px;">${text}</p>` : ''}
+                </div>
+                ${viewBagUrl ? `<a href="${viewBagUrl}" class="btn btn-sm btn-gradient rounded-pill px-3 py-1 font-bold flex-shrink-0 text-decoration-none" style="font-size: 11px;">View Bag</a>` : ''}
+            `;
+
+            container.appendChild(toast);
+            setTimeout(() => toast.classList.add('show'), 50);
+
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => toast.remove(), 400);
+            }, 3500);
+        };
+
+        // Global Add-to-Cart AJAX Handler
+        document.addEventListener('DOMContentLoaded', function() {
+            document.addEventListener('submit', function(e) {
+                const form = e.target;
+                if (form.action && form.action.includes('/cart') && !form.action.includes('/cart/') && form.method.toUpperCase() === 'POST') {
+                    e.preventDefault();
+
+                    const submitBtn = form.querySelector('button[type="submit"]');
+                    const originalBtnContent = submitBtn ? submitBtn.innerHTML : '';
+
+                    if (submitBtn) {
+                        submitBtn.disabled = true;
+                        submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin me-1"></i> Adding...';
+                    }
+
+                    const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
+                    const formData = new FormData(form);
+
+                    fetch(form.action, {
+                        method: 'POST',
+                        body: formData,
+                        headers: {
+                            'X-CSRF-TOKEN': csrfToken,
+                            'Accept': 'application/json',
+                            'X-Requested-With': 'XMLHttpRequest'
+                        }
+                    })
+                    .then(res => res.json())
+                    .then(data => {
+                        if (data.success) {
+                            // Update header cart count badge
+                            const countBadges = document.querySelectorAll('[data-cart-count]');
+                            countBadges.forEach(badge => {
+                                badge.textContent = data.cart_count;
+                                badge.classList.remove('d-none');
+                                badge.classList.add('pop-badge');
+                                setTimeout(() => badge.classList.remove('pop-badge'), 400);
+                            });
+
+                            // Show Luxury Toast
+                            showLuxuryToast("Added to Shopping Bag! 🛍️", data.product_name || "Item added successfully", "success");
+
+                            if (submitBtn) {
+                                submitBtn.innerHTML = '<i class="fa-solid fa-check me-1"></i> Added';
+                                setTimeout(() => {
+                                    submitBtn.disabled = false;
+                                    submitBtn.innerHTML = originalBtnContent;
+                                }, 1500);
+                            }
+                        } else {
+                            alert(data.message || 'Could not add item to cart');
+                            if (submitBtn) {
+                                submitBtn.disabled = false;
+                                submitBtn.innerHTML = originalBtnContent;
+                            }
+                        }
+                    })
+                    .catch(err => {
+                        console.error('Cart AJAX error:', err);
+                        if (submitBtn) {
+                            submitBtn.disabled = false;
+                            submitBtn.innerHTML = originalBtnContent;
+                        }
+                        // Fallback submit if AJAX fails
+                        form.submit();
+                    });
+                }
+            });
+        });
+    </script>
     @stack('scripts')
 
 </body>

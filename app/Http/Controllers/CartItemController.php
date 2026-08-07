@@ -29,17 +29,59 @@ class CartItemController extends Controller
     /**
      * Display a listing of items in the cart.
      */
+    /**
+     * Helper to compute full cart summary.
+     */
+    private function getCartSummary(Request $request)
+    {
+        $cartItems = $this->getCartQuery($request)->with('product')->get();
+        $cartCount = $cartItems->sum('quantity');
+        $subtotal = $cartItems->sum(function ($item) {
+            return $item->product ? ($item->product->effective_price * $item->quantity) : 0;
+        });
+
+        $taxRate = (float) \App\Models\SiteSetting::get('tax_rate', 5);
+        $standardShippingFee = (float) \App\Models\SiteSetting::get('shipping_fee', 50);
+        $freeShippingThreshold = (float) \App\Models\SiteSetting::get('free_shipping_threshold', 500);
+
+        $appliedCoupon = session('coupon');
+        $discountAmount = $appliedCoupon ? $appliedCoupon['calculated_discount'] : 0;
+        $subtotalAfterDiscount = max(0, $subtotal - $discountAmount);
+        $taxAmount = round(($subtotalAfterDiscount * $taxRate) / 100, 2);
+        $shippingCost = ($freeShippingThreshold > 0 && $subtotalAfterDiscount >= $freeShippingThreshold) ? 0 : $standardShippingFee;
+        $grandTotal = $subtotalAfterDiscount + $taxAmount + $shippingCost;
+
+        return [
+            'cart_count' => $cartCount,
+            'items_count' => $cartItems->count(),
+            'subtotal' => $subtotal,
+            'formatted_subtotal' => '₹' . number_format($subtotal, 2),
+            'discount_amount' => $discountAmount,
+            'formatted_discount' => '₹' . number_format($discountAmount, 2),
+            'tax_amount' => $taxAmount,
+            'formatted_tax' => '₹' . number_format($taxAmount, 2),
+            'shipping_cost' => $shippingCost,
+            'formatted_shipping' => $shippingCost == 0 ? 'FREE' : ('₹' . number_format($shippingCost, 2)),
+            'grand_total' => $grandTotal,
+            'formatted_grand_total' => '₹' . number_format($grandTotal, 2),
+        ];
+    }
+
+    /**
+     * Display a listing of items in the cart.
+     */
     public function index(Request $request)
     {
         $cartItems = $this->getCartQuery($request)->with('product')->get();
         
         $total = $cartItems->sum(function ($item) {
-            return $item->subtotal;
+            return $item->product ? ($item->product->effective_price * $item->quantity) : 0;
         });
 
-        if ($request->wantsJson()) {
+        if ($request->wantsJson() || $request->ajax() || $request->expectsJson()) {
             return response()->json([
                 'success' => true,
+                'summary' => $this->getCartSummary($request),
                 'data' => [
                     'items' => $cartItems,
                     'total' => $total,
@@ -82,12 +124,15 @@ class CartItemController extends Controller
             ]);
         }
 
+        $summary = $this->getCartSummary($request);
+
         if ($request->wantsJson() || $request->ajax() || $request->expectsJson()) {
-            $cartCount = $this->getCartQuery($request)->sum('quantity');
             return response()->json([
                 'success' => true,
-                'message' => 'Product added to cart successfully!',
-                'cart_count' => $cartCount,
+                'message' => 'Gift added to your shopping bag! 🎁',
+                'product_name' => $product->name,
+                'cart_count' => $summary['cart_count'],
+                'summary' => $summary,
                 'data' => $cartItem->load('product'),
             ]);
         }
@@ -106,12 +151,20 @@ class CartItemController extends Controller
         ]);
 
         $cartItem->update($validated);
+        $cartItem->load('product');
 
-        if ($request->wantsJson()) {
+        $itemSubtotal = $cartItem->product ? ($cartItem->product->effective_price * $cartItem->quantity) : 0;
+        $summary = $this->getCartSummary($request);
+
+        if ($request->wantsJson() || $request->ajax() || $request->expectsJson()) {
             return response()->json([
                 'success' => true,
-                'message' => 'Cart updated',
-                'data' => $cartItem->load('product'),
+                'message' => 'Cart updated successfully',
+                'item_subtotal' => $itemSubtotal,
+                'formatted_item_subtotal' => '₹' . number_format($itemSubtotal, 2),
+                'cart_count' => $summary['cart_count'],
+                'summary' => $summary,
+                'data' => $cartItem,
             ]);
         }
 
@@ -124,11 +177,14 @@ class CartItemController extends Controller
     public function destroy(Request $request, CartItem $cartItem)
     {
         $cartItem->delete();
+        $summary = $this->getCartSummary($request);
 
-        if ($request->wantsJson()) {
+        if ($request->wantsJson() || $request->ajax() || $request->expectsJson()) {
             return response()->json([
                 'success' => true,
                 'message' => 'Item removed from cart',
+                'cart_count' => $summary['cart_count'],
+                'summary' => $summary,
             ]);
         }
 
@@ -141,11 +197,14 @@ class CartItemController extends Controller
     public function clear(Request $request)
     {
         $this->getCartQuery($request)->delete();
+        $summary = $this->getCartSummary($request);
 
-        if ($request->wantsJson()) {
+        if ($request->wantsJson() || $request->ajax() || $request->expectsJson()) {
             return response()->json([
                 'success' => true,
                 'message' => 'Cart cleared',
+                'cart_count' => 0,
+                'summary' => $summary,
             ]);
         }
 

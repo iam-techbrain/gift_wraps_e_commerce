@@ -93,7 +93,7 @@
                 <div class="cart-card-luxury">
                     @if($cartItems->count() > 0)
                         @foreach($cartItems as $item)
-                            <div class="cart-item-row d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3">
+                            <div class="cart-item-row d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3" data-cart-item-id="{{ $item->id }}">
                                 <div class="d-flex align-items-center gap-3">
                                     <a href="{{ route('products.show', $item->product->id) }}">
                                         @if($item->product->image)
@@ -121,25 +121,22 @@
                                 </div>
 
                                 <div class="d-flex align-items-center justify-content-between justify-content-sm-end gap-4 mt-2 mt-sm-0">
-                                    <form action="{{ route('cart.update', $item->id) }}" method="POST" class="d-flex align-items-center gap-1">
-                                        @csrf
-                                        @method('PUT')
-                                        <input type="number" name="quantity" value="{{ $item->quantity }}" min="1" max="20" class="form-control text-center font-bold border-slate-300 rounded-lg p-1" style="width: 55px;" onchange="this.form.submit()">
-                                    </form>
+                                    {{-- AJAX Quantity Stepper --}}
+                                    <div class="d-flex align-items-center rounded-xl border border-slate-200 p-1 bg-slate-50" style="max-width: 115px;">
+                                        <button type="button" class="btn btn-sm btn-light border-0 p-1 px-2 font-bold cart-step-btn" data-action="decrement" data-id="{{ $item->id }}">-</button>
+                                        <input type="number" class="form-control form-control-sm text-center font-bold border-0 bg-transparent p-0 cart-qty-input" data-id="{{ $item->id }}" value="{{ $item->quantity }}" min="1" max="20" style="width: 40px;" readonly>
+                                        <button type="button" class="btn btn-sm btn-light border-0 p-1 px-2 font-bold cart-step-btn" data-action="increment" data-id="{{ $item->id }}">+</button>
+                                    </div>
 
                                     <div class="text-end" style="min-width: 90px;">
-                                        <span class="fw-black fs-5" style="color: #8e2a4e;">
+                                        <span class="fw-black fs-5 cart-item-subtotal" data-item-subtotal-id="{{ $item->id }}" style="color: #8e2a4e;">
                                             ₹{{ number_format($item->product->effective_price * $item->quantity, 2) }}
                                         </span>
                                     </div>
 
-                                    <form action="{{ route('cart.destroy', $item->id) }}" method="POST">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="btn btn-link text-rose-600 p-1" title="Remove Item">
-                                            <i class="fa-solid fa-trash-can fs-5"></i>
-                                        </button>
-                                    </form>
+                                    <button type="button" class="btn btn-link text-rose-600 p-1 remove-cart-item-btn text-decoration-none" data-id="{{ $item->id }}" data-url="{{ route('cart.destroy', $item->id) }}" title="Remove Item">
+                                        <i class="fa-solid fa-trash-can fs-5"></i>
+                                    </button>
                                 </div>
                             </div>
                         @endforeach
@@ -219,26 +216,26 @@
 
                         <div class="d-flex justify-content-between text-slate-600 font-medium mb-2.5">
                             <span>Bag Subtotal</span>
-                            <span class="text-slate-900 font-bold">₹{{ number_format($subtotal, 2) }}</span>
+                            <span class="text-slate-900 font-bold" id="summary-subtotal">₹{{ number_format($subtotal, 2) }}</span>
                         </div>
 
                         @if($discountAmount > 0)
                             <div class="d-flex justify-content-between text-emerald-700 font-medium mb-2.5">
                                 <span>Coupon Discount</span>
-                                <span class="font-bold">-₹{{ number_format($discountAmount, 2) }}</span>
+                                <span class="font-bold" id="summary-discount">-₹{{ number_format($discountAmount, 2) }}</span>
                             </div>
                         @endif
 
                         @if($taxRate > 0)
                             <div class="d-flex justify-content-between text-slate-600 font-medium mb-2.5">
                                 <span>Estimated Tax ({{ $taxRate }}%)</span>
-                                <span class="text-slate-900 font-bold">₹{{ number_format($taxAmount, 2) }}</span>
+                                <span class="text-slate-900 font-bold" id="summary-tax">₹{{ number_format($taxAmount, 2) }}</span>
                             </div>
                         @endif
 
                         <div class="d-flex justify-content-between text-slate-600 font-medium mb-2.5">
                             <span>Delivery Charges</span>
-                            <span class="text-slate-900 font-bold">
+                            <span class="text-slate-900 font-bold" id="summary-shipping">
                                 @if($shippingCost == 0)
                                     <span class="text-emerald-600 font-extrabold">FREE</span>
                                 @else
@@ -364,6 +361,113 @@
 @push('scripts')
 <script>
     document.addEventListener('DOMContentLoaded', function() {
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
+
+        // AJAX Cart Quantity Stepper (+ / -)
+        document.querySelectorAll('.cart-step-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const itemId = this.dataset.id;
+                const action = this.dataset.action;
+                const row = document.querySelector(`[data-cart-item-id="${itemId}"]`);
+                const input = row ? row.querySelector('.cart-qty-input') : null;
+                if (!input) return;
+
+                let currentQty = parseInt(input.value) || 1;
+                let newQty = action === 'increment' ? currentQty + 1 : currentQty - 1;
+                if (newQty < 1 || newQty > 20) return;
+
+                input.value = newQty;
+
+                fetch(`/cart/${itemId}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': csrfToken,
+                        'Accept': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    body: JSON.stringify({ quantity: newQty })
+                })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success) {
+                        const subtotalEl = row.querySelector('[data-item-subtotal-id]');
+                        if (subtotalEl) {
+                            subtotalEl.textContent = data.formatted_item_subtotal;
+                        }
+                        updateSummaryDisplay(data.summary);
+                        document.querySelectorAll('[data-cart-count]').forEach(badge => {
+                            badge.textContent = data.cart_count;
+                        });
+                    }
+                })
+                .catch(err => console.error('Cart update error:', err));
+            });
+        });
+
+        // AJAX Remove Item Handler
+        document.querySelectorAll('.remove-cart-item-btn').forEach(btn => {
+            btn.addEventListener('click', function(e) {
+                e.preventDefault();
+                const itemId = this.dataset.id;
+                const destroyUrl = this.dataset.url;
+                const row = document.querySelector(`[data-cart-item-id="${itemId}"]`);
+
+                if (!confirm('Are you sure you want to remove this item from your gift bag?')) return;
+
+                fetch(destroyUrl, {
+                    method: 'DELETE',
+                    headers: {
+                        'X-CSRF-TOKEN': csrfToken,
+                        'Accept': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success) {
+                        if (row) {
+                            row.style.transition = 'all 0.4s ease';
+                            row.style.opacity = '0';
+                            row.style.transform = 'translateY(-10px)';
+                            setTimeout(() => {
+                                row.remove();
+                                if (document.querySelectorAll('[data-cart-item-id]').length === 0) {
+                                    location.reload();
+                                }
+                            }, 400);
+                        }
+
+                        updateSummaryDisplay(data.summary);
+                        document.querySelectorAll('[data-cart-count]').forEach(badge => {
+                            badge.textContent = data.cart_count;
+                            if (data.cart_count === 0) badge.classList.add('d-none');
+                        });
+                        
+                        if (window.showLuxuryToast) {
+                            window.showLuxuryToast("Item Removed", "Product removed from cart", "info");
+                        }
+                    }
+                })
+                .catch(err => console.error('Cart remove error:', err));
+            });
+        });
+
+        function updateSummaryDisplay(summary) {
+            if (!summary) return;
+            const subtotalEl = document.getElementById('summary-subtotal');
+            const taxEl = document.getElementById('summary-tax');
+            const shippingEl = document.getElementById('summary-shipping');
+            const grandTotalEl = document.getElementById('summary-grand-total');
+            const modalAmountEl = document.getElementById('modal-pay-amount');
+
+            if (subtotalEl) subtotalEl.textContent = summary.formatted_subtotal;
+            if (taxEl) taxEl.textContent = summary.formatted_tax;
+            if (shippingEl) shippingEl.textContent = summary.formatted_shipping;
+            if (grandTotalEl) grandTotalEl.textContent = summary.formatted_grand_total;
+            if (modalAmountEl) modalAmountEl.textContent = summary.formatted_grand_total.replace('₹', '');
+        }
+
         const payMethodSelect = document.getElementById('pay_method');
         const btnText = document.getElementById('btn-text');
         const checkoutForm = document.getElementById('checkout-form');
