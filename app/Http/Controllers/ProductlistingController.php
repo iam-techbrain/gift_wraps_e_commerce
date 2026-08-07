@@ -29,15 +29,19 @@ class ProductlistingController extends Controller
             'name' => 'required|string|max:255',
             'slug' => 'required|string|max:255|unique:products,slug',
             'sku' => 'required|string|max:255|unique:products,sku',
-            'description' => 'nullable|string',
+            'description' => 'nullable|string|max:10000',
             'price' => 'required|numeric|min:0',
             'sale_price' => 'nullable|numeric|min:0|lte:price',
             'stock_quantity' => 'required|integer|min:0',
-            'image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+            'image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:10240',
             'gallery' => 'nullable|array',
-            'gallery.*' => 'image|mimes:jpg,jpeg,png,webp|max:2048',
+            'gallery.*' => 'image|mimes:jpg,jpeg,png,webp|max:10240',
             'is_featured' => 'required|boolean',
             'is_active' => 'required|boolean',
+        ], [
+            'description.max' => 'Description text is too long! Maximum 10,000 characters allowed.',
+            'image.max' => 'Main image file size must not exceed 10 MB.',
+            'gallery.*.max' => 'Gallery image file size must not exceed 10 MB per image.',
         ]);
 
         $data = new Product();
@@ -54,42 +58,19 @@ class ProductlistingController extends Controller
         $data->is_active = $request->is_active;
 
         if ($request->hasFile('image')) {
-
             $imagePath = public_path('uploads/products');
-
-            if (!file_exists($imagePath)) {
-                mkdir($imagePath, 0777, true);
-            }
-
-            $image = $request->file('image');
-
-            $imageName = time() . '_main_' . uniqid() . '.' .
-                $image->getClientOriginalExtension();
-
-            $image->move($imagePath, $imageName);
-
+            $imageName = $this->compressAndSaveImage($request->file('image'), $imagePath, 'main', 1200, 80);
             $data->image = 'uploads/products/' . $imageName;
         }
 
         $galleryImages = [];
 
         if ($request->hasFile('gallery')) {
-
             $galleryPath = public_path('uploads/products/gallery');
 
-            if (!file_exists($galleryPath)) {
-                mkdir($galleryPath, 0777, true);
-            }
-
             foreach ($request->file('gallery') as $galleryImage) {
-
-                $galleryImageName = time() . '_gallery_' . uniqid() . '.' .
-                    $galleryImage->getClientOriginalExtension();
-
-                $galleryImage->move($galleryPath, $galleryImageName);
-
-                $galleryImages[] =
-                    'uploads/products/gallery/' . $galleryImageName;
+                $galleryImageName = $this->compressAndSaveImage($galleryImage, $galleryPath, 'gallery', 1200, 80);
+                $galleryImages[] = 'uploads/products/gallery/' . $galleryImageName;
             }
 
             $data->gallery = $galleryImages;
@@ -98,7 +79,7 @@ class ProductlistingController extends Controller
         $data->save();
 
         $notification = [
-            'message' => 'Product Inserted Successfully',
+            'message' => 'Product Inserted Successfully (Image Compressed & Optimized)',
             'alert-type' => 'success'
         ];
 
@@ -124,18 +105,19 @@ class ProductlistingController extends Controller
             'name' => 'required|string|max:255',
             'slug' => 'required|string|max:255|unique:products,slug,' . $id,
             'sku' => 'required|string|max:255|unique:products,sku,' . $id,
-            'description' => 'nullable|string',
+            'description' => 'nullable|string|max:10000',
             'price' => 'required|numeric|min:0',
             'sale_price' => 'nullable|numeric|min:0|lte:price',
             'stock_quantity' => 'required|integer|min:0',
-
-            'image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
-
+            'image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:10240',
             'gallery' => 'nullable|array',
-            'gallery.*' => 'image|mimes:jpg,jpeg,png,webp|max:2048',
-
+            'gallery.*' => 'image|mimes:jpg,jpeg,png,webp|max:10240',
             'is_featured' => 'required|boolean',
             'is_active' => 'required|boolean',
+        ], [
+            'description.max' => 'Description text is too long! Maximum 10,000 characters allowed.',
+            'image.max' => 'Main image file size must not exceed 10 MB.',
+            'gallery.*.max' => 'Gallery image file size must not exceed 10 MB per image.',
         ]);
 
         $data = Product::findOrFail($id);
@@ -153,7 +135,7 @@ class ProductlistingController extends Controller
 
         /*
         |--------------------------------------------------------------------------
-        | Update main product image
+        | Update main product image with compression
         |--------------------------------------------------------------------------
         */
 
@@ -166,24 +148,13 @@ class ProductlistingController extends Controller
             }
 
             $imagePath = public_path('uploads/products');
-
-            if (!file_exists($imagePath)) {
-                mkdir($imagePath, 0777, true);
-            }
-
-            $image = $request->file('image');
-
-            $imageName = time() . '_main_' . uniqid() . '.' .
-                $image->getClientOriginalExtension();
-
-            $image->move($imagePath, $imageName);
-
+            $imageName = $this->compressAndSaveImage($request->file('image'), $imagePath, 'main', 1200, 80);
             $data->image = 'uploads/products/' . $imageName;
         }
 
         /*
         |--------------------------------------------------------------------------
-        | Update product gallery
+        | Update product gallery with compression
         |--------------------------------------------------------------------------
         */
 
@@ -206,24 +177,11 @@ class ProductlistingController extends Controller
             }
 
             $galleryPath = public_path('uploads/products/gallery');
-
-            if (!file_exists($galleryPath)) {
-                mkdir($galleryPath, 0777, true);
-            }
-
             $galleryImages = [];
 
             foreach ($request->file('gallery') as $galleryImage) {
-                $galleryImageName = time() . '_gallery_' . uniqid() . '.' .
-                    $galleryImage->getClientOriginalExtension();
-
-                $galleryImage->move(
-                    $galleryPath,
-                    $galleryImageName
-                );
-
-                $galleryImages[] =
-                    'uploads/products/gallery/' . $galleryImageName;
+                $galleryImageName = $this->compressAndSaveImage($galleryImage, $galleryPath, 'gallery', 1200, 80);
+                $galleryImages[] = 'uploads/products/gallery/' . $galleryImageName;
             }
 
             $data->gallery = $galleryImages;
@@ -232,7 +190,7 @@ class ProductlistingController extends Controller
         $data->save();
 
         $notification = [
-            'message' => 'Product Updated Successfully',
+            'message' => 'Product Updated Successfully (Image Compressed & Optimized)',
             'alert-type' => 'success'
         ];
 
@@ -261,5 +219,101 @@ class ProductlistingController extends Controller
     public function ProductDelete($id)
     {
         return $this->ProductToggleStatus($id);
+    }
+
+    /**
+     * Resizes and compresses uploaded image using GD library to reduce file size.
+     */
+    private function compressAndSaveImage($file, $destinationDirectory, $prefix = 'img', $maxWidth = 1200, $quality = 80)
+    {
+        if (!file_exists($destinationDirectory)) {
+            mkdir($destinationDirectory, 0777, true);
+        }
+
+        $extension = strtolower($file->getClientOriginalExtension());
+        if ($extension === 'jpeg') {
+            $extension = 'jpg';
+        }
+
+        $filename = time() . '_' . $prefix . '_' . uniqid() . '.' . $extension;
+        $fullPath = $destinationDirectory . '/' . $filename;
+
+        // Fallback to standard move if GD extension is not loaded
+        if (!extension_loaded('gd')) {
+            $file->move($destinationDirectory, $filename);
+            return $filename;
+        }
+
+        $realPath = $file->getRealPath();
+        $mime = $file->getMimeType();
+        $imageInfo = @getimagesize($realPath);
+
+        if (!$imageInfo) {
+            $file->move($destinationDirectory, $filename);
+            return $filename;
+        }
+
+        $width = $imageInfo[0];
+        $height = $imageInfo[1];
+
+        // Create GD resource from file based on mime type
+        switch ($mime) {
+            case 'image/jpeg':
+            case 'image/jpg':
+            case 'image/pjpeg':
+                $sourceImage = @imagecreatefromjpeg($realPath);
+                break;
+            case 'image/png':
+                $sourceImage = @imagecreatefrompng($realPath);
+                break;
+            case 'image/webp':
+                $sourceImage = @imagecreatefromwebp($realPath);
+                break;
+            default:
+                $sourceImage = null;
+                break;
+        }
+
+        if (!$sourceImage) {
+            $file->move($destinationDirectory, $filename);
+            return $filename;
+        }
+
+        // Calculate compressed/resized dimensions maintaining aspect ratio
+        if ($width > $maxWidth) {
+            $newWidth = $maxWidth;
+            $newHeight = (int) round(($height / $width) * $newWidth);
+        } else {
+            $newWidth = $width;
+            $newHeight = $height;
+        }
+
+        $targetImage = imagecreatetruecolor($newWidth, $newHeight);
+
+        // Preserve alpha transparency for PNG / WEBP
+        if ($mime === 'image/png' || $mime === 'image/webp') {
+            imagealphablending($targetImage, false);
+            imagesavealpha($targetImage, true);
+            $transparent = imagecolorallocatealpha($targetImage, 255, 255, 255, 127);
+            imagefilledrectangle($targetImage, 0, 0, $newWidth, $newHeight, $transparent);
+        }
+
+        imagecopyresampled($targetImage, $sourceImage, 0, 0, 0, 0, $newWidth, $newHeight, $width, $height);
+
+        // Save image with reduced quality / size
+        if ($extension === 'png') {
+            // PNG quality scale is 0 (no compression) to 9
+            $pngQuality = (int) round((100 - $quality) / 10);
+            imagepng($targetImage, $fullPath, $pngQuality);
+        } elseif ($extension === 'webp') {
+            imagewebp($targetImage, $fullPath, $quality);
+        } else {
+            imagejpeg($targetImage, $fullPath, $quality);
+        }
+
+        imagedestroy($sourceImage);
+        imagedestroy($targetImage);
+
+        return $filename;
     }
 }

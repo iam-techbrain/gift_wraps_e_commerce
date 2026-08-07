@@ -165,9 +165,9 @@
                         @endif
                     </div>
 
-                    <p class="text-slate-600 mb-4 leading-relaxed font-medium">
-                        {{ $product->description ?? 'Every luxury gift from Gifts and Wraps comes bundled with signature wrapping, handcrafted satin ribbons, and custom greeting cards.' }}
-                    </p>
+                    <div class="text-slate-600 mb-4 leading-relaxed font-medium">
+                        {!! $product->description ?? 'Every luxury gift from Gifts and Wraps comes bundled with signature wrapping, handcrafted satin ribbons, and custom greeting cards.' !!}
+                    </div>
 
                     <!-- Custom Gift Note Input -->
                     <form action="{{ route('cart.store') }}" method="POST" class="mb-4">

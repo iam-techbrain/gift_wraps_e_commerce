@@ -1,5 +1,25 @@
-@extends('admin.admin_master')
-@section('title', 'Edit Product')
+@push('styles')
+<link href="https://cdn.jsdelivr.net/npm/summernote@0.8.18/dist/summernote-lite.min.css" rel="stylesheet">
+<style>
+    .note-editor.note-frame {
+        border: 1px solid #dfe3e8 !important;
+        border-radius: 12px !important;
+        overflow: hidden;
+        box-shadow: none !important;
+    }
+    .note-editor.note-frame .note-toolbar {
+        background-color: #f8fafc !important;
+        border-bottom: 1px solid #e2e8f0 !important;
+        padding: 6px 10px !important;
+    }
+    .note-btn {
+        background-color: #ffffff !important;
+        border: 1px solid #cbd5e1 !important;
+        color: #334155 !important;
+    }
+</style>
+@endpush
+
 @section('admin')
 
 <div class="container">
@@ -139,15 +159,25 @@
                         {{-- Description --}}
                         <div class="col-md-12 mb-3">
 
-                            <label for="description" class="form-label">
-                                Description
-                            </label>
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <label for="description" class="form-label mb-0 fw-bold">
+                                    Description <span class="text-primary small">(Rich Text Editor)</span>
+                                </label>
+                                <span class="badge bg-light text-dark border px-2 py-1" id="descriptionCounter" style="font-size: 12px; font-weight: 600;">
+                                    0 / 10,000 characters
+                                </span>
+                            </div>
 
                             <textarea name="description"
                                       id="description"
-                                      rows="4"
+                                      rows="5"
                                       class="form-control @error('description') is-invalid @enderror"
-                                      placeholder="Enter product description">{{ old('description', $editData->description) }}</textarea>
+                                      placeholder="Enter detailed product description...">{{ old('description', $editData->description) }}</textarea>
+
+                            <div id="descriptionWarning" class="alert alert-danger py-2 px-3 mt-2 d-none" role="alert" style="border-radius: 8px;">
+                                <i class="fas fa-exclamation-triangle me-1"></i>
+                                <strong>Long Text Warning:</strong> Description text is too long! Maximum limit is 10,000 characters. Please reduce character count to proceed.
+                            </div>
 
                             @error('description')
                                 <div class="invalid-feedback">
@@ -439,7 +469,7 @@
 @endsection
 
 @push('scripts')
-
+<script src="https://cdn.jsdelivr.net/npm/summernote@0.8.18/dist/summernote-lite.min.js"></script>
 <script>
 $(document).ready(function () {
 
@@ -449,9 +479,76 @@ $(document).ready(function () {
     const imagePreview = $('#imagePreview');
     const galleryInput = $('#gallery');
     const galleryPreview = $('#galleryPreview');
+    const MAX_DESC_LENGTH = 10000;
+
+    // Initialize Summernote Rich Text Editor
+    $('#description').summernote({
+        placeholder: 'Write elegant, styled description with bold text, bullet points, headers, or formatted text...',
+        tabsize: 2,
+        height: 220,
+        toolbar: [
+            ['style', ['style']],
+            ['font', ['bold', 'italic', 'underline', 'clear']],
+            ['fontname', ['fontname']],
+            ['color', ['color']],
+            ['para', ['ul', 'ol', 'paragraph']],
+            ['table', ['table']],
+            ['insert', ['link', 'picture', 'video']],
+            ['view', ['fullscreen', 'codeview']]
+        ],
+        callbacks: {
+            onInit: function() {
+                checkDescriptionLength();
+            },
+            onChange: function(contents, $editable) {
+                checkDescriptionLength();
+            }
+        }
+    });
+
+    function checkDescriptionLength() {
+        const code = $('#description').summernote('code');
+        const cleanText = $('<div>').html(code).text().trim();
+        const textLength = cleanText.length;
+        const counterBadge = $('#descriptionCounter');
+        const warningAlert = $('#descriptionWarning');
+
+        counterBadge.text(textLength.toLocaleString() + ' / 10,000 characters');
+
+        if (textLength > MAX_DESC_LENGTH) {
+            counterBadge.removeClass('bg-light text-dark bg-warning text-dark').addClass('bg-danger text-white');
+            warningAlert.removeClass('d-none');
+        } else if (textLength > MAX_DESC_LENGTH * 0.8) {
+            counterBadge.removeClass('bg-light text-dark bg-danger text-white').addClass('bg-warning text-dark');
+            warningAlert.addClass('d-none');
+        } else {
+            counterBadge.removeClass('bg-warning text-dark bg-danger text-white').addClass('bg-light text-dark');
+            warningAlert.addClass('d-none');
+        }
+    }
+
+    // Validate form submit for long text
+    $('form').on('submit', function (e) {
+        const code = $('#description').summernote('code');
+        const cleanText = $('<div>').html(code).text().trim();
+
+        if (cleanText.length > MAX_DESC_LENGTH) {
+            e.preventDefault();
+            if (typeof swal === 'function') {
+                swal({
+                    title: "Description Too Long!",
+                    text: "Product description content exceeds the maximum limit of 10,000 characters (" + cleanText.length + " characters typed). Please shorten description text before updating.",
+                    icon: "warning",
+                    buttons: { confirm: { className: "btn btn-warning" } }
+                });
+            } else {
+                alert("Description text is too long! Maximum limit is 10,000 characters. Please reduce character count.");
+            }
+            return false;
+        }
+    });
 
     nameInput.on('input', function () {
-
         const slug = $(this)
             .val()
             .toLowerCase()
@@ -462,11 +559,9 @@ $(document).ready(function () {
             .replace(/^-+|-+$/g, '');
 
         slugInput.val(slug);
-
     });
 
     imageInput.on('change', function () {
-
         const file = this.files[0];
 
         if (!file) {
@@ -476,20 +571,15 @@ $(document).ready(function () {
         const reader = new FileReader();
 
         reader.onload = function (event) {
-
             imagePreview.attr('src', event.target.result);
             imagePreview.removeClass('d-none');
-
         };
 
         reader.readAsDataURL(file);
-
     });
 
     galleryInput.on('change', function () {
-
         galleryPreview.html('');
-
         const files = this.files;
 
         if (!files.length) {
@@ -497,11 +587,9 @@ $(document).ready(function () {
         }
 
         Array.from(files).forEach(function (file) {
-
             const reader = new FileReader();
 
             reader.onload = function (event) {
-
                 galleryPreview.append(`
                     <img src="${event.target.result}"
                          width="90"
@@ -510,13 +598,10 @@ $(document).ready(function () {
                          style="object-fit: cover;"
                          alt="Gallery preview">
                 `);
-
             };
 
             reader.readAsDataURL(file);
-
         });
-
     });
 
 });
