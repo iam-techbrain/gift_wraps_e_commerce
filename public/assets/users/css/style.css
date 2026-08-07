@@ -1766,22 +1766,22 @@ footer {
 /* =========================================================
    FLIPKART / E-COMMERCE PROFESSIONAL PRODUCT CARD & BUTTONS
    ========================================================= */
-.product-card {
+.product-card-luxury {
     background: #ffffff !important;
+    color: #0f172a !important;
     border: 1px solid #e2e8f0 !important;
-    border-radius: 12px !important;
+    border-radius: 16px !important;
     overflow: hidden !important;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04) !important;
     transition: all 0.3s ease !important;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05) !important;
     display: flex !important;
     flex-direction: column !important;
     height: 100% !important;
-    position: relative !important;
 }
 
-.product-card:hover {
-    transform: translateY(-4px) !important;
-    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.12) !important;
+.product-card-luxury:hover {
+    transform: translateY(-5px) !important;
+    box-shadow: 0 12px 28px rgba(142, 42, 78, 0.12) !important;
     border-color: #cbd5e1 !important;
 }
 
