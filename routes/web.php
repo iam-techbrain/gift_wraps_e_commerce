@@ -29,9 +29,9 @@ Route::get('/index', function () {
 })->name('index');
 
 Route::get('/', function () {
-    $featuredProducts = Product::with('category')->where('is_featured', 1)->where('is_active', 1)->take(6)->get();
+    $featuredProducts = Product::with('category')->where('is_featured', 1)->where('is_active', 1)->take(12)->get();
     if ($featuredProducts->isEmpty()) {
-        $featuredProducts = Product::with('category')->where('is_active', 1)->take(6)->get();
+        $featuredProducts = Product::with('category')->where('is_active', 1)->take(12)->get();
     }
     $categories = Category::where('is_active', 1)->withCount('products')->take(14)->get();
     if ($categories->isEmpty()) {
