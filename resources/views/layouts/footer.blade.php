@@ -79,6 +79,9 @@
             <div>
                 © {{ date('Y') }} Gifts & Wraps. Handcrafted with <i class="fa-solid fa-heart text-rose-500 mx-0.5"></i> All rights reserved.
             </div>
+            <div>
+                Design by <a href="https://www.digiritual.com/" target="_blank" rel="noopener noreferrer" class="text-amber-300 text-decoration-none hover:text-white transition-all">Digi Ritual</a>
+            </div>
             <div class="d-flex align-items-center gap-3 fs-5 text-slate-300">
                 <i class="fa-brands fa-cc-visa" title="Visa"></i>
                 <i class="fa-brands fa-cc-mastercard" title="Mastercard"></i>

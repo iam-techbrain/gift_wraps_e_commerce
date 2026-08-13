@@ -1,10 +1,10 @@
 <!-- Footer -->
 <footer class="footer">
-    <div class="container-fluid d-flex justify-content-between">
+    <div class="container-fluid d-flex justify-content-between align-items-center">
         <nav class="pull-left">
             <ul class="nav">
                 <li class="nav-item">
-                    <a class="nav-link" href="http://www.digiritual.com">
+                    <a class="nav-link" href="https://www.digiritual.com/" target="_blank" rel="noopener noreferrer">
                         Digi Ritual
                     </a>
                 </li>
@@ -17,12 +17,12 @@
             </ul>
         </nav>
         <div class="copyright">
-            2026, made with <i class="fa fa-heart heart text-danger"></i> by
-            <a href="http://www.digiritual.com">Digi Ritual</a>
+            © {{ date('Y') }}, made with <i class="fa fa-heart heart text-danger"></i> by
+            <a href="https://www.digiritual.com/" target="_blank" rel="noopener noreferrer">Digi Ritual</a>
         </div>
         <div>
-            Distributed by
-            <a target="_blank" href="http://www.digiritual.com">Digi Ritual</a>.
+            Design by
+            <a target="_blank" rel="noopener noreferrer" href="https://www.digiritual.com/">Digi Ritual</a>
         </div>
     </div>
 </footer>
