@@ -729,7 +729,7 @@
                                                accept="image/png,image/jpeg,image/jpg,image/webp">
 
                                         <small class="form-text text-muted">
-                                            Allowed formats: JPG, JPEG, PNG, WEBP. Max size: 10 MB (Auto-compressed on upload).
+                                            Allowed formats: JPG, JPEG, PNG, WEBP. Max size: 2.5 MB.
                                         </small>
 
                                         @error('image')
@@ -768,7 +768,7 @@
                                                multiple>
 
                                         <small class="form-text text-muted">
-                                            You can select multiple gallery images (Auto-compressed on upload).
+                                            You can select multiple gallery images. Max size: 2.5 MB per image.
                                         </small>
 
                                         @error('gallery.*')
@@ -1030,6 +1030,15 @@
                 return;
             }
 
+            const maxSize = 2.5 * 1024 * 1024; // 2.5 MB
+            if (file.size > maxSize) {
+                alert('Main image file size must not exceed 2.5 MB.');
+                $(this).val('');
+                imagePreview.attr('src', '');
+                imagePreview.addClass('d-none');
+                return;
+            }
+
             const reader = new FileReader();
 
             reader.onload = function (event) {
@@ -1049,10 +1058,18 @@
                 return;
             }
 
+            const maxSize = 2.5 * 1024 * 1024; // 2.5 MB
+            let hasOverSizeFile = false;
+
             Array.from(files).forEach(function (file) {
                 const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
 
                 if (!allowedTypes.includes(file.type)) {
+                    return;
+                }
+
+                if (file.size > maxSize) {
+                    hasOverSizeFile = true;
                     return;
                 }
 
@@ -1067,6 +1084,10 @@
 
                 reader.readAsDataURL(file);
             });
+
+            if (hasOverSizeFile) {
+                alert('One or more gallery images exceed the 2.5 MB size limit and were excluded.');
+            }
         });
 
     });

@@ -123,6 +123,7 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::post('category-Store', [CategoriesController::class, 'CategorieStore'])->name('category.store');
     Route::get('category-edit-{id}', [CategoriesController::class, 'CategorieEdit'])->name('category.edit');
     Route::post('category-update/{id}', [CategoriesController::class, 'CategorieUpdate'])->name('category.update');
+    Route::get('category-toggle-status/{id}', [CategoriesController::class, 'CategorieToggleStatus'])->name('category.toggle-status');
     Route::get('category-delete/{id}', [CategoriesController::class, 'CategorieDelete'])->name('category.delete');
 
     // Product Listing Management (Admin)
@@ -131,7 +132,15 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::post('product-Store', [ProductlistingController::class, 'ProductStore'])->name('product.store');
     Route::get('product-edit-{id}', [ProductlistingController::class, 'ProductEdit'])->name('product.edit');
     Route::post('product-update/{id}', [ProductlistingController::class, 'ProductUpdate'])->name('product.update');
+    Route::get('product-toggle-status/{id}', [ProductlistingController::class, 'ProductToggleStatus'])->name('product.toggle-status');
     Route::get('product-delete/{id}', [ProductlistingController::class, 'ProductDelete'])->name('product.delete');
+
+    // Product Excel Import Routes
+    Route::get('product-import', [ProductlistingController::class, 'ProductImportIndex'])->name('product.import.index');
+    Route::get('product-import/sample', [ProductlistingController::class, 'ProductImportDownloadTemplate'])->name('product.import.sample');
+    Route::post('product-import/parse', [ProductlistingController::class, 'ProductImportParse'])->name('product.import.parse');
+    Route::get('product-import/staging', [ProductlistingController::class, 'ProductImportStaging'])->name('product.import.staging');
+    Route::post('product-import/process', [ProductlistingController::class, 'ProductImportProcess'])->name('product.import.process');
 
     // Banner Management (Admin)
     Route::get('banners-view', [BannerController::class, 'index'])->name('banners.view');

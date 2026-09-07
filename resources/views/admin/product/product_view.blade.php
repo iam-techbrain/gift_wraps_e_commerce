@@ -15,6 +15,9 @@
                 </p>
             </div>
             <div class="mt-3 mt-md-0 d-flex gap-2">
+                <a href="{{ route('product.import.index') }}" class="btn btn-success btn-round">
+                    <i class="fas fa-file-excel me-1"></i> Import Excel
+                </a>
                 <a href="{{ route('product.add') }}" class="btn btn-primary btn-round">
                     <i class="fas fa-plus me-1"></i> Add Product
                 </a>
@@ -25,6 +28,23 @@
         @if(Session::has('success'))
             <div class="alert alert-success alert-dismissible fade show" role="alert">
                 <i class="fas fa-check-circle me-2"></i> <strong>Success:</strong> {{ Session::get('success') }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        @endif
+        @if(Session::has('error'))
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                <i class="fas fa-exclamation-triangle me-2"></i> <strong>Error:</strong> {{ Session::get('error') }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        @endif
+        @if(Session::has('message') && !Session::has('success') && !Session::has('error'))
+            @php
+                $alertType = Session::get('alert-type', 'info');
+                $bsClass = $alertType === 'error' ? 'danger' : ($alertType === 'success' ? 'success' : 'info');
+                $iconClass = $alertType === 'error' ? 'fa-exclamation-triangle' : 'fa-check-circle';
+            @endphp
+            <div class="alert alert-{{ $bsClass }} alert-dismissible fade show" role="alert">
+                <i class="fas {{ $iconClass }} me-2"></i> <strong>{{ ucfirst($alertType) }}:</strong> {{ Session::get('message') }}
                 <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
             </div>
         @endif
@@ -117,14 +137,17 @@
                                                 <i class="fas fa-edit me-1"></i> Edit
                                             </a>
                                             @if($product->is_active == 1)
-                                                <a href="{{ route('product.delete', $product->id) }}" class="btn btn-sm btn-outline-warning btn-round toggle-product-status" title="Deactivate Product">
+                                                <a href="{{ route('product.toggle-status', $product->id) }}" class="btn btn-sm btn-outline-warning btn-round toggle-product-status" title="Deactivate Product">
                                                     <i class="fas fa-eye-slash me-1"></i> Deactivate
                                                 </a>
                                             @else
-                                                <a href="{{ route('product.delete', $product->id) }}" class="btn btn-sm btn-outline-success btn-round toggle-product-status" title="Activate Product">
+                                                <a href="{{ route('product.toggle-status', $product->id) }}" class="btn btn-sm btn-outline-success btn-round toggle-product-status" title="Activate Product">
                                                     <i class="fas fa-check-circle me-1"></i> Activate
                                                 </a>
                                             @endif
+                                            <a href="{{ route('product.delete', $product->id) }}" class="btn btn-sm btn-outline-danger btn-round delete-product" title="Delete Product">
+                                                <i class="fas fa-trash me-1"></i> Delete
+                                            </a>
                                         </div>
                                     </td>
                                 </tr>
@@ -166,6 +189,25 @@
                     cancel: { visible: true, text: 'Cancel', className: 'btn btn-secondary btn-round' },
                     confirm: { text: 'Yes, change status', className: 'btn btn-primary btn-round' }
                 }
+            }).then((confirmed) => {
+                if (confirmed) {
+                    window.location.href = targetUrl;
+                }
+            });
+        });
+
+        $(document).on('click', '.delete-product', function (event) {
+            event.preventDefault();
+            const targetUrl = $(this).attr('href');
+            swal({
+                title: 'Delete Product?',
+                text: 'Are you sure you want to permanently delete this product? This action cannot be undone.',
+                icon: 'warning',
+                buttons: {
+                    cancel: { visible: true, text: 'Cancel', className: 'btn btn-secondary btn-round' },
+                    confirm: { text: 'Yes, Delete', className: 'btn btn-danger btn-round' }
+                },
+                dangerMode: true,
             }).then((confirmed) => {
                 if (confirmed) {
                     window.location.href = targetUrl;

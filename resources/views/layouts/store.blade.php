@@ -7,6 +7,26 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Gifts and Wraps | Luxury Gifts & Hampers')</title>
 
+    <meta name="title" content="@yield('meta_title', 'Gifts and Wraps | Luxury Gifts & Hampers')" />
+    <meta name="description" content="@yield('meta_description', 'Discover luxury gift hampers, personalized keepsakes, flowers, and custom gift wrapping for all special occasions at Gifts and Wraps.')" />
+
+    <!-- Open Graph / Meta Tags for WhatsApp & Social Sharing -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="{{ url()->current() }}" />
+    <meta property="og:title" content="@yield('meta_title', 'Gifts and Wraps | Luxury Gifts & Hampers')" />
+    <meta property="og:description" content="@yield('meta_description', 'Discover luxury gift hampers, personalized keepsakes, flowers, and custom gift wrapping for all special occasions at Gifts and Wraps.')" />
+    <meta property="og:image" content="@yield('og_image', asset('assets/users/images/gifts-and-wraps-logo.png'))" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:site_name" content="Gifts and Wraps" />
+
+    <!-- Twitter Card Meta Tags -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:url" content="{{ url()->current() }}" />
+    <meta name="twitter:title" content="@yield('meta_title', 'Gifts and Wraps | Luxury Gifts & Hampers')" />
+    <meta name="twitter:description" content="@yield('meta_description', 'Discover luxury gift hampers, personalized keepsakes, flowers, and custom gift wrapping for all special occasions at Gifts and Wraps.')" />
+    <meta name="twitter:image" content="@yield('og_image', asset('assets/users/images/gifts-and-wraps-logo.png'))" />
+
     <link rel="icon" href="{{ asset('assets/users/images/user_favicon.png') }}" type="image/x-icon" />
 
     <!-- Bootstrap 5 CSS -->

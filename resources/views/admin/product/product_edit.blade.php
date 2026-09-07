@@ -277,7 +277,7 @@
                                    accept="image/png,image/jpeg,image/jpg,image/webp">
 
                             <small class="form-text text-muted">
-                                Leave empty if you do not wish to update the main product image.
+                                Leave empty if you do not wish to update the main product image. Max size: 2.5 MB.
                             </small>
 
                             @error('image')
@@ -329,7 +329,7 @@
                                    multiple>
 
                             <small class="form-text text-muted">
-                                Selecting new images will replace the existing gallery photos.
+                                Selecting new images will replace the existing gallery photos. Max size: 2.5 MB per image.
                             </small>
 
                             @error('gallery.*')
@@ -572,6 +572,20 @@ $(document).ready(function () {
             return;
         }
 
+        const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
+        if (!allowedTypes.includes(file.type)) {
+            alert('Please select a JPG, PNG or WEBP image.');
+            $(this).val('');
+            return;
+        }
+
+        const maxSize = 2.5 * 1024 * 1024; // 2.5 MB
+        if (file.size > maxSize) {
+            alert('Main image file size must not exceed 2.5 MB.');
+            $(this).val('');
+            return;
+        }
+
         const reader = new FileReader();
 
         reader.onload = function (event) {
@@ -590,7 +604,21 @@ $(document).ready(function () {
             return;
         }
 
+        const maxSize = 2.5 * 1024 * 1024; // 2.5 MB
+        let hasOverSizeFile = false;
+
         Array.from(files).forEach(function (file) {
+            const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
+
+            if (!allowedTypes.includes(file.type)) {
+                return;
+            }
+
+            if (file.size > maxSize) {
+                hasOverSizeFile = true;
+                return;
+            }
+
             const reader = new FileReader();
 
             reader.onload = function (event) {
@@ -606,6 +634,10 @@ $(document).ready(function () {
 
             reader.readAsDataURL(file);
         });
+
+        if (hasOverSizeFile) {
+            alert('One or more gallery images exceed the 2.5 MB size limit and were excluded.');
+        }
     });
 
 });

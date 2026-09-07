@@ -192,8 +192,8 @@ Circles.create({
 //Notify
 $.notify({
 	icon: 'icon-bell',
-	title: 'Digi Ritual',
-	message: 'Welcome to Digi Ritual',
+	title: 'Gifts and Wraps',
+	message: 'Welcome to Gifts and Wraps',
 }, {
 	type: 'secondary',
 	placement: {

@@ -58,6 +58,7 @@ class CategoriesController extends Controller
 
         return redirect()
             ->route('categories.view')
+            ->with('success', 'Category Inserted Successfully')
             ->with($notification);
     }
 
@@ -101,7 +102,10 @@ class CategoriesController extends Controller
             'alert-type' => 'success'
         ];
 
-        return redirect()->route('categories.view')->with($notification);
+        return redirect()
+            ->route('categories.view')
+            ->with('success', 'Category Updated Successfully')
+            ->with($notification);
     }
 
     public function CategorieToggleStatus($id)
@@ -116,11 +120,33 @@ class CategoriesController extends Controller
             'alert-type' => 'success'
         ];
 
-        return redirect()->route('categories.view')->with($notification);
+        return redirect()
+            ->route('categories.view')
+            ->with('success', 'Category Status ' . $statusText . ' Successfully')
+            ->with($notification);
     }
 
     public function CategorieDelete($id)
     {
-        return $this->CategorieToggleStatus($id);
+        $category = Category::findOrFail($id);
+
+        // Unassociate all associated products so they become uncategorized (category_id = null)
+        $category->products()->update(['category_id' => null]);
+
+        if (!empty($category->image) && file_exists(public_path($category->image))) {
+            @unlink(public_path($category->image));
+        }
+
+        $category->delete();
+
+        $notification = [
+            'message' => 'Category Deleted Successfully',
+            'alert-type' => 'success'
+        ];
+
+        return redirect()
+            ->route('categories.view')
+            ->with('success', 'Category Deleted Successfully')
+            ->with($notification);
     }
 }

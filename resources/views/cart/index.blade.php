@@ -284,21 +284,21 @@
                         <div class="row g-3">
                             <div class="col-md-6">
                                 <label class="form-label font-bold text-slate-800 small mb-1">Full Recipient Name <span class="text-rose-600">*</span></label>
-                                <input type="text" id="cust_name" name="customer_name" value="{{ old('customer_name', auth()->user()?->name ?? '') }}" required class="form-control rounded-xl border-slate-300 p-2.5 font-semibold text-slate-900">
+                                <input type="text" id="cust_name" name="customer_name" value="{{ old('customer_name', auth()->user()?->name ?? '') }}" required placeholder="Enter Your Full Name" class="form-control rounded-xl border-slate-300 p-2.5 font-semibold text-slate-900">
                             </div>
                             <div class="col-md-6">
                                 <label class="form-label font-bold text-slate-800 small mb-1">Email Address <span class="text-rose-600">*</span></label>
-                                <input type="email" id="cust_email" name="customer_email" value="{{ old('customer_email', auth()->user()?->email ?? '') }}" required class="form-control rounded-xl border-slate-300 p-2.5 font-semibold text-slate-900">
+                                <input type="email" id="cust_email" name="customer_email" value="{{ old('customer_email', auth()->user()?->email ?? '') }}" required placeholder="Enter Your Email Address" class="form-control rounded-xl border-slate-300 p-2.5 font-semibold text-slate-900">
                             </div>
                             <div class="col-md-6">
                                 <label class="form-label font-bold text-slate-800 small mb-1">Mobile Phone Number <span class="text-rose-600">*</span></label>
-                                <input type="text" id="cust_phone" name="customer_phone" value="{{ old('customer_phone', auth()->user()?->phone ?? '') }}" required placeholder="+91 9876543210" class="form-control rounded-xl border-slate-300 p-2.5 font-semibold text-slate-900">
+                                <input type="text" id="cust_phone" name="customer_phone" value="{{ old('customer_phone', auth()->user()?->phone ?? '') }}" required placeholder="Enter Your Mobile Number" class="form-control rounded-xl border-slate-300 p-2.5 font-semibold text-slate-900">
                             </div>
                             <div class="col-md-6">
                                 <label class="form-label font-bold text-slate-800 small mb-1">Payment Method <span class="text-rose-600">*</span></label>
                                 <select id="pay_method" name="payment_method" class="form-select rounded-xl border-slate-300 p-2.5 font-bold text-slate-900" required>
-                                    <option value="razorpay" selected>💳 Razorpay (UPI, Credit/Debit Cards, Netbanking)</option>
-                                    <option value="cod">💵 Cash on Delivery (COD)</option>
+                                    <option value="cod" selected>💵 Cash on Delivery (COD)</option>
+                                    <option value="razorpay">💳 Razorpay (UPI, Credit/Debit Cards, Netbanking)</option>
                                 </select>
                             </div>
                             <div class="col-12">

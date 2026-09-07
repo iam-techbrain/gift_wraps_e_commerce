@@ -1,6 +1,19 @@
 @extends('layouts.store')
 
 @section('title', $product->name . ' | Gifts and Wraps')
+@section('meta_title', $product->name . ' - Gifts and Wraps')
+@section('meta_description', Str::limit(strip_tags($product->description ?? 'Discover luxury gift hampers and personalized gifts at Gifts and Wraps.'), 150))
+@php
+    $ogImg = asset('assets/users/images/gifts-and-wraps-logo.png');
+    if ($product->image) {
+        $ogImg = Str::startsWith($product->image, ['http://', 'https://'])
+            ? $product->image
+            : (Str::startsWith($product->image, ['uploads/', 'storage/'])
+                ? asset($product->image)
+                : asset('storage/' . $product->image));
+    }
+@endphp
+@section('og_image', $ogImg)
 
 @push('styles')
 <style>

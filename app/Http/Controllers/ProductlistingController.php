@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\Category;
 use App\Models\Product;
+use App\Helpers\ExcelCsvParser;
+use Illuminate\Support\Str;
 use Illuminate\Http\Request;
 
 class ProductlistingController extends Controller
@@ -33,15 +35,15 @@ class ProductlistingController extends Controller
             'price' => 'required|numeric|min:0',
             'sale_price' => 'nullable|numeric|min:0|lte:price',
             'stock_quantity' => 'required|integer|min:0',
-            'image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:10240',
+            'image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2560',
             'gallery' => 'nullable|array',
-            'gallery.*' => 'image|mimes:jpg,jpeg,png,webp|max:10240',
+            'gallery.*' => 'image|mimes:jpg,jpeg,png,webp|max:2560',
             'is_featured' => 'required|boolean',
             'is_active' => 'required|boolean',
         ], [
             'description.max' => 'Description text is too long! Maximum 10,000 characters allowed.',
-            'image.max' => 'Main image file size must not exceed 10 MB.',
-            'gallery.*.max' => 'Gallery image file size must not exceed 10 MB per image.',
+            'image.max' => 'Main image file size must not exceed 2.5 MB.',
+            'gallery.*.max' => 'Gallery image file size must not exceed 2.5 MB per image.',
         ]);
 
         $data = new Product();
@@ -85,6 +87,7 @@ class ProductlistingController extends Controller
 
         return redirect()
             ->route('product.view')
+            ->with('success', 'Product Inserted Successfully')
             ->with($notification);
     }
 
@@ -109,15 +112,15 @@ class ProductlistingController extends Controller
             'price' => 'required|numeric|min:0',
             'sale_price' => 'nullable|numeric|min:0|lte:price',
             'stock_quantity' => 'required|integer|min:0',
-            'image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:10240',
+            'image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2560',
             'gallery' => 'nullable|array',
-            'gallery.*' => 'image|mimes:jpg,jpeg,png,webp|max:10240',
+            'gallery.*' => 'image|mimes:jpg,jpeg,png,webp|max:2560',
             'is_featured' => 'required|boolean',
             'is_active' => 'required|boolean',
         ], [
             'description.max' => 'Description text is too long! Maximum 10,000 characters allowed.',
-            'image.max' => 'Main image file size must not exceed 10 MB.',
-            'gallery.*.max' => 'Gallery image file size must not exceed 10 MB per image.',
+            'image.max' => 'Main image file size must not exceed 2.5 MB.',
+            'gallery.*.max' => 'Gallery image file size must not exceed 2.5 MB per image.',
         ]);
 
         $data = Product::findOrFail($id);
@@ -196,6 +199,7 @@ class ProductlistingController extends Controller
 
         return redirect()
             ->route('product.view')
+            ->with('success', 'Product Updated Successfully')
             ->with($notification);
     }
 
@@ -213,12 +217,43 @@ class ProductlistingController extends Controller
 
         return redirect()
             ->route('product.view')
+            ->with('success', 'Product Status ' . $statusText . ' Successfully')
             ->with($notification);
     }
 
     public function ProductDelete($id)
     {
-        return $this->ProductToggleStatus($id);
+        $product = Product::findOrFail($id);
+
+        if (!empty($product->image) && file_exists(public_path($product->image))) {
+            @unlink(public_path($product->image));
+        }
+
+        if (!empty($product->gallery)) {
+            $galleryImages = is_array($product->gallery)
+                ? $product->gallery
+                : json_decode($product->gallery, true);
+
+            if (is_array($galleryImages)) {
+                foreach ($galleryImages as $galleryImage) {
+                    if (!empty($galleryImage) && file_exists(public_path($galleryImage))) {
+                        @unlink(public_path($galleryImage));
+                    }
+                }
+            }
+        }
+
+        $product->delete();
+
+        $notification = [
+            'message' => 'Product Deleted Successfully',
+            'alert-type' => 'success'
+        ];
+
+        return redirect()
+            ->route('product.view')
+            ->with('success', 'Product Deleted Successfully')
+            ->with($notification);
     }
 
     /**
@@ -315,5 +350,174 @@ class ProductlistingController extends Controller
         imagedestroy($targetImage);
 
         return $filename;
+    }
+
+    /**
+     * Show Excel Import upload page.
+     */
+    public function ProductImportIndex()
+    {
+        $categories = Category::all();
+        return view('admin.product.product_import', compact('categories'));
+    }
+
+    /**
+     * Download Sample CSV / Excel Template.
+     */
+    public function ProductImportDownloadTemplate()
+    {
+        $csvContent = ExcelCsvParser::generateSampleCsvContent();
+        return response($csvContent)
+            ->header('Content-Type', 'text/csv')
+            ->header('Content-Disposition', 'attachment; filename="sample_product_import_template.csv"');
+    }
+
+    /**
+     * Parse uploaded Excel/CSV file and save rows into session staging.
+     */
+    public function ProductImportParse(Request $request)
+    {
+        $request->validate([
+            'excel_file' => 'required|file|mimes:csv,txt,xlsx,xls|max:10240',
+        ], [
+            'excel_file.required' => 'Please select an Excel or CSV file to import.',
+            'excel_file.mimes' => 'The file must be a valid CSV or Excel file (.csv, .xlsx, .xls).',
+            'excel_file.max' => 'File size must not exceed 10 MB.',
+        ]);
+
+        $file = $request->file('excel_file');
+        $extension = $file->getClientOriginalExtension();
+        $filePath = $file->getRealPath();
+
+        $parsedProducts = ExcelCsvParser::parse($filePath, $extension);
+
+        if (empty($parsedProducts)) {
+            return redirect()
+                ->back()
+                ->with('error', 'No valid product rows were found in the uploaded file. Please check the sample template format.');
+        }
+
+        // Store in session
+        session(['staged_import_products' => $parsedProducts]);
+
+        return redirect()->route('product.import.staging');
+    }
+
+    /**
+     * Display staging page with parsed products for image selection.
+     */
+    public function ProductImportStaging()
+    {
+        $stagedProducts = session('staged_import_products', []);
+
+        if (empty($stagedProducts)) {
+            return redirect()
+                ->route('product.import.index')
+                ->with('error', 'No staged import data found. Please upload an Excel file first.');
+        }
+
+        $categories = Category::all();
+        return view('admin.product.product_import_staging', compact('stagedProducts', 'categories'));
+    }
+
+    /**
+     * Process final import with uploaded images.
+     */
+    public function ProductImportProcess(Request $request)
+    {
+        $productsData = $request->input('products', []);
+
+        if (empty($productsData)) {
+            return redirect()
+                ->route('product.import.index')
+                ->with('error', 'No product data submitted.');
+        }
+
+        $importedCount = 0;
+        $skippedCount = 0;
+
+        foreach ($productsData as $index => $itemData) {
+            $hasMainImage = $request->hasFile("products.{$index}.image");
+
+            // Require main image to import product
+            if (!$hasMainImage) {
+                $skippedCount++;
+                continue;
+            }
+
+            $name = trim($itemData['name'] ?? '');
+            if (empty($name)) {
+                $skippedCount++;
+                continue;
+            }
+
+            // Generate unique slug
+            $baseSlug = Str::slug($name);
+            $slug = $baseSlug;
+            $counter = 1;
+            while (Product::where('slug', $slug)->exists()) {
+                $slug = $baseSlug . '-' . $counter;
+                $counter++;
+            }
+
+            // SKU check/generation
+            $sku = trim($itemData['sku'] ?? '');
+            if (empty($sku) || Product::where('sku', $sku)->exists()) {
+                $sku = 'SKU-' . strtoupper(Str::random(6)) . '-' . time();
+            }
+
+            $product = new Product();
+            $product->category_id = $itemData['category_id'] ?? (Category::first()->id ?? 1);
+            $product->name = $name;
+            $product->slug = $slug;
+            $product->sku = $sku;
+            $product->description = $itemData['description'] ?? null;
+            $product->price = isset($itemData['price']) && is_numeric($itemData['price']) ? (float)$itemData['price'] : 0.00;
+            $product->sale_price = isset($itemData['sale_price']) && is_numeric($itemData['sale_price']) && $itemData['sale_price'] !== '' ? (float)$itemData['sale_price'] : null;
+            $product->stock_quantity = isset($itemData['stock_quantity']) && is_numeric($itemData['stock_quantity']) ? (int)$itemData['stock_quantity'] : 0;
+            $product->is_featured = isset($itemData['is_featured']) && $itemData['is_featured'] ? 1 : 0;
+            $product->is_active = isset($itemData['is_active']) && $itemData['is_active'] ? 1 : 0;
+
+            // Process main image
+            $imageFile = $request->file("products.{$index}.image");
+            $imagePath = public_path('uploads/products');
+            $imageName = $this->compressAndSaveImage($imageFile, $imagePath, 'main', 1200, 80);
+            $product->image = 'uploads/products/' . $imageName;
+
+            // Process gallery images if present
+            if ($request->hasFile("products.{$index}.gallery")) {
+                $galleryFiles = $request->file("products.{$index}.gallery");
+                $galleryPath = public_path('uploads/products/gallery');
+                $galleryImages = [];
+
+                foreach ($galleryFiles as $gFile) {
+                    $gName = $this->compressAndSaveImage($gFile, $galleryPath, 'gallery', 1200, 80);
+                    $galleryImages[] = 'uploads/products/gallery/' . $gName;
+                }
+
+                $product->gallery = $galleryImages;
+            }
+
+            $product->save();
+            $importedCount++;
+        }
+
+        // Clear session staging
+        session()->forget('staged_import_products');
+
+        if ($importedCount === 0) {
+            return redirect()
+                ->route('product.import.staging')
+                ->with('error', 'No products were imported. Primary Main Image is required for each imported product.');
+        }
+
+        $msg = "{$importedCount} Products Imported Successfully!";
+        if ($skippedCount > 0) {
+            $msg .= " ({$skippedCount} items skipped due to missing primary image).";
+        }
+
+        return redirect()
+            ->route('product.view')
+            ->with('success', $msg);
     }
 }

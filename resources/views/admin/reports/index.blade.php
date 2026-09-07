@@ -54,7 +54,7 @@
                         <div class="col-md-2">
                             <label class="form-label text-muted small fw-bold uppercase">Order Status</label>
                             <select name="status" class="form-select">
-                                <option value="all" {{ $statusFilter == 'all' ? 'selected' : '' }}>All Statuses</option>
+                                <option value="all" {{ $statusFilter == 'all' ? 'selected' : '' }}>All Status</option>
                                 <option value="pending" {{ $statusFilter == 'pending' ? 'selected' : '' }}>Pending</option>
                                 <option value="processing" {{ $statusFilter == 'processing' ? 'selected' : '' }}>Processing</option>
                                 <option value="shipped" {{ $statusFilter == 'shipped' ? 'selected' : '' }}>Shipped</option>
@@ -68,7 +68,6 @@
                             <select name="payment_method" class="form-select">
                                 <option value="all" {{ $paymentMethodFilter == 'all' ? 'selected' : '' }}>All Methods</option>
                                 <option value="cod" {{ $paymentMethodFilter == 'cod' ? 'selected' : '' }}>Cash on Delivery (COD)</option>
-                                <option value="stripe" {{ $paymentMethodFilter == 'stripe' ? 'selected' : '' }}>Stripe</option>
                                 <option value="razorpay" {{ $paymentMethodFilter == 'razorpay' ? 'selected' : '' }}>Razorpay</option>
                             </select>
                         </div>

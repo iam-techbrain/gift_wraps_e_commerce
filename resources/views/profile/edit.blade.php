@@ -133,7 +133,7 @@
                             <!-- Full Name -->
                             <div class="col-md-6">
                                 <label class="form-label font-extrabold text-slate-800 small">Full Name <span class="text-rose-600">*</span></label>
-                                <input type="text" name="name" class="form-control form-control-luxury" value="{{ old('name', $user->name) }}" required>
+                                <input type="text" name="name" class="form-control form-control-luxury" placeholder="Enter Your Full Name" value="{{ old('name', $user->name) }}" required>
                                 @error('name')
                                     <span class="text-rose-600 small font-semibold mt-1 d-block">{{ $message }}</span>
                                 @enderror
@@ -142,7 +142,7 @@
                             <!-- Phone Number -->
                             <div class="col-md-6">
                                 <label class="form-label font-extrabold text-slate-800 small">Phone / Mobile Number</label>
-                                <input type="text" name="phone" class="form-control form-control-luxury" placeholder="+91 9876543210" value="{{ old('phone', $user->phone) }}">
+                                <input type="text" name="phone" class="form-control form-control-luxury" placeholder="Enter Your Mobile Number" value="{{ old('phone', $user->phone) }}">
                                 @error('phone')
                                     <span class="text-rose-600 small font-semibold mt-1 d-block">{{ $message }}</span>
                                 @enderror
@@ -151,7 +151,7 @@
                             <!-- Email Address -->
                             <div class="col-12">
                                 <label class="form-label font-extrabold text-slate-800 small">Email Address <span class="text-rose-600">*</span></label>
-                                <input type="email" name="email" class="form-control form-control-luxury" value="{{ old('email', $user->email) }}" required>
+                                <input type="email" name="email" class="form-control form-control-luxury" placeholder="Enter Your Email Address" value="{{ old('email', $user->email) }}" required>
                                 @error('email')
                                     <span class="text-rose-600 small font-semibold mt-1 d-block">{{ $message }}</span>
                                 @enderror
@@ -169,7 +169,7 @@
                             <!-- City -->
                             <div class="col-md-5">
                                 <label class="form-label font-extrabold text-slate-800 small">City / District</label>
-                                <input type="text" name="city" class="form-control form-control-luxury" placeholder="Mumbai, Delhi, Patna..." value="{{ old('city', $user->city) }}">
+                                <input type="text" name="city" class="form-control form-control-luxury" placeholder="Enter Your City / District" value="{{ old('city', $user->city) }}">
                                 @error('city')
                                     <span class="text-rose-600 small font-semibold mt-1 d-block">{{ $message }}</span>
                                 @enderror
@@ -178,7 +178,7 @@
                             <!-- State -->
                             <div class="col-md-4">
                                 <label class="form-label font-extrabold text-slate-800 small">State</label>
-                                <input type="text" name="state" class="form-control form-control-luxury" placeholder="Maharashtra, Bihar..." value="{{ old('state', $user->state) }}">
+                                <input type="text" name="state" class="form-control form-control-luxury" placeholder="Enter Your State" value="{{ old('state', $user->state) }}">
                                 @error('state')
                                     <span class="text-rose-600 small font-semibold mt-1 d-block">{{ $message }}</span>
                                 @enderror
@@ -187,7 +187,7 @@
                             <!-- Pincode -->
                             <div class="col-md-3">
                                 <label class="form-label font-extrabold text-slate-800 small">Pincode</label>
-                                <input type="text" name="pincode" class="form-control form-control-luxury" placeholder="800001" maxlength="10" value="{{ old('pincode', $user->pincode) }}">
+                                <input type="text" name="pincode" class="form-control form-control-luxury" placeholder="Enter Your Pincode" maxlength="10" value="{{ old('pincode', $user->pincode) }}">
                                 @error('pincode')
                                     <span class="text-rose-600 small font-semibold mt-1 d-block">{{ $message }}</span>
                                 @enderror
