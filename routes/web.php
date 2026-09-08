@@ -18,10 +18,14 @@ use App\Http\Controllers\ServiceController;
 use App\Http\Controllers\BannerController;
 use App\Http\Controllers\SiteSettingController;
 use App\Http\Controllers\AdminProfileController;
+use App\Http\Controllers\SitemapController;
 use App\Models\Product;
 use App\Models\Category;
 use App\Models\Banner;
 use Illuminate\Support\Facades\Route;
+
+// SEO & Sitemap Route
+Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
 
 // Public Storefront Routes
 Route::get('/index', function () {

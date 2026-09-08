@@ -9,6 +9,11 @@
 
     <meta name="title" content="@yield('meta_title', 'Gifts and Wraps | Luxury Gifts & Hampers')" />
     <meta name="description" content="@yield('meta_description', 'Discover luxury gift hampers, personalized keepsakes, flowers, and custom gift wrapping for all special occasions at Gifts and Wraps.')" />
+    <meta name="robots" content="@yield('meta_robots', 'index, follow')" />
+
+    <!-- Canonical URL & Sitemap -->
+    <link rel="canonical" href="{{ url()->current() }}" />
+    <link rel="sitemap" type="application/xml" title="Sitemap" href="{{ url('/sitemap.xml') }}" />
 
     <!-- Open Graph / Meta Tags for WhatsApp & Social Sharing -->
     <meta property="og:type" content="website" />
