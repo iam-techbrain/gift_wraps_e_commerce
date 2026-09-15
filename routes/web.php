@@ -78,6 +78,7 @@ Route::middleware('auth')->group(function () {
     Route::patch('/orders/{order}/status', [OrderController::class, 'updateStatus'])->name('orders.update-status');
 
     // Razorpay Payment Routes
+    Route::get('/razorpay-checkout', [RazorpayController::class, 'checkoutDemo'])->name('razorpay.demo');
     Route::post('/razorpay/initiate', [RazorpayController::class, 'initiatePayment'])->name('razorpay.initiate');
     Route::post('/orders/{order}/razorpay/initiate', [RazorpayController::class, 'initiatePaymentForExistingOrder'])->name('razorpay.initiate-order');
     Route::post('/razorpay/verify', [RazorpayController::class, 'verifyPayment'])->name('razorpay.verify');

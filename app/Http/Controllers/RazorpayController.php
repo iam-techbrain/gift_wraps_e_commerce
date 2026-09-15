@@ -13,7 +13,106 @@ use Exception;
 class RazorpayController extends Controller
 {
     /**
-     * Create Razorpay order and create DB pending order.
+     * Standard Razorpay Order Creation API (POST /api/create-order)
+     * 
+     * Request payload: { amount: int (paise), currency: string (optional), receipt: string (optional) }
+     * Minimum amount: 100 paise
+     */
+    public function createOrder(Request $request)
+    {
+        $validated = $request->validate([
+            'amount' => 'required|integer|min:100',
+            'currency' => 'nullable|string|max:10',
+            'receipt' => 'nullable|string|max:50',
+        ]);
+
+        $keyId = config('services.razorpay.key');
+        $keySecret = config('services.razorpay.secret');
+
+        if (empty($keyId) || empty($keySecret)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Razorpay API credentials are not configured.',
+            ], 401);
+        }
+
+        try {
+            $api = new Api($keyId, $keySecret);
+
+            $orderData = [
+                'receipt' => $validated['receipt'] ?? 'rcpt_' . Str::random(8),
+                'amount' => (int) $validated['amount'],
+                'currency' => strtoupper($validated['currency'] ?? 'INR'),
+            ];
+
+            $razorpayOrder = $api->order->create($orderData);
+
+            return response()->json([
+                'success' => true,
+                'order_id' => $razorpayOrder['id'],
+                'amount' => $razorpayOrder['amount'],
+                'currency' => $razorpayOrder['currency'],
+            ], 200);
+        } catch (Exception $e) {
+            $message = $e->getMessage();
+            $statusCode = (str_contains(strtolower($message), 'unauthorized') || str_contains(strtolower($message), 'auth')) ? 401 : 500;
+
+            logger()->error('Razorpay Standard Order Creation Error: ' . $message);
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to create Razorpay order: ' . $message,
+            ], $statusCode);
+        }
+    }
+
+    /**
+     * Standard Razorpay Signature Verification API (POST /api/verify-payment)
+     * 
+     * Verifies HMAC-SHA256 signature against Razorpay secret key.
+     * Expected fields: order_id / razorpay_order_id, payment_id / razorpay_payment_id, signature / razorpay_signature
+     */
+    public function verifyPaymentSignature(Request $request)
+    {
+        $orderId = $request->input('order_id') ?? $request->input('razorpay_order_id');
+        $paymentId = $request->input('payment_id') ?? $request->input('razorpay_payment_id');
+        $signature = $request->input('signature') ?? $request->input('razorpay_signature');
+
+        if (empty($orderId) || empty($paymentId) || empty($signature)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Missing required payment verification fields.',
+            ], 400);
+        }
+
+        $keySecret = config('services.razorpay.secret');
+        if (empty($keySecret)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Razorpay secret key is not configured.',
+            ], 500);
+        }
+
+        // Verify using standard HMAC-SHA256
+        $expectedSignature = hash_hmac('sha256', $orderId . '|' . $paymentId, $keySecret);
+
+        if (!hash_equals($expectedSignature, $signature)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Signature mismatch. Payment verification failed.',
+            ], 400);
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Payment signature verified successfully.',
+            'order_id' => $orderId,
+            'payment_id' => $paymentId,
+        ], 200);
+    }
+
+    /**
+     * Create Razorpay order and create DB pending order for storefront cart.
      */
     public function initiatePayment(Request $request)
     {
@@ -74,6 +173,14 @@ class RazorpayController extends Controller
         $shippingCost = ($freeShippingThreshold > 0 && $subtotalAfterDiscount >= $freeShippingThreshold) ? 0.00 : $standardShippingFee;
         $totalAmount = $subtotalAfterDiscount + $tax + $shippingCost + $giftWrapCost + $serviceCharge;
 
+        $amountInPaise = (int) round($totalAmount * 100);
+        if ($amountInPaise < 100) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Minimum order amount must be at least ₹1.00 (100 paise).',
+            ], 400);
+        }
+
         // Create Pending Order in Database
         $order = Order::create([
             'order_number' => 'ORD-' . strtoupper(Str::random(10)),
@@ -114,35 +221,43 @@ class RazorpayController extends Controller
             ]);
         }
 
-        $keyId = config('services.razorpay.key', 'rzp_test_uAhQJy35evDzHg');
-        $keySecret = config('services.razorpay.secret', 'IPZvmloqGhIWL6D3Pu4H4etW');
+        $keyId = config('services.razorpay.key');
+        $keySecret = config('services.razorpay.secret');
 
-        $razorpayOrderId = null;
+        if (empty($keyId) || empty($keySecret)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Razorpay credentials not configured on the server.',
+            ], 401);
+        }
 
-        // Attempt Razorpay Server Order Creation
         try {
             $api = new Api($keyId, $keySecret);
             $razorpayOrder = $api->order->create([
                 'receipt' => 'rcpt_' . $order->id,
-                'amount' => (int) round($order->total_amount * 100), // in paise
+                'amount' => $amountInPaise,
                 'currency' => 'INR',
             ]);
-            $razorpayOrderId = $razorpayOrder['id'];
-        } catch (Exception $e) {
-            // Fallback: If server authentication fails, pass null razorpay_order_id for client-side checkout
-            logger()->warning('Razorpay Order Creation Warning: ' . $e->getMessage());
-        }
 
-        return response()->json([
-            'success' => true,
-            'order_id' => $order->id,
-            'razorpay_order_id' => $razorpayOrderId,
-            'amount' => (int) round($order->total_amount * 100),
-            'key_id' => $keyId,
-            'customer_name' => $order->customer_name,
-            'customer_email' => $order->customer_email,
-            'customer_phone' => $order->customer_phone,
-        ]);
+            return response()->json([
+                'success' => true,
+                'order_id' => $order->id,
+                'razorpay_order_id' => $razorpayOrder['id'],
+                'amount' => $amountInPaise,
+                'currency' => 'INR',
+                'key_id' => $keyId,
+                'customer_name' => $order->customer_name,
+                'customer_email' => $order->customer_email,
+                'customer_phone' => $order->customer_phone,
+            ]);
+        } catch (Exception $e) {
+            logger()->error('Razorpay Order Creation Failed: ' . $e->getMessage());
+            $statusCode = (str_contains(strtolower($e->getMessage()), 'unauthorized') || str_contains(strtolower($e->getMessage()), 'auth')) ? 401 : 500;
+            return response()->json([
+                'success' => false,
+                'message' => 'Could not initiate Razorpay payment: ' . $e->getMessage(),
+            ], $statusCode);
+        }
     }
 
     /**
@@ -150,67 +265,100 @@ class RazorpayController extends Controller
      */
     public function initiatePaymentForExistingOrder(Request $request, Order $order)
     {
-        $keyId = config('services.razorpay.key', 'rzp_test_uAhQJy35evDzHg');
-        $keySecret = config('services.razorpay.secret', 'IPZvmloqGhIWL6D3Pu4H4etW');
+        $keyId = config('services.razorpay.key');
+        $keySecret = config('services.razorpay.secret');
 
-        $razorpayOrderId = null;
+        if (empty($keyId) || empty($keySecret)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Razorpay credentials not configured on the server.',
+            ], 401);
+        }
+
+        $amountInPaise = (int) round($order->total_amount * 100);
+        if ($amountInPaise < 100) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Order amount must be at least ₹1.00 (100 paise).',
+            ], 400);
+        }
 
         try {
             $api = new Api($keyId, $keySecret);
             $razorpayOrder = $api->order->create([
                 'receipt' => 'rcpt_' . $order->id,
-                'amount' => (int) round($order->total_amount * 100), // in paise
+                'amount' => $amountInPaise,
                 'currency' => 'INR',
             ]);
-            $razorpayOrderId = $razorpayOrder['id'];
-        } catch (Exception $e) {
-            logger()->warning('Razorpay Existing Order Creation Warning: ' . $e->getMessage());
-        }
 
-        return response()->json([
-            'success' => true,
-            'order_id' => $order->id,
-            'razorpay_order_id' => $razorpayOrderId,
-            'amount' => (int) round($order->total_amount * 100),
-            'key_id' => $keyId,
-            'customer_name' => $order->customer_name,
-            'customer_email' => $order->customer_email,
-            'customer_phone' => $order->customer_phone,
-        ]);
+            return response()->json([
+                'success' => true,
+                'order_id' => $order->id,
+                'razorpay_order_id' => $razorpayOrder['id'],
+                'amount' => $amountInPaise,
+                'currency' => 'INR',
+                'key_id' => $keyId,
+                'customer_name' => $order->customer_name,
+                'customer_email' => $order->customer_email,
+                'customer_phone' => $order->customer_phone,
+            ]);
+        } catch (Exception $e) {
+            logger()->error('Razorpay Existing Order Creation Failed: ' . $e->getMessage());
+            $statusCode = (str_contains(strtolower($e->getMessage()), 'unauthorized') || str_contains(strtolower($e->getMessage()), 'auth')) ? 401 : 500;
+            return response()->json([
+                'success' => false,
+                'message' => 'Could not initiate Razorpay payment: ' . $e->getMessage(),
+            ], $statusCode);
+        }
     }
 
     /**
-     * Verify payment signature from Razorpay popup response.
+     * Verify payment signature for storefront order.
+     * Marks order as paid ONLY IF HMAC-SHA256 signature matches.
      */
     public function verifyPayment(Request $request)
     {
-        $validated = $request->validate([
-            'order_id' => 'required|exists:orders,id',
-            'razorpay_payment_id' => 'required|string',
-            'razorpay_order_id' => 'nullable|string',
-            'razorpay_signature' => 'nullable|string',
-        ]);
+        $orderId = $request->input('order_id');
+        $razorpayPaymentId = $request->input('razorpay_payment_id');
+        $razorpayOrderId = $request->input('razorpay_order_id');
+        $razorpaySignature = $request->input('razorpay_signature');
 
-        $order = Order::findOrFail($validated['order_id']);
-
-        $keyId = config('services.razorpay.key', 'rzp_test_uAhQJy35evDzHg');
-        $keySecret = config('services.razorpay.secret', 'IPZvmloqGhIWL6D3Pu4H4etW');
-
-        if (!empty($validated['razorpay_signature']) && !empty($validated['razorpay_order_id'])) {
-            try {
-                $api = new Api($keyId, $keySecret);
-                $attributes = [
-                    'razorpay_order_id' => $validated['razorpay_order_id'],
-                    'razorpay_payment_id' => $validated['razorpay_payment_id'],
-                    'razorpay_signature' => $validated['razorpay_signature'],
-                ];
-                $api->utility->verifyPaymentSignature($attributes);
-            } catch (Exception $e) {
-                logger()->error('Razorpay Signature Verification Error: ' . $e->getMessage());
-            }
+        // Missing fields validation
+        if (empty($orderId) || empty($razorpayPaymentId) || empty($razorpayOrderId) || empty($razorpaySignature)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Missing required payment verification details.',
+            ], 400);
         }
 
-        // Mark Order as Paid
+        $order = Order::find($orderId);
+        if (!$order) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Order not found.',
+            ], 404);
+        }
+
+        $keySecret = config('services.razorpay.secret');
+        if (empty($keySecret)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Razorpay secret key not configured on server.',
+            ], 500);
+        }
+
+        // Verify HMAC-SHA256 signature
+        $expectedSignature = hash_hmac('sha256', $razorpayOrderId . '|' . $razorpayPaymentId, $keySecret);
+
+        if (!hash_equals($expectedSignature, $razorpaySignature)) {
+            logger()->warning("Razorpay signature mismatch for Order #{$order->id}: expected {$expectedSignature}, received {$razorpaySignature}");
+            return response()->json([
+                'success' => false,
+                'message' => 'Signature mismatch. Payment verification failed.',
+            ], 400);
+        }
+
+        // Signature matches: Mark Order as Paid
         $order->update([
             'payment_status' => 'paid',
             'payment_method' => 'razorpay',
@@ -235,5 +383,14 @@ class RazorpayController extends Controller
             'message' => 'Payment processed successfully!',
             'redirect_url' => route('orders.show', $order->id),
         ]);
+    }
+
+    /**
+     * Standalone Checkout Demo View for testing Razorpay Standard Web Checkout.
+     */
+    public function checkoutDemo()
+    {
+        $keyId = config('services.razorpay.key');
+        return view('razorpay.checkout', compact('keyId'));
     }
 }

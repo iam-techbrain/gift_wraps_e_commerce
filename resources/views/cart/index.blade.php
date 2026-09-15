@@ -577,6 +577,12 @@
                         }
 
                         const rzp = new Razorpay(options);
+                        rzp.on('payment.failed', function (response) {
+                            errorAlert.textContent = 'Payment Failed: ' + (response.error.description || response.error.reason || 'Payment was unsuccessful.');
+                            errorAlert.classList.remove('d-none');
+                            submitBtn.disabled = false;
+                            btnText.textContent = 'Pay with Razorpay (₹{{ number_format($grandTotal ?? 0, 2) }})';
+                        });
                         rzp.open();
 
                     })

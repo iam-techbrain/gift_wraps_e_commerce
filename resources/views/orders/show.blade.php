@@ -316,6 +316,11 @@
                     }
 
                     const rzp = new Razorpay(options);
+                    rzp.on('payment.failed', function (response) {
+                        alert('Payment Failed: ' + (response.error.description || response.error.reason || 'Payment could not be completed.'));
+                        payNowBtn.disabled = false;
+                        payNowBtn.innerHTML = '<i class="fa-solid fa-credit-card me-1"></i> Pay Now via Razorpay';
+                    });
                     rzp.open();
 
                 })
