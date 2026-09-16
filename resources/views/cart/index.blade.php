@@ -116,7 +116,15 @@
                                                 <i class="fa-solid fa-pen-fancy me-1"></i> Note: {{ $item->custom_note }}
                                             </small>
                                         @endif
-                                        <span class="text-slate-500 font-medium small">Unit Price: ₹{{ number_format($item->product->effective_price, 2) }}</span>
+                                        @if($item->product->sale_price && (float)$item->product->sale_price > 0 && (float)$item->product->sale_price < (float)$item->product->price)
+                                            <span class="text-slate-500 font-medium small d-flex align-items-center gap-1 flex-wrap">
+                                                <span>Unit Price:</span>
+                                                <strong class="text-danger" style="color: #8e2a4e !important;">₹{{ number_format($item->product->sale_price, 2) }}</strong>
+                                                <del class="text-muted ms-1 small">₹{{ number_format($item->product->price, 2) }}</del>
+                                            </span>
+                                        @else
+                                            <span class="text-slate-500 font-medium small">Unit Price: ₹{{ number_format($item->product->effective_price, 2) }}</span>
+                                        @endif
                                     </div>
                                 </div>
 
@@ -129,9 +137,18 @@
                                     </div>
 
                                     <div class="text-end" style="min-width: 90px;">
-                                        <span class="fw-black fs-5 cart-item-subtotal" data-item-subtotal-id="{{ $item->id }}" style="color: #8e2a4e;">
-                                            ₹{{ number_format($item->product->effective_price * $item->quantity, 2) }}
-                                        </span>
+                                        @if($item->product->sale_price && (float)$item->product->sale_price > 0 && (float)$item->product->sale_price < (float)$item->product->price)
+                                            <span class="fw-black fs-5 cart-item-subtotal d-block" data-item-subtotal-id="{{ $item->id }}" style="color: #8e2a4e;">
+                                                ₹{{ number_format($item->product->sale_price * $item->quantity, 2) }}
+                                            </span>
+                                            <del class="text-muted small d-block">
+                                                ₹{{ number_format($item->product->price * $item->quantity, 2) }}
+                                            </del>
+                                        @else
+                                            <span class="fw-black fs-5 cart-item-subtotal" data-item-subtotal-id="{{ $item->id }}" style="color: #8e2a4e;">
+                                                ₹{{ number_format($item->product->effective_price * $item->quantity, 2) }}
+                                            </span>
+                                        @endif
                                     </div>
 
                                     <button type="button" class="btn btn-link text-rose-600 p-1 remove-cart-item-btn text-decoration-none" data-id="{{ $item->id }}" data-url="{{ route('cart.destroy', $item->id) }}" title="Remove Item">

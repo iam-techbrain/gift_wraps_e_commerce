@@ -62,6 +62,26 @@ const resolveUrl = (img) => {
     return `/storage/${img}`;
 };
 
+const hasSale = (product) => {
+    if (!product) return false;
+    const sale = Number(product.sale_price);
+    const reg = Number(product.price);
+    return !isNaN(sale) && sale > 0 && sale < reg;
+};
+
+const getUnitPrice = (product) => {
+    if (!product) return 0;
+    if (hasSale(product)) {
+        return Number(product.sale_price);
+    }
+    return Number(product.effective_price || product.price || 0);
+};
+
+const formatAmount = (val) => {
+    const num = Number(val);
+    return isNaN(num) ? '0.00' : num.toFixed(2);
+};
+
 const updateQuantity = (cartItem, newQty) => {
     if (newQty < 1) return;
     router.put(`/cart/${cartItem.id}`, {
@@ -303,8 +323,18 @@ const handleCheckout = () => {
                                         <div v-if="item.custom_note" class="custom-note-text">
                                             <i class="fa-solid fa-pen-fancy me-1"></i> Note: {{ item.custom_note }}
                                         </div>
-                                        <div class="unit-price-text">
-                                            Unit Price: ₹{{ Number(item.product?.effective_price || item.product?.price || 0).toFixed(2) }}
+                                        <div class="unit-price-text flex items-center gap-1.5 flex-wrap">
+                                            <span>Unit Price:</span>
+                                            <template v-if="hasSale(item.product)">
+                                                <span class="font-bold text-[#8e2a4e]">₹{{ formatAmount(getUnitPrice(item.product)) }}</span>
+                                                <del class="text-slate-400 text-xs">₹{{ formatAmount(item.product.price) }}</del>
+                                                <span class="text-[10px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                                    Save {{ Math.round(((Number(item.product.price) - Number(item.product.sale_price)) / Number(item.product.price)) * 100) }}%
+                                                </span>
+                                            </template>
+                                            <template v-else>
+                                                <span class="font-medium text-slate-700">₹{{ formatAmount(getUnitPrice(item.product)) }}</span>
+                                            </template>
                                         </div>
                                     </div>
                                 </div>
@@ -326,8 +356,20 @@ const handleCheckout = () => {
                                     </div>
 
                                     <!-- Subtotal -->
-                                    <div class="item-subtotal">
-                                        ₹{{ Number((item.product?.effective_price || item.product?.price || 0) * item.quantity).toFixed(2) }}
+                                    <div class="item-subtotal text-end">
+                                        <template v-if="hasSale(item.product)">
+                                            <div class="font-black text-base text-[#8e2a4e] leading-tight">
+                                                ₹{{ formatAmount(getUnitPrice(item.product) * item.quantity) }}
+                                            </div>
+                                            <del class="text-slate-400 text-xs font-normal block">
+                                                ₹{{ formatAmount(Number(item.product.price) * item.quantity) }}
+                                            </del>
+                                        </template>
+                                        <template v-else>
+                                            <div class="font-black text-base text-slate-900 leading-tight">
+                                                ₹{{ formatAmount(getUnitPrice(item.product) * item.quantity) }}
+                                            </div>
+                                        </template>
                                     </div>
 
                                     <!-- Remove Button -->
@@ -399,7 +441,7 @@ const handleCheckout = () => {
                             </div>
 
                             <div class="summary-row">
-                                <span>Estimated Tax (5%)</span>
+                                <span>Estimated Tax</span>
                                 <span class="summary-val-dark">{{ summary.formatted_tax || `₹${summary.tax_amount || 0}` }}</span>
                             </div>
 

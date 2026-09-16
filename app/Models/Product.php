@@ -34,6 +34,10 @@ class Product extends Model
         'is_active' => 'boolean',
     ];
 
+    protected $appends = [
+        'effective_price',
+    ];
+
     /**
      * Get the category that owns the product.
      */
@@ -71,7 +75,10 @@ class Product extends Model
      */
     public function getEffectivePriceAttribute(): float
     {
-        return $this->sale_price ?? $this->price;
+        if ($this->sale_price !== null && $this->sale_price !== '' && (float) $this->sale_price > 0 && (float) $this->sale_price < (float) $this->price) {
+            return (float) $this->sale_price;
+        }
+        return (float) ($this->price ?? 0);
     }
 
     public function categorynew()
