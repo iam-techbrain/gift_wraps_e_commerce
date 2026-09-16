@@ -150,8 +150,8 @@ const toggleWishlist = () => {
             
             <div class="d-flex align-items-center gap-1 text-amber-500 small font-bold mb-2.5" style="font-size: 11px;">
                 ★ {{ product.rating || '4.8' }} 
-                <span class="text-slate-400 font-normal">({{ product.reviews_count || '42' }})</span>
-                <small class="ms-auto text-emerald-600 fw-semibold" style="font-size: 10px;">⚡ Free Delivery</small>
+                <span class="text-slate-400 font-normal">({{ product.reviews_count || 'Customer Rating' }})</span>
+                <small class="ms-auto text-emerald-600 fw-semibold" style="font-size: 10px;">🚚 Doorstep Delivery</small>
             </div>
 
             <div class="d-flex justify-content-between align-items-center mt-auto pt-2.5 border-top border-slate-100">
