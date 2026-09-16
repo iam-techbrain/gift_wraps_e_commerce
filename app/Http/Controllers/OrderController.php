@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\CartItem;
 use App\Models\Order;
 use App\Models\OrderItem;
+use App\Services\OrderMailService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
@@ -152,6 +153,9 @@ class OrderController extends Controller
                 CartItem::where('session_id', $sessionId)->delete();
             }
         }
+
+        // Send order notification email to admin and customer
+        OrderMailService::sendOrderNotification($order);
 
         if (!$request->header('X-Inertia') && ($request->is('api/*') || ($request->wantsJson() && !$request->acceptsHtml()))) {
             return response()->json([

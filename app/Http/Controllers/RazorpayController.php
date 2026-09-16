@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\CartItem;
 use App\Models\Order;
 use App\Models\OrderItem;
+use App\Services\OrderMailService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Razorpay\Api\Api;
@@ -379,6 +380,9 @@ class RazorpayController extends Controller
             CartItem::where('session_id', $request->session()->getId())->delete();
         }
 
+        // Send order notification email to admin and customer
+        OrderMailService::sendOrderNotification($order);
+
         if ($request->header('X-Inertia') || !$request->expectsJson()) {
             return redirect()->route('orders.show', $order->id)->with('success', 'Payment processed successfully!');
         }
@@ -482,6 +486,9 @@ class RazorpayController extends Controller
                     if ($order->user_id) {
                         CartItem::where('user_id', $order->user_id)->delete();
                     }
+
+                    // Send order notification email to admin and customer
+                    OrderMailService::sendOrderNotification($order);
 
                     logger()->info("Order #{$order->id} successfully verified & paid via Razorpay Webhook background sync.");
                 }
