@@ -148,9 +148,15 @@ const toggleWishlist = () => {
                 </h3>
             </Link>
             
-            <div class="d-flex align-items-center gap-1 text-amber-500 small font-bold mb-2.5" style="font-size: 11px;">
-                ★ {{ product.rating || '4.8' }} 
+            <div v-if="product.rating" class="d-flex align-items-center gap-1 text-amber-500 small font-bold mb-2.5" style="font-size: 11px;">
+                ★ {{ product.rating }} 
                 <span class="text-slate-400 font-normal">({{ product.reviews_count || 'Customer Rating' }})</span>
+                <small class="ms-auto text-emerald-600 fw-semibold" style="font-size: 10px;">🚚 Doorstep Delivery</small>
+            </div>
+            <div v-else class="d-flex align-items-center gap-1 mb-2.5" style="font-size: 11px;">
+                <span class="d-inline-flex align-items-center gap-1 text-emerald-700 font-semibold">
+                    <span class="text-emerald-600 font-bold">✓</span> Quality Assured
+                </span>
                 <small class="ms-auto text-emerald-600 fw-semibold" style="font-size: 10px;">🚚 Doorstep Delivery</small>
             </div>
 
