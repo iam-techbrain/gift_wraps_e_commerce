@@ -8,33 +8,31 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Redirect;
 use Illuminate\View\View;
+use Inertia\Inertia;
 
 class ProfileController extends Controller
 {
     /**
      * Display the user's main profile dashboard page.
      */
-    public function index(Request $request): View
+    public function index(Request $request)
     {
         $user = $request->user();
         $ordersCount = \App\Models\Order::where('user_id', $user->id)->count();
-        $wishCount = \App\Models\Wishlist::where('user_id', $user->id)->whereHas('product')->count();
-        $cartCount = \App\Models\CartItem::where('user_id', $user->id)->whereHas('product')->sum('quantity');
-        $recentOrders = \App\Models\Order::where('user_id', $user->id)->with('items')->latest()->take(3)->get();
-        $serviceInquiries = \App\Models\ServiceInquiry::where('user_id', $user->id)
-            ->orWhere('email', $user->email)
-            ->latest()
-            ->get();
+        $recentOrders = \App\Models\Order::where('user_id', $user->id)->with('items.product')->latest()->take(5)->get();
+        $wishCount = \App\Models\Wishlist::where('user_id', $user->id)->count();
+        $cartCount = \App\Models\CartItem::where('user_id', $user->id)->sum('quantity');
+        $serviceInquiries = \App\Models\ServiceInquiry::where('user_id', $user->id)->latest()->take(5)->get();
 
-        return view('profile.index', compact('user', 'ordersCount', 'wishCount', 'cartCount', 'recentOrders', 'serviceInquiries'));
+        return Inertia::render('Dashboard', compact('ordersCount', 'recentOrders', 'wishCount', 'cartCount', 'serviceInquiries'));
     }
 
     /**
      * Display the user's profile form.
      */
-    public function edit(Request $request): View
+    public function edit(Request $request)
     {
-        return view('profile.edit', [
+        return Inertia::render('Profile/Edit', [
             'user' => $request->user(),
         ]);
     }

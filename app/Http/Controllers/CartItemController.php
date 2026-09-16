@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\CartItem;
 use App\Models\Product;
 use Illuminate\Http\Request;
+use Inertia\Inertia;
 
 class CartItemController extends Controller
 {
@@ -73,15 +74,16 @@ class CartItemController extends Controller
     public function index(Request $request)
     {
         $cartItems = $this->getCartQuery($request)->with('product')->get();
+        $summary = $this->getCartSummary($request);
         
         $total = $cartItems->sum(function ($item) {
             return $item->product ? ($item->product->effective_price * $item->quantity) : 0;
         });
 
-        if ($request->wantsJson() || $request->ajax() || $request->expectsJson()) {
+        if (!$request->header('X-Inertia') && ($request->is('api/*') || ($request->wantsJson() && !$request->acceptsHtml()))) {
             return response()->json([
                 'success' => true,
-                'summary' => $this->getCartSummary($request),
+                'summary' => $summary,
                 'data' => [
                     'items' => $cartItems,
                     'total' => $total,
@@ -89,7 +91,9 @@ class CartItemController extends Controller
             ]);
         }
 
-        return view('cart.index', compact('cartItems', 'total'));
+        $appliedCoupon = session('coupon');
+
+        return Inertia::render('Cart/Index', compact('cartItems', 'summary', 'appliedCoupon'));
     }
 
     /**
@@ -126,7 +130,7 @@ class CartItemController extends Controller
 
         $summary = $this->getCartSummary($request);
 
-        if ($request->wantsJson() || $request->ajax() || $request->expectsJson()) {
+        if (!$request->header('X-Inertia') && ($request->is('api/*') || ($request->wantsJson() && !$request->acceptsHtml()))) {
             return response()->json([
                 'success' => true,
                 'message' => 'Gift added to your shopping bag! 🎁',
@@ -137,7 +141,7 @@ class CartItemController extends Controller
             ]);
         }
 
-        return redirect()->back()->with('success', 'Item added to cart!');
+        return redirect()->back()->with('success', 'Gift added to your shopping bag! 🎁');
     }
 
     /**
@@ -156,7 +160,7 @@ class CartItemController extends Controller
         $itemSubtotal = $cartItem->product ? ($cartItem->product->effective_price * $cartItem->quantity) : 0;
         $summary = $this->getCartSummary($request);
 
-        if ($request->wantsJson() || $request->ajax() || $request->expectsJson()) {
+        if (!$request->header('X-Inertia') && ($request->is('api/*') || ($request->wantsJson() && !$request->acceptsHtml()))) {
             return response()->json([
                 'success' => true,
                 'message' => 'Cart updated successfully',
@@ -179,7 +183,7 @@ class CartItemController extends Controller
         $cartItem->delete();
         $summary = $this->getCartSummary($request);
 
-        if ($request->wantsJson() || $request->ajax() || $request->expectsJson()) {
+        if (!$request->header('X-Inertia') && ($request->is('api/*') || ($request->wantsJson() && !$request->acceptsHtml()))) {
             return response()->json([
                 'success' => true,
                 'message' => 'Item removed from cart',
@@ -199,7 +203,7 @@ class CartItemController extends Controller
         $this->getCartQuery($request)->delete();
         $summary = $this->getCartSummary($request);
 
-        if ($request->wantsJson() || $request->ajax() || $request->expectsJson()) {
+        if (!$request->header('X-Inertia') && ($request->is('api/*') || ($request->wantsJson() && !$request->acceptsHtml()))) {
             return response()->json([
                 'success' => true,
                 'message' => 'Cart cleared',
@@ -208,6 +212,6 @@ class CartItemController extends Controller
             ]);
         }
 
-        return redirect()->back()->with('success', 'Cart cleared');
+        return redirect()->back()->with('success', 'Cart cleared successfully');
     }
 }

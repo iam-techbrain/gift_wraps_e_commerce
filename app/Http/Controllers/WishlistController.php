@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Wishlist;
 use App\Models\Product;
 use Illuminate\Http\Request;
+use Inertia\Inertia;
 
 class WishlistController extends Controller
 {
@@ -35,7 +36,14 @@ class WishlistController extends Controller
             ->latest()
             ->get();
 
-        return view('wishlist.index', compact('wishlists'));
+        if (!$request->header('X-Inertia') && ($request->is('api/*') || ($request->wantsJson() && !$request->acceptsHtml()))) {
+            return response()->json([
+                'success' => true,
+                'data' => $wishlists,
+            ]);
+        }
+
+        return Inertia::render('Wishlist/Index', compact('wishlists'));
     }
 
     /**
@@ -69,7 +77,7 @@ class WishlistController extends Controller
 
         $count = $this->getWishlistQuery()->count();
 
-        if ($request->wantsJson() || $request->ajax() || $request->expectsJson()) {
+        if (!$request->header('X-Inertia') && ($request->is('api/*') || ($request->wantsJson() && !$request->acceptsHtml()))) {
             return response()->json([
                 'success' => true,
                 'status' => $status,
@@ -89,7 +97,7 @@ class WishlistController extends Controller
         $wishlist->delete();
         $count = $this->getWishlistQuery()->count();
 
-        if ($request->wantsJson() || $request->ajax() || $request->expectsJson()) {
+        if (!$request->header('X-Inertia') && ($request->is('api/*') || ($request->wantsJson() && !$request->acceptsHtml()))) {
             return response()->json([
                 'success' => true,
                 'message' => 'Product removed from wishlist.',

@@ -339,6 +339,30 @@
             transform: translateY(-3px);
         }
 
+        .btn-register-link {
+            height: 45px;
+            border: 1.5px solid #820000;
+            border-radius: 11px;
+            color: #820000;
+            background: #ffffff;
+            font-size: 13.5px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .btn-register-link:hover {
+            color: #ffffff;
+            background: linear-gradient(135deg, #820000, #c40000);
+            border-color: transparent;
+            box-shadow: 0 11px 22px rgba(170, 0, 0, 0.22);
+            transform: translateY(-2px);
+        }
+
         .footer-text {
             margin-top: 18px;
             color: #999;
@@ -651,12 +675,18 @@
                         </div>
 
                         <button type="submit" class="btn btn-login w-100">
-
                             <i class="fa-solid fa-right-to-bracket me-2"></i>
-
                             Log In
-
                         </button>
+
+                        <!-- Register Option -->
+                        <div class="register-prompt-box text-center mt-3 pt-3 border-top" style="border-color: rgba(142, 42, 78, 0.12) !important;">
+                            <p class="mb-2 text-muted" style="font-size: 13px;">Don't have an account yet?</p>
+                            <a href="{{ route('register') }}" class="btn-register-link w-100">
+                                <i class="fa-solid fa-user-plus"></i>
+                                <span>Create New Account / Register</span>
+                            </a>
+                        </div>
 
                     </form>
 

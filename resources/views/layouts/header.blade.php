@@ -22,30 +22,82 @@
     }
 
 
-    .header-actions{
-        display:flex;
-        align-items:center;
-        gap:5px;
-        margin-left:auto;
+    .header-actions {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-left: auto;
     }
 
-
-    /* Login Register small */
-    .header-actions .btn{
-        padding:5px 8px !important;
-        font-size:12px;
-        height:32px;
+    .header-login-btn {
+        height: 38px;
+        padding: 0 16px;
+        border-radius: 9999px;
+        border: 1.5px solid #8e2a4e;
+        background: #ffffff;
+        color: #8e2a4e;
+        font-size: 13.5px;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        text-decoration: none;
+        transition: all 0.25s ease;
+        box-shadow: 0 2px 6px rgba(142, 42, 78, 0.08);
     }
 
-
-    .header-actions .btn i{
-        margin-right:2px!important;
+    .header-login-btn:hover {
+        background: linear-gradient(135deg, #8e2a4e 0%, #5c1830 100%);
+        color: #ffffff;
+        border-color: transparent;
+        transform: translateY(-2px);
+        box-shadow: 0 6px 16px rgba(142, 42, 78, 0.25);
     }
 
+    .header-icon-btn {
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        border: 1.5px solid #f1d3de;
+        background: #ffffff;
+        color: #8e2a4e;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        text-decoration: none;
+        font-size: 15px;
+        transition: all 0.25s ease;
+        box-shadow: 0 2px 6px rgba(142, 42, 78, 0.06);
+    }
 
-    /* Wishlist Cart */
-    .counter-wrap{
-        font-size:18px;
+    .header-icon-btn:hover {
+        background: #fff5f8;
+        border-color: #8e2a4e;
+        color: #8e2a4e;
+        transform: translateY(-2px);
+        box-shadow: 0 6px 14px rgba(142, 42, 78, 0.16);
+    }
+
+    .action-count-badge {
+        position: absolute;
+        top: -5px;
+        right: -5px;
+        min-width: 18px;
+        height: 18px;
+        padding: 0 4px;
+        border-radius: 9999px;
+        background: linear-gradient(135deg, #8e2a4e 0%, #be2055 100%);
+        color: #ffffff;
+        font-size: 10px;
+        font-weight: 800;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 2px solid #ffffff;
+        box-shadow: 0 2px 6px rgba(142, 42, 78, 0.35);
+        line-height: 1;
     }
 
 
@@ -93,7 +145,9 @@
         <form class="search-form" action="{{ route('products.index') }}" method="GET">
             <input name="q" aria-label="Search gifts" value="{{ request('q') }}"
                 placeholder="Search gifts, hampers, flowers..." />
-            <button type="submit" aria-label="Search">⌕</button>
+            <button type="submit" aria-label="Search">
+                <i class="fa-solid fa-magnifying-glass" style="font-size: 13px;"></i>
+            </button>
         </form>
         <div class="header-actions">
             @auth
@@ -136,43 +190,37 @@
                     </ul>
                 </div>
             @else
-                <div class="d-flex align-items-center gap-2">
-                    <a href="{{ route('login') }}" class="btn btn-sm btn-outline-custom rounded-pill px-3">
-                        <i class="fa-solid fa-right-to-bracket me-1"></i>Login
-                    </a>
-                    <a href="{{ route('register') }}" class="btn btn-sm btn-gradient rounded-pill px-3">
-                        <i class="fa-solid fa-user-plus me-1"></i>Register
-                    </a>
-                </div>
+                <a href="{{ route('login') }}" class="header-login-btn">
+                    <i class="fa-solid fa-right-to-bracket"></i>
+                    <span>Login</span>
+                </a>
             @endauth
 
-            <a href="{{ route('wishlist.index') }}" class="counter-wrap" title="My Wishlist">♡
-                <b>
-                    @php
-                        $wishCount = 0;
-                        if (auth()->check()) {
-                            $wishCount = \App\Models\Wishlist::where('user_id', auth()->id())->whereHas('product')->count();
-                        } else {
-                            $wishCount = \App\Models\Wishlist::where('session_id', session()->getId())->whereHas('product')->count();
-                        }
-                    @endphp
-                    @if ($wishCount > 0)
-                        <span class="badge-cart" data-wish-count>{{ $wishCount }}</span>
-                    @endif
-                </b>
+            @php
+                $wishCount = 0;
+                if (auth()->check()) {
+                    $wishCount = \App\Models\Wishlist::where('user_id', auth()->id())->whereHas('product')->count();
+                } else {
+                    $wishCount = \App\Models\Wishlist::where('session_id', session()->getId())->whereHas('product')->count();
+                }
+
+                $cartCount = 0;
+                if (auth()->check()) {
+                    $cartCount = \App\Models\CartItem::where('user_id', auth()->id())->whereHas('product')->sum('quantity');
+                } else {
+                    $cartCount = \App\Models\CartItem::where('session_id', session()->getId())->whereHas('product')->sum('quantity');
+                }
+            @endphp
+
+            <a href="{{ route('wishlist.index') }}" class="header-icon-btn" title="My Wishlist">
+                <i class="fa-regular fa-heart"></i>
+                @if ($wishCount > 0)
+                    <span class="action-count-badge" data-wish-count>{{ $wishCount }}</span>
+                @endif
             </a>
-            <a href="{{ route('cart.index') }}" class="counter-wrap" title="Shopping Cart">🛍
-                <b>
-                    @php
-                        $cartCount = 0;
-                        if (auth()->check()) {
-                            $cartCount = \App\Models\CartItem::where('user_id', auth()->id())->whereHas('product')->sum('quantity');
-                        } else {
-                            $cartCount = \App\Models\CartItem::where('session_id', session()->getId())->whereHas('product')->sum('quantity');
-                        }
-                    @endphp
-                    <span class="badge-cart {{ $cartCount > 0 ? '' : 'd-none' }}" data-cart-count>{{ $cartCount }}</span>
-                </b>
+            <a href="{{ route('cart.index') }}" class="header-icon-btn" title="Shopping Cart">
+                <i class="fa-solid fa-bag-shopping"></i>
+                <span class="action-count-badge {{ $cartCount > 0 ? '' : 'd-none' }}" data-cart-count>{{ $cartCount }}</span>
             </a>
 
             <button class="menu-btn" type="button" data-menu-toggle>☰</button>

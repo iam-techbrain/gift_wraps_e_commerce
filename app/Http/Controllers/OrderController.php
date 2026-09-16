@@ -7,6 +7,7 @@ use App\Models\Order;
 use App\Models\OrderItem;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
+use Inertia\Inertia;
 
 class OrderController extends Controller
 {
@@ -23,14 +24,14 @@ class OrderController extends Controller
 
         $orders = $query->latest()->paginate($request->get('per_page', 10));
 
-        if ($request->wantsJson()) {
+        if (!$request->header('X-Inertia') && ($request->is('api/*') || ($request->wantsJson() && !$request->acceptsHtml()))) {
             return response()->json([
                 'success' => true,
                 'data' => $orders,
             ]);
         }
 
-        return view('orders.index', compact('orders'));
+        return Inertia::render('Orders/Index', compact('orders'));
     }
 
     /**
@@ -152,7 +153,7 @@ class OrderController extends Controller
             }
         }
 
-        if ($request->wantsJson()) {
+        if (!$request->header('X-Inertia') && ($request->is('api/*') || ($request->wantsJson() && !$request->acceptsHtml()))) {
             return response()->json([
                 'success' => true,
                 'message' => 'Order placed successfully',
@@ -170,14 +171,14 @@ class OrderController extends Controller
     {
         $order->load('items.product');
 
-        if ($request->wantsJson()) {
+        if (!$request->header('X-Inertia') && ($request->is('api/*') || ($request->wantsJson() && !$request->acceptsHtml()))) {
             return response()->json([
                 'success' => true,
                 'data' => $order,
             ]);
         }
 
-        return view('orders.show', compact('order'));
+        return Inertia::render('Orders/Show', compact('order'));
     }
 
     /**

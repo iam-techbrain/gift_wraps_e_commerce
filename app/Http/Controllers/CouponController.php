@@ -79,14 +79,14 @@ class CouponController extends Controller
         $coupon = Coupon::where('code', $code)->where('status', 1)->first();
 
         if (!$coupon) {
-            if ($request->wantsJson()) {
+            if (!$request->header('X-Inertia') && ($request->is('api/*') || ($request->wantsJson() && !$request->acceptsHtml()))) {
                 return response()->json(['success' => false, 'message' => 'Invalid or expired coupon code.'], 422);
             }
             return redirect()->back()->with('error', 'Invalid or expired coupon code.');
         }
 
         if ($coupon->valid_until && $coupon->valid_until->isPast()) {
-            if ($request->wantsJson()) {
+            if (!$request->header('X-Inertia') && ($request->is('api/*') || ($request->wantsJson() && !$request->acceptsHtml()))) {
                 return response()->json(['success' => false, 'message' => 'This coupon has expired.'], 422);
             }
             return redirect()->back()->with('error', 'This coupon has expired.');
@@ -104,7 +104,7 @@ class CouponController extends Controller
 
         if ($subtotal < $coupon->min_order_amount) {
             $msg = "Minimum order amount of ₹{$coupon->min_order_amount} required to use this coupon.";
-            if ($request->wantsJson()) {
+            if (!$request->header('X-Inertia') && ($request->is('api/*') || ($request->wantsJson() && !$request->acceptsHtml()))) {
                 return response()->json(['success' => false, 'message' => $msg], 422);
             }
             return redirect()->back()->with('error', $msg);
@@ -119,7 +119,7 @@ class CouponController extends Controller
             'calculated_discount' => $discount,
         ]);
 
-        if ($request->wantsJson()) {
+        if (!$request->header('X-Inertia') && ($request->is('api/*') || ($request->wantsJson() && !$request->acceptsHtml()))) {
             return response()->json([
                 'success' => true,
                 'message' => "Coupon '{$coupon->code}' applied successfully!",
@@ -137,7 +137,7 @@ class CouponController extends Controller
     {
         Session::forget('coupon');
 
-        if ($request->wantsJson()) {
+        if (!$request->header('X-Inertia') && ($request->is('api/*') || ($request->wantsJson() && !$request->acceptsHtml()))) {
             return response()->json(['success' => true, 'message' => 'Coupon removed successfully.']);
         }
 

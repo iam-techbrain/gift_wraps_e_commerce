@@ -37,6 +37,7 @@ class AdminOrderController extends Controller
         }
 
         $orders = $query->paginate(15)->withQueryString();
+        $allOrders = Order::with(['items.product'])->latest()->get();
 
         // Status Counts for Tabs
         $counts = [
@@ -48,7 +49,7 @@ class AdminOrderController extends Controller
             'cancelled' => Order::where('order_status', 'cancelled')->count(),
         ];
 
-        return view('admin.orders.index', compact('orders', 'counts', 'status', 'search', 'paymentStatus'));
+        return view('admin.orders.index', compact('orders', 'allOrders', 'counts', 'status', 'search', 'paymentStatus'));
     }
 
     /**
@@ -104,6 +105,14 @@ class AdminOrderController extends Controller
 
         $message = $statusMessages[$newStatus] ?? 'Order status updated successfully!';
 
+        if ($request->wantsJson() || $request->ajax()) {
+            return response()->json([
+                'success' => true,
+                'message' => $message,
+                'order' => $order->fresh(['items.product']),
+            ]);
+        }
+
         return redirect()->back()->with('success', $message);
     }
 
@@ -115,6 +124,13 @@ class AdminOrderController extends Controller
         $orderNumber = $order->order_number;
         $order->items()->delete();
         $order->delete();
+
+        if (request()->wantsJson() || request()->ajax()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Order #' . $orderNumber . ' deleted permanently.'
+            ]);
+        }
 
         return redirect()->back()->with('success', 'Order #' . $orderNumber . ' deleted permanently.');
     }

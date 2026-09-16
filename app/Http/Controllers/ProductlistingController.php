@@ -12,7 +12,8 @@ class ProductlistingController extends Controller
 {
     public function Productview()
     {
-        $data['allData'] = Product::all();
+        $data['allData'] = Product::with('categorynew')->latest()->get();
+        $data['categories'] = Category::select('id', 'name')->orderBy('name')->get();
         return view('admin.product.product_view', $data);
     }
 
@@ -215,10 +216,53 @@ class ProductlistingController extends Controller
             'alert-type' => 'success'
         ];
 
+        if (request()->wantsJson() || request()->ajax()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Product Status ' . $statusText . ' Successfully',
+                'is_active' => $data->is_active
+            ]);
+        }
+
         return redirect()
             ->route('product.view')
             ->with('success', 'Product Status ' . $statusText . ' Successfully')
             ->with($notification);
+    }
+
+    /**
+     * Quick inline update from product catalog list (category, featured, stock, status).
+     */
+    public function ProductQuickUpdate(Request $request, $id)
+    {
+        $product = Product::findOrFail($id);
+
+        if ($request->has('category_id')) {
+            $request->validate(['category_id' => 'required|exists:categories,id']);
+            $product->category_id = $request->category_id;
+        }
+
+        if ($request->has('is_featured')) {
+            $product->is_featured = (bool) $request->is_featured;
+        }
+
+        if ($request->has('stock_quantity')) {
+            $request->validate(['stock_quantity' => 'required|integer|min:0']);
+            $product->stock_quantity = (int) $request->stock_quantity;
+        }
+
+        if ($request->has('is_active')) {
+            $product->is_active = (bool) $request->is_active;
+        }
+
+        $product->save();
+        $product->load('categorynew');
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Product updated successfully!',
+            'product' => $product
+        ]);
     }
 
     public function ProductDelete($id)
@@ -249,6 +293,13 @@ class ProductlistingController extends Controller
             'message' => 'Product Deleted Successfully',
             'alert-type' => 'success'
         ];
+
+        if (request()->wantsJson() || request()->ajax()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Product Deleted Successfully'
+            ]);
+        }
 
         return redirect()
             ->route('product.view')

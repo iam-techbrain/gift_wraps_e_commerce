@@ -24,6 +24,15 @@ class OrderItem extends Model
         'subtotal' => 'decimal:2',
     ];
 
+    protected $appends = [
+        'price',
+    ];
+
+    public function getPriceAttribute()
+    {
+        return $this->unit_price;
+    }
+
     /**
      * Get parent order.
      */

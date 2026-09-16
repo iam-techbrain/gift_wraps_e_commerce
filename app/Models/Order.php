@@ -42,6 +42,15 @@ class Order extends Model
         'total_amount' => 'decimal:2',
     ];
 
+    protected $appends = [
+        'status',
+    ];
+
+    public function getStatusAttribute()
+    {
+        return $this->order_status;
+    }
+
     /**
      * Get user.
      */

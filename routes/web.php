@@ -24,6 +24,8 @@ use App\Models\Category;
 use App\Models\Banner;
 use Illuminate\Support\Facades\Route;
 
+use Inertia\Inertia;
+
 // SEO & Sitemap Route
 Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
 
@@ -33,16 +35,16 @@ Route::get('/index', function () {
 })->name('index');
 
 Route::get('/', function () {
-    $featuredProducts = Product::with('category')->where('is_featured', 1)->where('is_active', 1)->take(15)->get();
-    if ($featuredProducts->count() < 15) {
-        $featuredProducts = Product::with('category')->where('is_active', 1)->take(15)->get();
+    $featuredProducts = Product::with('category')->where('is_featured', 1)->where('is_active', 1)->paginate(12)->withQueryString();
+    if ($featuredProducts->isEmpty()) {
+        $featuredProducts = Product::with('category')->where('is_active', 1)->paginate(12)->withQueryString();
     }
     $categories = Category::where('is_active', 1)->withCount('products')->take(14)->get();
     if ($categories->isEmpty()) {
         $categories = Category::withCount('products')->take(14)->get();
     }
     $banners = Banner::where('is_active', true)->latest()->get();
-    return view('welcome', compact('featuredProducts', 'categories', 'banners'));
+    return Inertia::render('Home', compact('featuredProducts', 'categories', 'banners'));
 })->name('home');
 
 // Public Category & Product Catalog Routes
@@ -65,7 +67,13 @@ Route::delete('/wishlist/{wishlist}', [WishlistController::class, 'destroy'])->n
 Route::middleware('auth')->group(function () {
     // Dashboard & Profile
     Route::get('/dashboard', function () {
-        return view('dashboard');
+        $user = auth()->user();
+        $ordersCount = \App\Models\Order::where('user_id', $user->id)->count();
+        $recentOrders = \App\Models\Order::where('user_id', $user->id)->with('items.product')->latest()->take(5)->get();
+        $wishCount = \App\Models\Wishlist::where('user_id', $user->id)->count();
+        $cartCount = \App\Models\CartItem::where('user_id', $user->id)->sum('quantity');
+        $serviceInquiries = \App\Models\ServiceInquiry::where('user_id', $user->id)->latest()->take(5)->get();
+        return Inertia::render('Dashboard', compact('ordersCount', 'recentOrders', 'wishCount', 'cartCount', 'serviceInquiries'));
     })->name('dashboard');
 
     Route::get('/profile', [ProfileController::class, 'index'])->name('profile.index');
@@ -82,6 +90,8 @@ Route::middleware('auth')->group(function () {
     Route::post('/razorpay/initiate', [RazorpayController::class, 'initiatePayment'])->name('razorpay.initiate');
     Route::post('/orders/{order}/razorpay/initiate', [RazorpayController::class, 'initiatePaymentForExistingOrder'])->name('razorpay.initiate-order');
     Route::post('/razorpay/verify', [RazorpayController::class, 'verifyPayment'])->name('razorpay.verify');
+    Route::post('/razorpay/failed', [RazorpayController::class, 'handlePaymentFailed'])->name('razorpay.failed');
+    Route::post('/razorpay/webhook', [RazorpayController::class, 'handleWebhook'])->name('razorpay.webhook');
 
     // Review Routes
     Route::post('/reviews', [ReviewController::class, 'store'])->name('reviews.store');
@@ -138,6 +148,7 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::get('product-edit-{id}', [ProductlistingController::class, 'ProductEdit'])->name('product.edit');
     Route::post('product-update/{id}', [ProductlistingController::class, 'ProductUpdate'])->name('product.update');
     Route::get('product-toggle-status/{id}', [ProductlistingController::class, 'ProductToggleStatus'])->name('product.toggle-status');
+    Route::post('product-quick-update/{id}', [ProductlistingController::class, 'ProductQuickUpdate'])->name('product.quick-update');
     Route::get('product-delete/{id}', [ProductlistingController::class, 'ProductDelete'])->name('product.delete');
 
     // Product Excel Import Routes

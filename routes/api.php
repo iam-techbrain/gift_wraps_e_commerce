@@ -17,6 +17,7 @@ Route::name('api.')->group(function () {
     // Razorpay Standard Checkout APIs
     Route::post('/create-order', [RazorpayController::class, 'createOrder'])->name('razorpay.create-order');
     Route::post('/verify-payment', [RazorpayController::class, 'verifyPaymentSignature'])->name('razorpay.verify-payment');
+    Route::post('/razorpay/webhook', [RazorpayController::class, 'handleWebhook'])->name('razorpay.webhook');
 
     // Categories API
     Route::apiResource('categories', CategoryController::class);

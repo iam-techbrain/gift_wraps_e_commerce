@@ -1,7 +1,28 @@
 import './bootstrap';
+import '../css/app.css';
 
-import Alpine from 'alpinejs';
+import { createApp, h } from 'vue';
+import { createInertiaApp } from '@inertiajs/vue3';
 
-window.Alpine = Alpine;
+const appName = import.meta.env.VITE_APP_NAME || 'Gifts and Wraps';
 
-Alpine.start();
+createInertiaApp({
+    title: (title) => title ? `${title} | ${appName}` : appName,
+    resolve: (name) => {
+        const pages = import.meta.glob('./Pages/**/*.vue', { eager: true });
+        const page = pages[`./Pages/${name}.vue`];
+        if (!page) {
+            throw new Error(`Page ./Pages/${name}.vue not found in Pages directory.`);
+        }
+        return page;
+    },
+    setup({ el, App, props, plugin }) {
+        return createApp({ render: () => h(App, props) })
+            .use(plugin)
+            .mount(el);
+    },
+    progress: {
+        color: '#8e2a4e',
+        showSpinner: true,
+    },
+});

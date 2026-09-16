@@ -5,6 +5,7 @@
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
     <title>@yield('title', 'Admin Dashboard - Gifts and Wraps')</title>
     <meta content="width=device-width, initial-scale=1.0, shrink-to-fit=no" name="viewport" />
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     {{-- <link rel="icon" href="{{ asset('assets/admin/img/kaiadmin/favicon.ico') }}" type="image/x-icon" /> --}}
     <link rel="icon" href="{{ asset('assets/admin/img/admin_favicon.png') }}" type="image/x-icon" />
 
@@ -87,6 +88,19 @@
             transform: translateY(-2px);
         }
     </style>
+
+    <!-- Vue 3 & Axios for Dynamic Admin Features (Loaded Locally) -->
+    <script src="{{ asset('assets/admin/js/plugin/vue/vue.global.js') }}"></script>
+    <script src="{{ asset('assets/admin/js/plugin/vue/axios.min.js') }}"></script>
+    <script>
+        if (window.axios) {
+            window.axios.defaults.headers.common['X-Requested-With'] = 'XMLHttpRequest';
+            const csrfTokenMeta = document.querySelector('meta[name="csrf-token"]');
+            if (csrfTokenMeta) {
+                window.axios.defaults.headers.common['X-CSRF-TOKEN'] = csrfTokenMeta.content;
+            }
+        }
+    </script>
 
     @stack('styles')
 </head>

@@ -130,8 +130,11 @@ class AdminReportController extends Controller
         $chartRevenues = $salesTrend->pluck('revenue')->toArray();
         $chartOrderCounts = $salesTrend->pluck('count')->toArray();
 
+        $allReportOrders = (clone $query)->with(['items.product'])->latest()->get();
+
         return view('admin.reports.index', compact(
             'ordersList',
+            'allReportOrders',
             'totalOrdersCount',
             'totalRevenue',
             'avgOrderValue',
@@ -186,6 +189,14 @@ class AdminReportController extends Controller
         }
 
         $order->update(array_filter($validated, fn($value) => !is_null($value)));
+
+        if ($request->wantsJson() || $request->ajax()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Order #' . $order->order_number . ' status updated to ' . ucfirst($newStatus) . '!',
+                'order' => $order->fresh()
+            ]);
+        }
 
         return redirect()->back()->with('success', 'Order #' . $order->order_number . ' status updated to ' . ucfirst($newStatus) . '!');
     }

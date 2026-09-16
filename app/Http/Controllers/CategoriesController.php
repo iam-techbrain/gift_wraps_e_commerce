@@ -10,7 +10,7 @@ class CategoriesController extends Controller
 {
     public function Categoriesview()
     {
-        $data['allData'] = Category::all();
+        $data['allData'] = Category::withCount('products')->latest()->get();
         return view('admin.categories.categorie_view', $data);
     }
 
@@ -120,6 +120,14 @@ class CategoriesController extends Controller
             'alert-type' => 'success'
         ];
 
+        if (request()->wantsJson() || request()->ajax()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Category Status ' . $statusText . ' Successfully',
+                'is_active' => $data->is_active
+            ]);
+        }
+
         return redirect()
             ->route('categories.view')
             ->with('success', 'Category Status ' . $statusText . ' Successfully')
@@ -130,8 +138,25 @@ class CategoriesController extends Controller
     {
         $category = Category::findOrFail($id);
 
-        // Unassociate all associated products so they become uncategorized (category_id = null)
-        $category->products()->update(['category_id' => null]);
+        $productCount = $category->products()->count();
+        if ($productCount > 0) {
+            $notification = [
+                'message' => "Cannot delete category! It contains {$productCount} product(s). Please reassign or delete the products first.",
+                'alert-type' => 'error'
+            ];
+
+            if (request()->wantsJson() || request()->ajax()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => "Cannot delete category! It contains {$productCount} product(s). Please reassign or delete the products first."
+                ], 422);
+            }
+
+            return redirect()
+                ->route('categories.view')
+                ->with('error', "Cannot delete category! It contains {$productCount} product(s). Please reassign or delete the products first.")
+                ->with($notification);
+        }
 
         if (!empty($category->image) && file_exists(public_path($category->image))) {
             @unlink(public_path($category->image));
@@ -143,6 +168,13 @@ class CategoriesController extends Controller
             'message' => 'Category Deleted Successfully',
             'alert-type' => 'success'
         ];
+
+        if (request()->wantsJson() || request()->ajax()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Category Deleted Successfully'
+            ]);
+        }
 
         return redirect()
             ->route('categories.view')

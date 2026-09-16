@@ -151,6 +151,6 @@ class ServiceController extends Controller
     public function frontendIndex()
     {
         $services = Service::where('status', 1)->orderBy('sort_order', 'asc')->latest()->get();
-        return view('services', compact('services'));
+        return \Inertia\Inertia::render('Services/Index', compact('services'));
     }
 }

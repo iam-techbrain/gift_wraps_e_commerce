@@ -362,6 +362,7 @@ class RazorpayController extends Controller
         $order->update([
             'payment_status' => 'paid',
             'payment_method' => 'razorpay',
+            'order_status' => ($order->order_status === 'pending' || !$order->order_status) ? 'processing' : $order->order_status,
         ]);
 
         // Deduct stock
@@ -378,11 +379,136 @@ class RazorpayController extends Controller
             CartItem::where('session_id', $request->session()->getId())->delete();
         }
 
+        if ($request->header('X-Inertia') || !$request->expectsJson()) {
+            return redirect()->route('orders.show', $order->id)->with('success', 'Payment processed successfully!');
+        }
+
         return response()->json([
             'success' => true,
             'message' => 'Payment processed successfully!',
             'redirect_url' => route('orders.show', $order->id),
         ]);
+    }
+
+    /**
+     * Handle payment failed notification from frontend or Razorpay.
+     * Updates order status to cancelled and payment status to failed.
+     */
+    public function handlePaymentFailed(Request $request)
+    {
+        $orderId = $request->input('order_id');
+        $errorReason = $request->input('error_description') ?? $request->input('error_reason') ?? 'Payment transaction was declined or failed.';
+
+        $order = Order::find($orderId);
+        if ($order) {
+            $order->update([
+                'payment_status' => 'failed',
+                'order_status' => 'cancelled',
+                'notes' => trim(($order->notes ? $order->notes . "\n" : '') . "Payment Attempt Failed: " . $errorReason),
+            ]);
+
+            logger()->warning("Order #{$order->id} payment failed: {$errorReason}");
+        }
+
+        if ($request->header('X-Inertia') || !$request->expectsJson()) {
+            return redirect()->route('orders.show', $order ? $order->id : 1)->with('error', 'Payment failed: ' . $errorReason);
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Order marked as failed/cancelled.',
+            'redirect_url' => $order ? route('orders.show', $order->id) : route('cart.index'),
+        ]);
+    }
+
+    /**
+     * Razorpay Server-to-Server Webhook.
+     * Handles background payment confirmation if customer closes page, computer turns off, or browser crashes.
+     */
+    public function handleWebhook(Request $request)
+    {
+        $rawPayload = $request->getContent();
+        $signature = $request->header('X-Razorpay-Signature');
+        $webhookSecret = env('RAZORPAY_WEBHOOK_SECRET', config('services.razorpay.secret'));
+
+        // Verify webhook signature if secret is provided
+        if (!empty($webhookSecret) && !empty($signature)) {
+            $expectedSignature = hash_hmac('sha256', $rawPayload, $webhookSecret);
+            if (!hash_equals($expectedSignature, $signature)) {
+                logger()->error('Razorpay Webhook signature verification failed.');
+                return response()->json(['error' => 'Invalid signature'], 400);
+            }
+        }
+
+        $data = json_decode($rawPayload, true);
+        if (!$data || !isset($data['event'])) {
+            return response()->json(['error' => 'Invalid payload'], 400);
+        }
+
+        $event = $data['event'];
+        logger()->info("Razorpay Webhook received event: {$event}");
+
+        // Handle successful payment capture / order paid
+        if (in_array($event, ['payment.captured', 'order.paid'])) {
+            $paymentEntity = $data['payload']['payment']['entity'] ?? null;
+            $orderEntity = $data['payload']['order']['entity'] ?? null;
+
+            $receipt = $orderEntity['receipt'] ?? $paymentEntity['notes']['receipt'] ?? null;
+            $orderId = null;
+
+            if ($receipt && str_starts_with($receipt, 'rcpt_')) {
+                $orderId = (int) str_replace('rcpt_', '', $receipt);
+            } elseif (isset($paymentEntity['notes']['order_id'])) {
+                $orderId = (int) $paymentEntity['notes']['order_id'];
+            }
+
+            if ($orderId) {
+                $order = Order::find($orderId);
+                if ($order && $order->payment_status !== 'paid') {
+                    $order->update([
+                        'payment_status' => 'paid',
+                        'payment_method' => 'razorpay',
+                        'order_status' => ($order->order_status === 'pending' || $order->order_status === 'cancelled') ? 'processing' : $order->order_status,
+                    ]);
+
+                    // Deduct stock for items
+                    foreach ($order->items as $item) {
+                        if ($item->product) {
+                            $item->product->decrement('stock_quantity', $item->quantity);
+                        }
+                    }
+
+                    // Clear user cart if user exists
+                    if ($order->user_id) {
+                        CartItem::where('user_id', $order->user_id)->delete();
+                    }
+
+                    logger()->info("Order #{$order->id} successfully verified & paid via Razorpay Webhook background sync.");
+                }
+            }
+        } elseif ($event === 'payment.failed') {
+            $paymentEntity = $data['payload']['payment']['entity'] ?? null;
+            $orderEntity = $data['payload']['order']['entity'] ?? null;
+            $receipt = $orderEntity['receipt'] ?? $paymentEntity['notes']['receipt'] ?? null;
+            $orderId = null;
+
+            if ($receipt && str_starts_with($receipt, 'rcpt_')) {
+                $orderId = (int) str_replace('rcpt_', '', $receipt);
+            }
+
+            if ($orderId) {
+                $order = Order::find($orderId);
+                if ($order && $order->payment_status === 'pending') {
+                    $order->update([
+                        'payment_status' => 'failed',
+                        'order_status' => 'cancelled',
+                        'notes' => trim(($order->notes ? $order->notes . "\n" : '') . "Payment failed via Razorpay Webhook: " . ($paymentEntity['error_description'] ?? 'Transaction failed')),
+                    ]);
+                }
+            }
+        }
+
+        return response()->json(['status' => 'success'], 200);
     }
 
     /**

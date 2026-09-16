@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Category;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
+use Inertia\Inertia;
 
 class CategoryController extends Controller
 {
@@ -17,18 +18,20 @@ class CategoryController extends Controller
 
         if ($request->has('active')) {
             $query->where('is_active', $request->boolean('active'));
+        } else {
+            $query->where('is_active', true);
         }
 
         $categories = $query->withCount('products')->get();
 
-        if ($request->wantsJson()) {
+        if (!$request->header('X-Inertia') && ($request->is('api/*') || ($request->wantsJson() && !$request->acceptsHtml()))) {
             return response()->json([
                 'success' => true,
                 'data' => $categories,
             ]);
         }
 
-        return view('categories.index', compact('categories'));
+        return Inertia::render('Categories/Index', compact('categories'));
     }
 
     /**
@@ -125,6 +128,22 @@ class CategoryController extends Controller
      */
     public function destroy(Request $request, Category $category)
     {
+        $productCount = $category->products()->count();
+        if ($productCount > 0) {
+            if ($request->wantsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => "Cannot delete category! It contains {$productCount} product(s). Please move or delete the products first.",
+                ], 422);
+            }
+
+            return redirect()->back()->with('error', "Cannot delete category! It contains {$productCount} product(s). Please move or delete the products first.");
+        }
+
+        if (!empty($category->image) && file_exists(public_path($category->image))) {
+            @unlink(public_path($category->image));
+        }
+
         $category->delete();
 
         if ($request->wantsJson()) {

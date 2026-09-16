@@ -3,8 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\Product;
+use App\Models\Category;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
+use Inertia\Inertia;
 
 class ProductController extends Controller
 {
@@ -42,16 +44,19 @@ class ProductController extends Controller
         $sortOrder = $request->get('sort_order', 'desc');
         $query->orderBy($sortBy, $sortOrder);
 
-        $products = $query->paginate($request->get('per_page', 12));
+        $products = $query->paginate($request->get('per_page', 12))->withQueryString();
 
-        if ($request->wantsJson()) {
+        if (!$request->header('X-Inertia') && ($request->is('api/*') || ($request->wantsJson() && !$request->acceptsHtml()))) {
             return response()->json([
                 'success' => true,
                 'data' => $products,
             ]);
         }
 
-        return view('products.index', compact('products'));
+        $categories = Category::where('is_active', true)->get();
+        $filters = $request->only(['search', 'category_id', 'sort_by', 'sort_order', 'featured']);
+
+        return Inertia::render('Products/Index', compact('products', 'categories', 'filters'));
     }
 
     /**
@@ -108,14 +113,14 @@ class ProductController extends Controller
             ->take(4)
             ->get();
 
-        if ($request->wantsJson()) {
+        if (!$request->header('X-Inertia') && ($request->is('api/*') || ($request->wantsJson() && !$request->acceptsHtml()))) {
             return response()->json([
                 'success' => true,
                 'data' => $product,
             ]);
         }
 
-        return view('products.show', compact('product', 'relatedProducts'));
+        return Inertia::render('Products/Show', compact('product', 'relatedProducts'));
     }
 
     /**
