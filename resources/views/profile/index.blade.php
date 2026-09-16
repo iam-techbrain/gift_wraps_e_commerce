@@ -358,9 +358,9 @@
                                             </td>
                                             <td>
                                                 @if($inq->admin_response)
-                                                    <div class="p-2 bg-light border rounded small text-dark">
+                                                    <div class="p-2 bg-light border rounded small text-dark" style="max-width: 280px; word-break: break-word; overflow-wrap: anywhere;">
                                                         <strong class="text-primary d-block"><i class="fa-solid fa-reply me-1"></i> Response:</strong>
-                                                        {{ $inq->admin_response }}
+                                                        <span style="word-break: break-all; overflow-wrap: anywhere;">{{ $inq->admin_response }}</span>
                                                     </div>
                                                 @else
                                                     <span class="text-muted small italic">Awaiting concierge response</span>

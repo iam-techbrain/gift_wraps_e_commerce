@@ -242,8 +242,13 @@ const toggleWishlist = () => {
                         <!-- Description & Features Tabs -->
                         <div class="pt-6 border-t border-slate-100 space-y-3">
                             <h4 class="text-xs font-bold uppercase tracking-wider text-slate-800">Gift Details & Description</h4>
-                            <div class="text-xs text-slate-600 leading-relaxed space-y-2 whitespace-pre-line">
-                                {{ product.description || 'Artisanal gift handcrafted with premium ingredients, custom ribbon styling, and signature gift presentation box.' }}
+                            <div 
+                                v-if="product.description"
+                                class="text-xs sm:text-sm text-slate-600 leading-relaxed product-description-html"
+                                v-html="product.description"
+                            ></div>
+                            <div v-else class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                                Artisanal gift handcrafted with premium ingredients, custom ribbon styling, and signature gift presentation box.
                             </div>
                         </div>
 
@@ -267,3 +272,26 @@ const toggleWishlist = () => {
         </div>
     </StoreLayout>
 </template>
+
+<style>
+.product-description-html p {
+    margin-bottom: 0.75rem;
+    line-height: 1.6;
+}
+.product-description-html p:last-child {
+    margin-bottom: 0;
+}
+.product-description-html strong,
+.product-description-html b {
+    font-weight: 700;
+    color: #1e293b;
+}
+.product-description-html ul,
+.product-description-html ol {
+    margin: 0.5rem 0 0.75rem 1.25rem;
+    list-style-type: disc;
+}
+.product-description-html li {
+    margin-bottom: 0.25rem;
+}
+</style>

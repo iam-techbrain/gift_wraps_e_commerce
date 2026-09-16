@@ -306,9 +306,9 @@ const logout = () => {
                                                 </span>
                                             </td>
                                             <td>
-                                                <div v-if="inq.admin_response" class="p-2 bg-slate-50 border rounded text-xs">
-                                                    <strong class="text-[#691733] block"><i class="fa-solid fa-reply me-1"></i> Response:</strong>
-                                                    {{ inq.admin_response }}
+                                                <div v-if="inq.admin_response" class="inquiry-response-box">
+                                                    <strong class="text-[#691733] block mb-1"><i class="fa-solid fa-reply me-1"></i> Response:</strong>
+                                                    <span class="response-text">{{ inq.admin_response }}</span>
                                                 </div>
                                                 <span v-else class="text-slate-400 text-xs italic">
                                                     Awaiting concierge response
@@ -432,9 +432,10 @@ const logout = () => {
 /* Main 2-Column Layout */
 .account-main-layout {
     display: grid;
-    grid-template-columns: 310px 1fr;
+    grid-template-columns: 310px minmax(0, 1fr);
     gap: 24px;
     align-items: start;
+    width: 100%;
 }
 
 /* Left Sidebar Card */
@@ -533,6 +534,9 @@ const logout = () => {
     display: flex;
     flex-direction: column;
     gap: 20px;
+    min-width: 0;
+    max-width: 100%;
+    width: 100%;
 }
 
 /* 3 Stats Grid */
@@ -582,6 +586,8 @@ const logout = () => {
     border: 1px solid #e2e8f0;
     box-shadow: 0 6px 20px rgba(0, 0, 0, 0.03);
     padding: 24px 26px;
+    min-width: 0;
+    max-width: 100%;
 }
 
 .section-title {
@@ -672,6 +678,9 @@ const logout = () => {
 /* Table Styling */
 .table-responsive {
     overflow-x: auto;
+    width: 100%;
+    max-width: 100%;
+    -webkit-overflow-scrolling: touch;
 }
 
 .account-table {
@@ -766,6 +775,26 @@ const logout = () => {
     display: inline-flex;
     align-items: center;
     transition: all 0.2s ease;
+}
+
+.inquiry-response-box {
+    padding: 8px 12px;
+    background-color: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    font-size: 0.78rem;
+    max-width: 280px;
+    word-break: break-word;
+    overflow-wrap: anywhere;
+    white-space: normal;
+}
+
+.response-text {
+    word-break: break-all;
+    overflow-wrap: anywhere;
+    color: #334155;
+    line-height: 1.4;
+    display: block;
 }
 
 .btn-new-inquiry:hover {
