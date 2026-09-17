@@ -111,3 +111,7 @@ Beekeeper Studio Database Manager:
 ===================================================================================
                  Documentation Updated Successfully - Gifts and Wraps
 ===================================================================================
+
+
+
+Gifts and Wraps Email Service

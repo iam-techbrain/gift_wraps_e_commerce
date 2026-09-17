@@ -30,11 +30,14 @@ class OrderMailService
             $order->loadMissing('items.product');
 
             // 1. Send Admin Notification
-            $adminEmail = env('ADMIN_ORDER_NOTIFICATION_EMAIL', config('mail.from.address', 'giftsandwraps26@gmail.com'));
+            $adminEmailRaw = env('ADMIN_ORDER_NOTIFICATION_EMAIL', config('mail.from.address'));
             
-            if (!empty($adminEmail)) {
-                Mail::to($adminEmail)->send(new OrderNotificationMail($order, true));
-                Log::info("Admin order notification email sent successfully to {$adminEmail} for Order #{$order->order_number}");
+            if (!empty($adminEmailRaw)) {
+                $adminEmails = array_filter(array_map('trim', explode(',', $adminEmailRaw)));
+                if (!empty($adminEmails)) {
+                    Mail::to($adminEmails)->send(new OrderNotificationMail($order, true));
+                    Log::info("Admin order notification email sent successfully to " . implode(', ', $adminEmails) . " for Order #{$order->order_number}");
+                }
             }
 
             // 2. Send Customer Confirmation Email (if customer_email is available)
