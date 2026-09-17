@@ -1,117 +1,303 @@
 ===================================================================================
                      🎁 GIFTS AND WRAPS E-COMMERCE 🎁
-                   Project Setup & Commands Documentation
+              Complete Project Setup, Architecture & Developer Guide
 ===================================================================================
 
-[1] INITIAL PROJECT CREATION & BREEZE AUTHENTICATION
+[1] PROJECT OVERVIEW & TECH STACK
 -----------------------------------------------------------------------------------
-# Create fresh Laravel project
-composer create-project laravel/laravel gift_wraps_e_commerce "^12.0"
+Gifts & Wraps is a modern luxury e-commerce platform offering customized gift
+wrapping, curated boxes, greeting cards, and bespoke celebration accessories.
 
-# Install API routes
-php artisan install:api
-
-# Install Laravel Breeze for User Auth
-composer require laravel/breeze --dev
-php artisan breeze:install blade
-
-Stack Configuration Options Selected:
-  ✅ Stack: Blade with Alpine (.blade)
-  ✅ Dark Mode: Optional / Custom Theme
-  ✅ Testing Framework: PHPUnit
+Core Stack:
+  • Backend Framework  : Laravel 12.x (PHP 8.2+)
+  • Frontend Storefront: Inertia.js + Vue 3 (Single Page Application UX)
+  • Admin & Auth Panel : Laravel Blade + Alpine.js + Tailwind CSS
+  • Styling & Build    : Tailwind CSS v3 / Vite 6
+  • Database           : SQLite (Default Development) / MySQL / PostgreSQL (Production)
+  • Access Control     : Spatie Laravel Permission (RBAC)
+  • Payment Gateway    : Razorpay Payment Gateway (Checkout & Webhooks)
+  • Email Service      : Laravel Mailables + OrderMailService (SMTP / Log)
 
 
-[2] INSTALLED PACKAGES & DEPENDENCIES
+[2] SYSTEM REQUIREMENTS
 -----------------------------------------------------------------------------------
-# Spatie Laravel Permission (Roles & Permissions Management)
-composer require spatie/laravel-permission
-php artisan vendor:publish --provider="Spatie\Permission\PermissionServiceProvider"
+Before setting up the project, ensure your environment has:
+  • PHP >= 8.2 (Required extensions: pdo, pdo_sqlite/pdo_mysql, mbstring, openssl, curl)
+  • Composer >= 2.x
+  • Node.js >= 18.x & NPM >= 9.x
+  • Git
 
-# Razorpay Payment Gateway SDK
-composer require razorpay/razorpay
 
-
-[3] DATABASE MIGRATION & SEEDING COMMANDS
+[3] STEP-BY-STEP INSTALLATION GUIDE
 -----------------------------------------------------------------------------------
-# Run database migrations
-php artisan migrate
+# 1. Clone repository and navigate to root directory
+git clone <repository_url> gift_wraps_e_commerce
+cd gift_wraps_e_commerce
 
-# Rollback and fresh database migration
-php artisan migrate:fresh
+# 2. Install PHP backend dependencies
+composer install
 
-# Run Role and Permission Seeder
-php artisan db:seed --class=RoleSeeder
+# 3. Install JavaScript frontend dependencies
+npm install
 
-# Storage Symlink for Product & Category Images
+# 4. Create environment configuration file
+cp .env.example .env
+
+# 5. Generate unique application encryption key
+php artisan key:generate
+
+# 6. Set up SQLite database (if using SQLite)
+touch database/database.sqlite
+
+# 7. Run database migrations and seed default data
+php artisan migrate --seed
+
+# 8. Create storage symlink for uploaded images (Products, Categories, Banners)
 php artisan storage:link
 
+# 9. Build frontend assets for development
+npm run build
+# Or run Vite live server:
+npm run dev
 
-[4] CACHE & SYSTEM MAINTENANCE COMMANDS
+# 10. Start Laravel development server
+php artisan serve
+# Or run all services concurrently (Server, Queue, Logs, Vite):
+composer run dev
+
+
+[4] INSTALLED PACKAGES & DEPENDENCIES
 -----------------------------------------------------------------------------------
-# Clear all Laravel caches
-php artisan config:clear
-php artisan route:clear
-php artisan view:clear
-php artisan cache:clear
+Backend Packages (via Composer):
+  • laravel/framework (^12.0)        : Core application framework
+  • inertiajs/inertia-laravel (^3.3) : Server-side adapter for Vue 3 SPA
+  • laravel/sanctum (^4.0)           : API authentication & SPA token auth
+  • spatie/laravel-permission (^8.3) : Role-Based Access Control (RBAC)
+  • razorpay/razorpay (^2.9)         : Official Razorpay Payment Gateway SDK
+  • laravel/breeze (^2.4 - dev)      : Authentication scaffolding
+  • laravel/pail (^1.2.2 - dev)      : Interactive terminal log viewer
 
-# List all registered routes
-php artisan route:list
-php artisan route:list --path=admin
-php artisan route:list --path=razorpay
+Frontend Packages (via NPM):
+  • vue (^3.5)                       : Reactive UI framework for storefront
+  • @inertiajs/vue3 (^3.7)           : Inertia client library for Vue 3
+  • @vitejs/plugin-vue (^6.0)        : Vite compilation plugin for Vue single-file components
+  • tailwindcss & @tailwindcss/forms : Utility-first CSS styling
+  • alpinejs (^3.4)                  : Lightweight JS for Blade admin interactions
+  • axios (^1.7)                     : HTTP client for API requests
 
 
-[5] GIT WORKFLOW COMMANDS
+[5] DATABASE MIGRATION & SEEDING REFERENCE
 -----------------------------------------------------------------------------------
-# Fetch and merge updates from remote branch
+Basic Migration Commands:
+  php artisan migrate                     # Run pending migrations
+  php artisan migrate:fresh               # Drop all tables and re-run migrations
+  php artisan migrate:fresh --seed        # Reset DB and populate with seed data
+  php artisan migrate:rollback            # Rollback last migration batch
+
+Available Seeders:
+  • DatabaseSeeder          : Root seeder runner
+  • RoleSeeder              : Basic 'admin' and 'customer' role setup
+  • RoleAndPermissionSeeder : Granular roles (super-admin, admin, manager, staff, customer)
+                              and full permission sets for catalog, orders, and users
+  • GiftWrapSeeder          : Sample gift wrap categories (Birthday, Wedding, Bows) & products
+  • ServiceSeeder           : Custom wrapping services and pricing catalog
+
+Run Specific Seeders:
+  php artisan db:seed --class=RoleAndPermissionSeeder
+  php artisan db:seed --class=GiftWrapSeeder
+  php artisan db:seed --class=ServiceSeeder
+
+
+[6] ENVIRONMENT CONFIGURATION (.ENV REFERENCE)
+-----------------------------------------------------------------------------------
+Database Configuration (SQLite):
+  DB_CONNECTION=sqlite
+  # For MySQL, use:
+  # DB_CONNECTION=mysql
+  # DB_HOST=127.0.0.1
+  # DB_PORT=3306
+  # DB_DATABASE=gift_wraps
+  # DB_USERNAME=root
+  # DB_PASSWORD=secret
+
+Razorpay Payment Gateway:
+  RAZORPAY_KEY_ID=rzp_test_xxxxxx
+  RAZORPAY_KEY_SECRET=xxxxxx
+  VITE_RAZORPAY_KEY_ID=rzp_test_xxxxxx
+
+Email / SMTP Configuration:
+  MAIL_MAILER=smtp
+  MAIL_HOST=smtp.mailgun.org          # Or smtp.gmail.com / mailpit
+  MAIL_PORT=587
+  MAIL_USERNAME=your_username
+  MAIL_PASSWORD=your_password
+  MAIL_ENCRYPTION=tls
+  MAIL_FROM_ADDRESS="orders@giftsandwraps.com"
+  MAIL_FROM_NAME="Gifts & Wraps"
+
+Admin Order Alerts:
+  ADMIN_ORDER_NOTIFICATION_EMAIL=admin@giftsandwraps.com,store-manager@giftsandwraps.com
+
+
+[7] EMAIL & NOTIFICATION SYSTEM (OrderMailService)
+-----------------------------------------------------------------------------------
+Architecture:
+  • Service Class : app/Services/OrderMailService.php
+  • Mailable Class: app/Mail/OrderNotificationMail.php
+
+Features & Safeguards:
+  1. Multi-Recipient Admin Alert: Sends order notification to all addresses in
+     ADMIN_ORDER_NOTIFICATION_EMAIL.
+  2. Customer Confirmation: Automatically sends luxury formatted invoice copy to
+     customer's billing email.
+  3. Anti-Duplicate Lock: Utilizes a 1-hour cache key ("order_notification_sent_{id}")
+     to prevent duplicate emails from webhook retries or page reloads.
+  4. Resilient Error Handling: SMTP failures are logged to storage/logs/laravel.log
+     without interrupting customer checkout completion.
+
+Test Email Configuration via Tinker:
+  php artisan tinker
+  > \App\Services\OrderMailService::sendTestMail('your-email@example.com');
+
+
+[8] PROJECT DIRECTORY & CODEBASE STRUCTURE
+-----------------------------------------------------------------------------------
+app/
+  ├── Http/Controllers/
+  │    ├── CategoryController.php         # Public category controller
+  │    ├── ProductController.php          # Public product catalog controller
+  │    ├── CartItemController.php         # Cart (Guest session & auth database)
+  │    ├── WishlistController.php         # Customer wishlist toggle & view
+  │    ├── OrderController.php            # Order placement & customer order details
+  │    ├── RazorpayController.php         # Payment creation, verification & webhooks
+  │    ├── ServiceController.php          # Public & admin services management
+  │    ├── ServiceInquiryController.php   # Service quotation & customer inquiries
+  │    ├── CouponController.php           # Discount codes & promo coupons
+  │    ├── AdminDashboardController.php   # Admin analytics & stats
+  │    ├── AdminOrderController.php       # Admin order management & status updates
+  │    ├── AdminReportController.php      # Sales reports & analytics
+  │    ├── AdminUserController.php        # User roles & permissions management
+  │    ├── ProductlistingController.php   # Admin product catalog & Excel import
+  │    ├── BannerController.php           # Promotional banners & sliders
+  │    ├── SiteSettingController.php      # Header announcements & global store configs
+  │    └── SitemapController.php          # Dynamic XML sitemap generator
+  ├── Mail/
+  │    └── OrderNotificationMail.php      # Order receipt email template
+  ├── Models/                             # Eloquent models (Order, Product, Category, etc.)
+  └── Services/
+       └── OrderMailService.php           # Robust email dispatching service
+
+resources/
+  ├── js/                                 # Storefront Single Page App (Vue 3 + Inertia)
+  │    ├── app.js                         # Inertia Vue 3 application bootstrap
+  │    ├── Components/                    # Reusable Vue components (Modals, Nav, Cards)
+  │    ├── Layouts/                       # Storefront layouts (StoreLayout.vue)
+  │    └── Pages/                         # Inertia pages (Home, Products, Cart, Orders, etc.)
+  └── views/
+       ├── admin/                         # Admin panel Blade views (Tailwind CSS)
+       │    ├── categories/               # Category CRUD views
+       │    ├── products/                 # Product CRUD & Bulk Excel Import
+       │    ├── orders/                   # Order management & invoice views
+       │    ├── banners/                  # Banner management
+       │    ├── services/                 # Services & inquiry responses
+       │    ├── coupons/                  # Promo coupons setup
+       │    ├── users/                    # User roles & permissions assignment
+       │    └── settings/                 # Announcement bar & site settings
+       ├── layouts/                       # Blade master templates
+       └── errors/                        # Custom error pages (403, 404, 419, 500)
+
+
+[9] ROLES & PERMISSIONS MATRIX (SPATIE)
+-----------------------------------------------------------------------------------
+Pre-configured Roles:
+  • super-admin : Unrestricted access to all features, settings, and user management
+  • admin       : Full operational store access & administrative permissions
+  • manager     : Full catalog, orders, banner, and reports access (no user deletion)
+  • staff       : Product catalog and service updates only
+  • customer    : Frontend store browsing, cart, checkout, orders, reviews
+
+Assigning Roles via Tinker:
+  php artisan tinker
+  > $user = \App\Models\User::where('email', 'admin@example.com')->first();
+  > $user->assignRole('admin');
+
+
+[10] CACHE, QUEUE & SYSTEM MAINTENANCE COMMANDS
+-----------------------------------------------------------------------------------
+Clear & Reset All Caches:
+  php artisan config:clear
+  php artisan route:clear
+  php artisan view:clear
+  php artisan cache:clear
+  php artisan optimize:clear
+
+Production Optimization:
+  php artisan config:cache
+  php artisan route:cache
+  php artisan view:cache
+  php artisan optimize
+
+Queue Worker (For asynchronous mail & background jobs):
+  php artisan queue:listen --tries=1
+  # Or daemon worker:
+  php artisan queue:work
+
+Interactive Log Viewer:
+  php artisan pail
+  php artisan pail --filter="OrderMailService"
+
+Inspect Routes:
+  php artisan route:list
+  php artisan route:list --path=admin
+  php artisan route:list --path=razorpay
+
+
+[11] GIT WORKFLOW & COLLABORATION GUIDELINES
+-----------------------------------------------------------------------------------
+# Pull latest changes from remote branch
 git pull origin rahul2
+
+# Check modified status
 git status
 
+# Create a clean feature branch
+git checkout -b feature/your-feature-name
 
-[6] ENVIRONMENT CONFIGURATION (.ENV & SERVICES)
+# Stage and commit with descriptive messages
+git add .
+git commit -m "feat: implement enhanced order notification email flow"
+
+# Push to origin
+git push origin feature/your-feature-name
+
+
+[12] COMMON TROUBLESHOOTING & SOLUTIONS
 -----------------------------------------------------------------------------------
-# Razorpay Credentials Configured in .env
-RAZORPAY_KEY_ID=rzp_test
-RAZORPAY_KEY_SECRET=rzp_test
+Issue 1: Images not displaying after upload
+Solution:
+  php artisan storage:link
+  Ensure public/storage points to storage/app/public.
 
-# Register in config/services.php
-'razorpay' => [
-    'key' => env('RAZORPAY_KEY_ID'),
-    'secret' => env('RAZORPAY_KEY_SECRET'),
-],
+Issue 2: Permission denied on storage/ or bootstrap/cache/
+Solution:
+  chmod -R 775 storage bootstrap/cache
+  chown -R www-data:www-data storage bootstrap/cache
 
+Issue 3: Spatie Permission changes not taking effect
+Solution:
+  php artisan cache:forget spatie.permission.cache
+  php artisan permission:cache-reset
 
-[7] PROJECT ARCHITECTURE & BLADE TEMPLATE STRUCTURE
------------------------------------------------------------------------------------
-Master Layouts:
-  ├── resources/views/layouts/store.blade.php      # Customer Storefront Master Layout
-  ├── resources/views/layouts/header.blade.php     # Global Master Top Header & Navigation
-  ├── resources/views/layouts/footer.blade.php     # Global Master Footer
+Issue 4: Razorpay checkout modal fails to open
+Solution:
+  • Verify RAZORPAY_KEY_ID is populated in .env.
+  • For Inertia/Vue storefront, ensure VITE_RAZORPAY_KEY_ID is set and rebuild assets:
+    npm run build
 
-Views & Modules:
-  ├── resources/views/welcome.blade.php            # Homepage with Luxury Hero & Collections
-  ├── resources/views/products/index.blade.php     # Products Catalog Page
-  ├── resources/views/products/show.blade.php      # Single Product Detail Page
-  ├── resources/views/categories/index.blade.php   # Gift Categories Listing Page
-  ├── resources/views/categories/show.blade.php    # Products by Category Page
-  ├── resources/views/cart/index.blade.php         # Shopping Cart & Instant Razorpay Checkout
-  ├── resources/views/wishlist/index.blade.php     # Saved Favorites Wishlist Page
-  ├── resources/views/orders/index.blade.php       # My Orders List
-  ├── resources/views/orders/show.blade.php        # Order Invoice & Instant Pay Now
-  ├── resources/views/profile/edit.blade.php       # Customer Profile & Address Management
-  ├── resources/views/admin/users/index.blade.php  # Admin Users & Roles Management
-  └── resources/views/errors/                      # Custom Luxury Error Pages (403, 404, 419, 500)
-
-
-[8] USEFUL TOOLS & DATABASE MANAGEMENT
------------------------------------------------------------------------------------
-Beekeeper Studio Database Manager:
-  • Official Site: https://www.beekeeperstudio.io/get
-  • GitHub Repo:   https://github.com/beekeeper-studio/beekeeper-studio
+Issue 5: Changes in Vue components not showing up
+Solution:
+  Make sure Vite dev server is running (`npm run dev`) or recompile assets (`npm run build`).
 
 ===================================================================================
-                 Documentation Updated Successfully - Gifts and Wraps
+                       Gifts and Wraps Developer Documentation
 ===================================================================================
-
-
-
-Gifts and Wraps Email Service
