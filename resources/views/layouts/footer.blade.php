@@ -4,7 +4,7 @@
             <!-- Brand Column -->
             <div class="col-lg-4 col-md-6">
                 <a class="d-inline-block mb-3 p-2.5 bg-white/10 rounded-2xl border border-white/20 shadow-sm text-decoration-none" href="{{ route('home') }}">
-                    <img src="{{ asset('assets/users/images/gifts-and-wraps-logo.png') }}" alt="Gifts and Wraps" style="height: 48px; width: auto; object-fit: contain;" />
+                    <img src="{{ \App\Models\SiteSetting::get('site_logo') ? asset(\App\Models\SiteSetting::get('site_logo')) : asset('assets/users/images/gifts-and-wraps-logo.png') }}" alt="Gifts and Wraps" style="height: 48px; width: auto; object-fit: contain;" />
                 </a>
                 <p class="text-slate-300 font-medium text-sm mb-4 max-w-sm leading-relaxed">
                     Crafting unforgettable moments with luxury handcrafted gift hampers, artisan wrapping, and personalized keepsakes delivered straight to their doorstep.

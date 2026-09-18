@@ -84,6 +84,12 @@ class HandleInertiaRequests extends Middleware
             'wishlist_count' => $wishlistCount,
             'categories' => $categories,
             'top_announcement' => \App\Models\SiteSetting::get('top_announcement', '✨ Complimentary gift wrap on orders above ₹999 | Free Delivery across India'),
+            'site_logo' => \App\Models\SiteSetting::get('site_logo') 
+                ? asset(\App\Models\SiteSetting::get('site_logo')) 
+                : asset('assets/users/images/gifts-and-wraps-logo.png'),
+            'site_favicon' => \App\Models\SiteSetting::get('site_favicon') 
+                ? asset(\App\Models\SiteSetting::get('site_favicon')) 
+                : asset('assets/users/images/user_favicon.png'),
             'flash' => [
                 'success' => fn () => $request->session()->get('success'),
                 'error' => fn () => $request->session()->get('error'),

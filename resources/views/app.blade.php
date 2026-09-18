@@ -7,7 +7,11 @@
 
     <title inertia>{{ config('app.name', 'Gifts and Wraps') }}</title>
 
-    <link rel="icon" href="{{ asset('assets/users/images/user_favicon.png') }}" type="image/x-icon" />
+    @php
+        $siteFavicon = \App\Models\SiteSetting::get('site_favicon') ? asset(\App\Models\SiteSetting::get('site_favicon')) : asset('assets/users/images/user_favicon.png');
+        $siteLogo = \App\Models\SiteSetting::get('site_logo') ? asset(\App\Models\SiteSetting::get('site_logo')) : asset('assets/users/images/gifts-and-wraps-logo.png');
+    @endphp
+    <link rel="icon" href="{{ $siteFavicon }}" type="image/x-icon" />
 
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -217,7 +221,7 @@
             <div class="preloader-logo-container">
                 <div class="preloader-glow-ring"></div>
                 <div class="preloader-spinner-ring"></div>
-                <img src="{{ asset('assets/users/images/gifts-and-wraps-logo.png') }}" alt="Gifts & Wraps" class="preloader-logo-img" />
+                <img src="{{ $siteLogo }}" alt="Gifts & Wraps" class="preloader-logo-img" />
             </div>
             <div class="preloader-brand-title">Gifts and Wraps</div>
             <div class="preloader-brand-subtitle">Curating Luxury Moments</div>

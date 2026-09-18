@@ -13,6 +13,7 @@ const isAdmin = computed(() => page.props.auth?.user?.is_admin);
 const cartCount = computed(() => page.props.cart_count || 0);
 const wishlistCount = computed(() => page.props.wishlist_count || 0);
 const announcement = computed(() => page.props.top_announcement || '✨ Complimentary gift wrap on orders above ₹999 | Free Delivery across India');
+const siteLogo = computed(() => page.props.site_logo || '/assets/users/images/gifts-and-wraps-logo.png');
 
 // Toast notifications
 const toast = ref({
@@ -136,7 +137,7 @@ onMounted(() => {
         <header class="site-header">
             <div class="container-max header-row">
                 <Link href="/" class="brand image-brand" aria-label="Gifts and Wraps home">
-                    <img src="/assets/users/images/gifts-and-wraps-logo.png" alt="Gifts and Wraps" />
+                    <img :src="siteLogo" alt="Gifts and Wraps" />
                 </Link>
 
                 <form class="search-form" @submit.prevent="handleSearch">
@@ -293,7 +294,7 @@ onMounted(() => {
                     <!-- Brand Column -->
                     <div class="col-lg-4 col-md-6">
                         <Link class="d-inline-block mb-3 p-2.5 bg-white/10 rounded-2xl border border-white/20 shadow-sm text-decoration-none" href="/">
-                            <img src="/assets/users/images/gifts-and-wraps-logo.png" alt="Gifts and Wraps" style="height: 48px; width: auto; object-fit: contain;" />
+                            <img :src="siteLogo" alt="Gifts and Wraps" style="height: 48px; width: auto; object-fit: contain;" />
                         </Link>
                         <p class="text-slate-300 font-medium text-sm mb-4 max-w-sm leading-relaxed">
                             Crafting unforgettable moments with luxury handcrafted gift hampers, artisan wrapping, and personalized keepsakes delivered straight to their doorstep.

@@ -24,10 +24,75 @@
             </div>
         @endif
 
-        <form action="{{ route('settings.update') }}" method="POST">
+        <form action="{{ route('settings.update') }}" method="POST" enctype="multipart/form-data">
             @csrf
 
             <div class="row g-4">
+                {{-- Brand Identity: Logo & Favicon Upload --}}
+                <div class="col-12">
+                    <div class="card card-round shadow-sm border-0">
+                        <div class="card-header bg-white py-3 border-bottom d-flex align-items-center justify-content-between flex-wrap gap-2">
+                            <h5 class="card-title mb-0 fw-bold text-dark">
+                                <i class="fas fa-palette text-primary me-2"></i> Brand Logo & Website Favicon
+                            </h5>
+                            <span class="badge bg-light text-muted border px-3 py-2 small">
+                                <i class="fas fa-magic me-1 text-warning"></i> Updates Storefront Header, Footer, Preloader & Tab Icon
+                            </span>
+                        </div>
+                        <div class="card-body p-4">
+                            <div class="row g-4">
+                                {{-- Site Logo --}}
+                                <div class="col-lg-7">
+                                    <label class="form-label fw-bold small text-dark">
+                                        Website Main Brand Logo
+                                    </label>
+                                    <div class="p-3 bg-light rounded-3 border d-flex flex-column flex-sm-row align-items-center gap-3">
+                                        <div class="logo-preview-box rounded-3 p-2 bg-white border text-center shadow-sm" style="min-width: 140px; min-height: 70px; display: flex; align-items: center; justify-content: center; background: #ffffff;">
+                                            @php
+                                                $currentLogo = !empty($settings['site_logo']) ? asset($settings['site_logo']) : asset('assets/users/images/gifts-and-wraps-logo.png');
+                                            @endphp
+                                            <img id="logo-preview" src="{{ $currentLogo }}" alt="Brand Logo" style="max-height: 55px; max-width: 180px; object-fit: contain;">
+                                        </div>
+                                        <div class="flex-grow-1 w-100">
+                                            <input type="file" name="site_logo" id="site_logo_input" accept="image/png, image/jpeg, image/webp, image/svg+xml" class="form-control @error('site_logo') is-invalid @enderror">
+                                            <small class="text-muted d-block mt-1">
+                                                <i class="fas fa-info-circle me-1"></i> Recommended: Transparent PNG or WebP (Max 4MB).
+                                            </small>
+                                            @error('site_logo')
+                                                <div class="text-danger small mt-1">{{ $message }}</div>
+                                            @enderror
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {{-- Website Favicon --}}
+                                <div class="col-lg-5">
+                                    <label class="form-label fw-bold small text-dark">
+                                        Browser Tab Favicon
+                                    </label>
+                                    <div class="p-3 bg-light rounded-3 border d-flex align-items-center gap-3">
+                                        <div class="favicon-preview-box rounded-3 p-2 bg-white border text-center shadow-sm" style="width: 58px; height: 58px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; background: #ffffff;">
+                                            @php
+                                                $currentFavicon = !empty($settings['site_favicon']) ? asset($settings['site_favicon']) : asset('assets/users/images/user_favicon.png');
+                                            @endphp
+                                            <img id="favicon-preview" src="{{ $currentFavicon }}" alt="Favicon" style="max-height: 40px; max-width: 40px; object-fit: contain;">
+                                        </div>
+                                        <div class="flex-grow-1">
+                                            <input type="file" name="site_favicon" id="site_favicon_input" accept=".ico, image/png, image/jpeg, image/webp, image/svg+xml" class="form-control @error('site_favicon') is-invalid @enderror">
+                                            <small class="text-muted d-block mt-1">
+                                                <i class="fas fa-info-circle me-1"></i> 32x32 / 64x64 px (.ico, .png).
+                                            </small>
+                                            @error('site_favicon')
+                                                <div class="text-danger small mt-1">{{ $message }}</div>
+                                            @enderror
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
                 {{-- Left Column: Header Announcement --}}
                 <div class="col-lg-6">
                     <div class="card card-round shadow-sm h-100 border-0">
@@ -125,4 +190,34 @@
 
     </div>
 </div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        var logoInput = document.getElementById('site_logo_input');
+        if (logoInput) {
+            logoInput.addEventListener('change', function(e) {
+                if (e.target.files && e.target.files[0]) {
+                    var reader = new FileReader();
+                    reader.onload = function(evt) {
+                        document.getElementById('logo-preview').src = evt.target.result;
+                    };
+                    reader.readAsDataURL(e.target.files[0]);
+                }
+            });
+        }
+
+        var faviconInput = document.getElementById('site_favicon_input');
+        if (faviconInput) {
+            faviconInput.addEventListener('change', function(e) {
+                if (e.target.files && e.target.files[0]) {
+                    var reader = new FileReader();
+                    reader.onload = function(evt) {
+                        document.getElementById('favicon-preview').src = evt.target.result;
+                    };
+                    reader.readAsDataURL(e.target.files[0]);
+                }
+            });
+        }
+    });
+</script>
 @endsection

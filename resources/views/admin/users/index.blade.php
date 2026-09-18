@@ -249,15 +249,15 @@
                 <div class="modal-body p-4">
                     <div class="mb-3">
                         <label class="form-label fw-bold small mb-1">Full Name <span class="text-danger">*</span></label>
-                        <input type="text" name="name" required placeholder="John Doe" class="form-control">
+                        <input type="text" name="name" required placeholder="Enter your full name" class="form-control">
                     </div>
                     <div class="mb-3">
                         <label class="form-label fw-bold small mb-1">Email Address <span class="text-danger">*</span></label>
-                        <input type="email" name="email" required placeholder="user@example.com" class="form-control">
+                        <input type="email" name="email" required placeholder="Enter your email address" class="form-control">
                     </div>
                     <div class="mb-3">
                         <label class="form-label fw-bold small mb-1">Password <span class="text-danger">*</span></label>
-                        <input type="password" name="password" required placeholder="Minimum 8 characters" class="form-control">
+                        <input type="password" name="password" required placeholder="Enter your 8 characters password" class="form-control">
                     </div>
                     <div class="mb-3">
                         <label class="form-label fw-bold small mb-1">Profile Photo</label>

@@ -140,7 +140,7 @@
 <header class="site-header">
     <div class="container-max header-row">
         <a href="{{ route('home') }}" class="brand image-brand" aria-label="Gifts and Wraps home">
-            <img src="{{ asset('assets/users/images/gifts-and-wraps-logo.png') }}" alt="Gifts and Wraps" />
+            <img src="{{ \App\Models\SiteSetting::get('site_logo') ? asset(\App\Models\SiteSetting::get('site_logo')) : asset('assets/users/images/gifts-and-wraps-logo.png') }}" alt="Gifts and Wraps" />
         </a>
         <form class="search-form" action="{{ route('products.index') }}" method="GET">
             <input name="q" aria-label="Search gifts" value="{{ request('q') }}"
