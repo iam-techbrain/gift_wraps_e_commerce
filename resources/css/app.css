@@ -48,3 +48,21 @@
 .custom-slim-scrollbar::-webkit-scrollbar-thumb:hover {
     background: #8e2a4e;
 }
+
+/* Luxury NProgress Bar for Page Transitions */
+#nprogress {
+    pointer-events: none;
+}
+#nprogress .bar {
+    background: linear-gradient(90deg, #8e2a4e 0%, #e11d48 50%, #fbbf24 100%) !important;
+    position: fixed;
+    z-index: 999999;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 3.5px !important;
+    box-shadow: 0 0 10px rgba(142, 42, 78, 0.6), 0 0 5px rgba(251, 191, 36, 0.4);
+}
+#nprogress .peg {
+    box-shadow: 0 0 12px #fbbf24, 0 0 6px #8e2a4e !important;
+}

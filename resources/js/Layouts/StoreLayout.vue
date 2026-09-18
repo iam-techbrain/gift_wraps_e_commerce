@@ -58,6 +58,31 @@ const handleLogout = () => {
     router.post('/logout');
 };
 
+const currentPath = computed(() => {
+    const raw = page.url || '';
+    return raw.split('?')[0].split('#')[0] || '/';
+});
+
+const isRouteActive = (route) => {
+    const path = currentPath.value;
+    if (route === 'home') {
+        return path === '/' || path === '';
+    }
+    if (route === 'products') {
+        return path.startsWith('/products');
+    }
+    if (route === 'categories') {
+        return path.startsWith('/categories');
+    }
+    if (route === 'services') {
+        return path.startsWith('/services');
+    }
+    if (route === 'account') {
+        return path.startsWith('/profile') || path.startsWith('/dashboard') || path.startsWith('/orders');
+    }
+    return false;
+};
+
 onMounted(() => {
     document.addEventListener('click', (e) => {
         if (!e.target.closest('#user-menu-btn') && !e.target.closest('#user-dropdown-menu')) {
@@ -209,14 +234,49 @@ onMounted(() => {
                 </div>
             </div>
 
-            <!-- Main Navigation Bar (Exactly 5 items matching design) -->
-            <nav class="main-nav" :class="{ 'd-block': showMobileNav }">
-                <div class="container-max">
-                    <Link class="nav-link" :class="{ 'active': $page.url === '/' }" href="/">Home</Link>
-                    <Link class="nav-link" :class="{ 'active': $page.url.startsWith('/products') }" href="/products">Products</Link>
-                    <Link class="nav-link" :class="{ 'active': $page.url.startsWith('/categories') }" href="/categories">Categories</Link>
-                    <Link class="nav-link" :class="{ 'active': $page.url.startsWith('/services') }" href="/services">Our Services</Link>
-                    <Link class="nav-link" :class="{ 'active': $page.url.startsWith('/profile') || $page.url.startsWith('/dashboard') || $page.url.startsWith('/orders') }" :href="user ? '/dashboard' : '/profile'">My account</Link>
+            <!-- Main Navigation Bar with Active Highlights -->
+            <nav class="main-nav" :class="{ 'd-block': showMobileNav, 'open': showMobileNav }">
+                <div class="container-max nav-items-container">
+                    <Link
+                        class="nav-pill-link"
+                        :class="{ 'active': isRouteActive('home') }"
+                        href="/"
+                    >
+                        <i class="fa-solid fa-house nav-pill-icon"></i>
+                        <span>Home</span>
+                    </Link>
+                    <Link
+                        class="nav-pill-link"
+                        :class="{ 'active': isRouteActive('products') }"
+                        href="/products"
+                    >
+                        <i class="fa-solid fa-gift nav-pill-icon"></i>
+                        <span>Products</span>
+                    </Link>
+                    <Link
+                        class="nav-pill-link"
+                        :class="{ 'active': isRouteActive('categories') }"
+                        href="/categories"
+                    >
+                        <i class="fa-solid fa-shapes nav-pill-icon"></i>
+                        <span>Categories</span>
+                    </Link>
+                    <Link
+                        class="nav-pill-link"
+                        :class="{ 'active': isRouteActive('services') }"
+                        href="/services"
+                    >
+                        <i class="fa-solid fa-wand-magic-sparkles nav-pill-icon"></i>
+                        <span>Our Services</span>
+                    </Link>
+                    <Link
+                        class="nav-pill-link"
+                        :class="{ 'active': isRouteActive('account') }"
+                        :href="user ? '/dashboard' : '/profile'"
+                    >
+                        <i class="fa-solid fa-circle-user nav-pill-icon"></i>
+                        <span>My Account</span>
+                    </Link>
                 </div>
             </nav>
         </header>
@@ -424,5 +484,78 @@ onMounted(() => {
     border: 2px solid #ffffff;
     box-shadow: 0 2px 6px rgba(142, 42, 78, 0.35);
     line-height: 1;
+}
+
+/* Navigation Pill Styling & Prominent Active Highlighting */
+.nav-items-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+}
+
+.nav-pill-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 18px !important;
+    border-radius: 9999px !important;
+    font-size: 13.5px !important;
+    font-weight: 600 !important;
+    color: #475569 !important;
+    text-decoration: none !important;
+    transition: all 0.25s cubic-bezier(0.165, 0.84, 0.44, 1) !important;
+    border: 1.5px solid transparent !important;
+    white-space: nowrap;
+}
+
+.nav-pill-icon {
+    font-size: 12px;
+    opacity: 0.8;
+    transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.nav-pill-link:hover {
+    color: #8e2a4e !important;
+    background-color: #fff1f5 !important;
+    border-color: #fce7ef !important;
+    transform: translateY(-1px);
+}
+
+.nav-pill-link:hover .nav-pill-icon {
+    transform: scale(1.15);
+    opacity: 1;
+}
+
+/* Prominent Active State Highlighting */
+.nav-pill-link.active {
+    color: #ffffff !important;
+    background: linear-gradient(135deg, #8e2a4e 0%, #691733 100%) !important;
+    font-weight: 700 !important;
+    box-shadow: 0 4px 14px rgba(142, 42, 78, 0.28) !important;
+    border-color: rgba(142, 42, 78, 0.3) !important;
+    transform: translateY(-1px);
+}
+
+.nav-pill-link.active .nav-pill-icon {
+    opacity: 1;
+    color: #ffd7e4 !important;
+    transform: scale(1.1);
+}
+
+@media (max-width: 900px) {
+    .nav-items-container {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 6px;
+        padding: 12px 16px;
+    }
+    .nav-pill-link {
+        width: 100%;
+        justify-content: flex-start;
+        padding: 10px 18px !important;
+        font-size: 14px !important;
+    }
 }
 </style>

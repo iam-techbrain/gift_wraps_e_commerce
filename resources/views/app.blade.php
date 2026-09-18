@@ -71,6 +71,133 @@
             transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
             display: inline-block;
         }
+
+        /* Luxury Initial Page Preloader */
+        #initial-page-preloader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: radial-gradient(circle at 50% 40%, #ffffff 0%, #fff7fa 55%, #fae6ed 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 99999999;
+            transition: opacity 0.4s cubic-bezier(0.4, 0, 0.2, 1), visibility 0.4s ease;
+            user-select: none;
+            overflow: hidden;
+        }
+
+        #initial-page-preloader.preloader-fade-out {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .preloader-inner {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            position: relative;
+        }
+
+        .preloader-logo-container {
+            position: relative;
+            width: 120px;
+            height: 120px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 22px;
+        }
+
+        .preloader-glow-ring {
+            position: absolute;
+            inset: -14px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(142, 42, 78, 0.16) 0%, rgba(251, 191, 36, 0.12) 55%, transparent 70%);
+            animation: preloader-pulse 2.2s infinite ease-in-out;
+        }
+
+        .preloader-spinner-ring {
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            border: 2.5px solid rgba(142, 42, 78, 0.1);
+            border-top-color: #8e2a4e;
+            border-right-color: #fbbf24;
+            animation: preloader-spin 1.1s infinite linear;
+        }
+
+        .preloader-logo-img {
+            max-width: 82px;
+            max-height: 82px;
+            object-fit: contain;
+            filter: drop-shadow(0 4px 10px rgba(142, 42, 78, 0.15));
+            animation: preloader-float 2.4s infinite ease-in-out;
+        }
+
+        .preloader-brand-title {
+            font-family: 'Playfair Display', Georgia, serif;
+            font-size: 21px;
+            font-weight: 700;
+            color: #5c1830;
+            margin: 0 0 5px;
+            letter-spacing: -0.2px;
+        }
+
+        .preloader-brand-subtitle {
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: #9c4d6a;
+            margin: 0 0 16px;
+        }
+
+        .preloader-track {
+            width: 150px;
+            height: 3.5px;
+            background: rgba(142, 42, 78, 0.1);
+            border-radius: 9999px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .preloader-bar {
+            position: absolute;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            width: 40%;
+            background: linear-gradient(90deg, #8e2a4e, #d94677, #fbbf24);
+            border-radius: 9999px;
+            animation: preloader-indeterminate 1.5s infinite ease-in-out;
+        }
+
+        @keyframes preloader-spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes preloader-pulse {
+            0%, 100% { transform: scale(0.92); opacity: 0.6; }
+            50% { transform: scale(1.12); opacity: 1; }
+        }
+
+        @keyframes preloader-float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-4px); }
+        }
+
+        @keyframes preloader-indeterminate {
+            0% { left: -40%; width: 30%; }
+            50% { left: 25%; width: 60%; }
+            100% { left: 100%; width: 30%; }
+        }
     </style>
 
     <!-- Razorpay Checkout Script -->
@@ -84,6 +211,35 @@
     @inertiaHead
 </head>
 <body class="font-sans antialiased text-slate-800 bg-[#fffdfb] selection:bg-[#8e2a4e] selection:text-white">
+    <!-- Luxury Page Preloader -->
+    <div id="initial-page-preloader" aria-hidden="true">
+        <div class="preloader-inner">
+            <div class="preloader-logo-container">
+                <div class="preloader-glow-ring"></div>
+                <div class="preloader-spinner-ring"></div>
+                <img src="{{ asset('assets/users/images/gifts-and-wraps-logo.png') }}" alt="Gifts & Wraps" class="preloader-logo-img" />
+            </div>
+            <div class="preloader-brand-title">Gifts and Wraps</div>
+            <div class="preloader-brand-subtitle">Curating Luxury Moments</div>
+            <div class="preloader-track">
+                <div class="preloader-bar"></div>
+            </div>
+        </div>
+    </div>
+
     @inertia
+
+    <script>
+        // Automatic preloader fallback dismisser
+        window.addEventListener('load', function() {
+            setTimeout(function() {
+                var p = document.getElementById('initial-page-preloader');
+                if (p) {
+                    p.classList.add('preloader-fade-out');
+                    setTimeout(function() { if (p && p.parentNode) p.remove(); }, 450);
+                }
+            }, 250);
+        });
+    </script>
 </body>
 </html>

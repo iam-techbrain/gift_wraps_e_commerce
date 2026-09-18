@@ -17,12 +17,26 @@ createInertiaApp({
         return page;
     },
     setup({ el, App, props, plugin }) {
-        return createApp({ render: () => h(App, props) })
+        const vueApp = createApp({ render: () => h(App, props) })
             .use(plugin)
             .mount(el);
+
+        // Smoothly dismiss preloader after initial mount
+        const preloader = document.getElementById('initial-page-preloader');
+        if (preloader) {
+            preloader.classList.add('preloader-fade-out');
+            setTimeout(() => {
+                if (preloader.parentNode) {
+                    preloader.parentNode.removeChild(preloader);
+                }
+            }, 450);
+        }
+
+        return vueApp;
     },
     progress: {
         color: '#8e2a4e',
+        includeCSS: true,
         showSpinner: true,
     },
 });
