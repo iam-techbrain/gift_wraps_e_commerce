@@ -1,5 +1,5 @@
 <script setup>
-import { ref, watch } from 'vue';
+import { ref, watch, onMounted, onUnmounted, nextTick } from 'vue';
 import { Head, Link, router } from '@inertiajs/vue3';
 import StoreLayout from '@/Layouts/StoreLayout.vue';
 import ProductCard from '@/Components/ProductCard.vue';
@@ -78,6 +78,45 @@ const resetFilters = () => {
         },
     });
 };
+
+// Category Horizontal Scroll State & Logic
+const categoryScrollRef = ref(null);
+const canScrollLeft = ref(false);
+const canScrollRight = ref(false);
+
+const updateScrollButtons = () => {
+    if (!categoryScrollRef.value) return;
+    const el = categoryScrollRef.value;
+    canScrollLeft.value = el.scrollLeft > 6;
+    canScrollRight.value = el.scrollLeft + el.clientWidth < el.scrollWidth - 6;
+};
+
+const scrollCategories = (direction) => {
+    if (!categoryScrollRef.value) return;
+    const scrollDistance = Math.max(200, Math.round(categoryScrollRef.value.clientWidth * 0.6));
+    categoryScrollRef.value.scrollBy({
+        left: direction === 'left' ? -scrollDistance : scrollDistance,
+        behavior: 'smooth',
+    });
+    setTimeout(updateScrollButtons, 350);
+};
+
+onMounted(() => {
+    nextTick(() => {
+        updateScrollButtons();
+    });
+    window.addEventListener('resize', updateScrollButtons);
+});
+
+onUnmounted(() => {
+    window.removeEventListener('resize', updateScrollButtons);
+});
+
+watch(() => props.categories, () => {
+    nextTick(() => {
+        updateScrollButtons();
+    });
+}, { deep: true });
 </script>
 
 <template>
@@ -151,24 +190,65 @@ const resetFilters = () => {
 
                 </div>
 
-                <!-- Category Quick Pills -->
-                <div v-if="categories.length > 0" class="flex items-center gap-2 overflow-x-auto no-scrollbar pt-2 border-t border-slate-100">
-                    <button
-                        @click="categoryId = ''; applyFilters();"
-                        class="px-3 py-1 text-xs font-bold rounded-full transition shrink-0"
-                        :class="!categoryId ? 'bg-[#8e2a4e] text-white' : 'bg-slate-100 text-slate-600 hover:bg-pink-50'"
+                <!-- Category Quick Pills Slider with Nav Arrows & Sleek Scrollbar -->
+                <div v-if="categories.length > 0" class="relative pt-2.5 border-t border-slate-100 group">
+                    
+                    <!-- Left Arrow Button with soft gradient fade -->
+                    <div
+                        v-show="canScrollLeft"
+                        class="absolute left-0 top-2.5 bottom-0 z-10 flex items-center pr-3 bg-gradient-to-r from-white via-white/95 to-transparent transition-opacity duration-200"
                     >
-                        All
-                    </button>
-                    <button
-                        v-for="cat in categories"
-                        :key="cat.id"
-                        @click="categoryId = cat.id; applyFilters();"
-                        class="px-3 py-1 text-xs font-bold rounded-full transition shrink-0"
-                        :class="categoryId == cat.id ? 'bg-[#8e2a4e] text-white' : 'bg-slate-100 text-slate-600 hover:bg-pink-50'"
+                        <button
+                            type="button"
+                            @click="scrollCategories('left')"
+                            class="w-7 h-7 flex items-center justify-center rounded-full bg-white shadow-md border border-slate-200 text-slate-700 hover:text-white hover:bg-[#8e2a4e] hover:border-[#8e2a4e] transition-all duration-200 focus:outline-none active:scale-90 cursor-pointer"
+                            title="Previous categories"
+                            aria-label="Previous categories"
+                        >
+                            <i class="fa-solid fa-chevron-left text-[10px]"></i>
+                        </button>
+                    </div>
+
+                    <!-- Category Pills List (Smooth + Thin Scrollbar) -->
+                    <div
+                        ref="categoryScrollRef"
+                        @scroll.passive="updateScrollButtons"
+                        class="flex items-center gap-2 overflow-x-auto custom-slim-scrollbar pb-2 pt-0.5 px-0.5 scroll-smooth"
                     >
-                        {{ cat.name }}
-                    </button>
+                        <button
+                            @click="categoryId = ''; applyFilters();"
+                            class="px-3.5 py-1 text-xs font-bold rounded-full transition-all shrink-0 whitespace-nowrap"
+                            :class="!categoryId ? 'bg-[#8e2a4e] text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-pink-50 hover:text-[#8e2a4e]'"
+                        >
+                            All
+                        </button>
+                        <button
+                            v-for="cat in categories"
+                            :key="cat.id"
+                            @click="categoryId = cat.id; applyFilters();"
+                            class="px-3.5 py-1 text-xs font-bold rounded-full transition-all shrink-0 whitespace-nowrap"
+                            :class="categoryId == cat.id ? 'bg-[#8e2a4e] text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-pink-50 hover:text-[#8e2a4e]'"
+                        >
+                            {{ cat.name }}
+                        </button>
+                    </div>
+
+                    <!-- Right Arrow Button with soft gradient fade -->
+                    <div
+                        v-show="canScrollRight"
+                        class="absolute right-0 top-2.5 bottom-0 z-10 flex items-center pl-3 bg-gradient-to-l from-white via-white/95 to-transparent transition-opacity duration-200"
+                    >
+                        <button
+                            type="button"
+                            @click="scrollCategories('right')"
+                            class="w-7 h-7 flex items-center justify-center rounded-full bg-white shadow-md border border-slate-200 text-slate-700 hover:text-white hover:bg-[#8e2a4e] hover:border-[#8e2a4e] transition-all duration-200 focus:outline-none active:scale-90 cursor-pointer"
+                            title="Next categories"
+                            aria-label="Next categories"
+                        >
+                            <i class="fa-solid fa-chevron-right text-[10px]"></i>
+                        </button>
+                    </div>
+
                 </div>
             </div>
 
@@ -211,3 +291,25 @@ const resetFilters = () => {
         </div>
     </StoreLayout>
 </template>
+
+<style scoped>
+.custom-slim-scrollbar {
+    scrollbar-width: thin;
+    scrollbar-color: #cbd5e1 transparent;
+}
+.custom-slim-scrollbar::-webkit-scrollbar {
+    height: 4px;
+}
+.custom-slim-scrollbar::-webkit-scrollbar-track {
+    background: #f8fafc;
+    border-radius: 9999px;
+}
+.custom-slim-scrollbar::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 9999px;
+    transition: background-color 0.2s ease;
+}
+.custom-slim-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: #8e2a4e;
+}
+</style>
