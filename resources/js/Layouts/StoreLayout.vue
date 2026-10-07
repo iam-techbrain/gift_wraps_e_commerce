@@ -300,18 +300,7 @@ onMounted(() => {
                             Crafting unforgettable moments with luxury handcrafted gift hampers, artisan wrapping, and personalized keepsakes delivered straight to their doorstep.
                         </p>
                         <div class="d-flex align-items-center gap-2">
-                            <a href="#" class="social-icon-btn rounded-circle d-flex align-items-center justify-content-center text-white text-decoration-none" title="Instagram">
-                                <i class="fa-brands fa-instagram fs-6"></i>
-                            </a>
-                            <a href="#" class="social-icon-btn rounded-circle d-flex align-items-center justify-content-center text-white text-decoration-none" title="Facebook">
-                                <i class="fa-brands fa-facebook-f fs-6"></i>
-                            </a>
-                            <a href="#" class="social-icon-btn rounded-circle d-flex align-items-center justify-content-center text-white text-decoration-none" title="Pinterest">
-                                <i class="fa-brands fa-pinterest-p fs-6"></i>
-                            </a>
-                            <a href="https://wa.me/" target="_blank" class="social-icon-btn rounded-circle d-flex align-items-center justify-content-center text-white text-decoration-none" title="WhatsApp">
-                                <i class="fa-brands fa-whatsapp fs-6"></i>
-                            </a>
+                            
                         </div>
                     </div>
 
