@@ -69,7 +69,7 @@
                 </form>
                 <div class="text-slate-400 text-xs font-semibold d-flex flex-column gap-1.5">
                     <div><i class="fa-solid fa-phone me-1.5 text-rose-400"></i> Support: +91 99342 89023</div>
-                    <div><i class="fa-solid fa-envelope me-1.5 text-rose-400"></i> Email: support@giftsandwraps.com</div>
+                    <div><i class="fa-solid fa-envelope me-1.5 text-rose-400"></i> Email: giftsandwraps26@gmail.com</div>
                 </div>
             </div>
         </div>

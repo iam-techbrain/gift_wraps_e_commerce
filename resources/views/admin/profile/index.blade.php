@@ -236,7 +236,7 @@
                                     <label class="form-label fw-bold text-dark">Phone / WhatsApp Number</label>
                                     <div class="input-group">
                                         <span class="input-group-text bg-light"><i class="fas fa-phone text-muted"></i></span>
-                                        <input type="text" name="phone" class="form-control" value="{{ old('phone', $user->phone) }}" placeholder="+91 12345 67890">
+                                        <input type="text" name="phone" class="form-control" value="{{ old('phone', $user->phone) }}" placeholder="+91 99342 89023">
                                     </div>
                                 </div>
 
