@@ -16,7 +16,7 @@
                     <a href="https://www.instagram.com/giftsandwraps26/" class="social-icon-btn rounded-circle d-flex align-items-center justify-content-center text-white text-decoration-none" title="Instagram">
                         <i class="fa-brands fa-instagram fs-6"></i>
                     </a>
-                    <a href="https://wa.me/919934289023?text=Hello%20I%20want%20more%20details" target="_blank" class="social-icon-btn rounded-circle d-flex align-items-center justify-content-center text-white text-decoration-none" title="WhatsApp">
+                    <a href="https://wa.me/918847764659?text=Hello%20I%20want%20more%20details" target="_blank" class="social-icon-btn rounded-circle d-flex align-items-center justify-content-center text-white text-decoration-none" title="WhatsApp">
                         <i class="fa-brands fa-whatsapp fs-6"></i>
                     </a>
                 </div>
