@@ -22,7 +22,7 @@ const props = defineProps({
 });
 
 // =========================================================================
-// 🎁 HERO 3D CAROUSEL SLIDES (Clean, Crisp, High-Resolution Posters)
+// 🎁 HERO 3D CAROUSEL SLIDES ( Clean, Crisp, High-Resolution Posters )
 // =========================================================================
 const heroSlides = ref([
     {
