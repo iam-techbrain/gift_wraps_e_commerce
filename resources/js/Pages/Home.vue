@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed } from 'vue';
+import { ref, computed, onMounted, onUnmounted } from 'vue';
 import { Head, Link } from '@inertiajs/vue3';
 import StoreLayout from '@/Layouts/StoreLayout.vue';
 import HomeCategoryCard from '@/Components/HomeCategoryCard.vue';
@@ -19,6 +19,87 @@ const props = defineProps({
         type: Array,
         default: () => [],
     },
+});
+
+// =========================================================================
+// 🎁 HERO 3D CAROUSEL SLIDES (header_image_1.png & header_image_2.png)
+// =========================================================================
+const heroSlides = ref([
+    {
+        id: 1,
+        image: '/assets/images/header_image_1.png',
+        tag: 'NEW COLLECTION',
+        title: 'Gifts that move hearts',
+        badge: '🎀 Free premium wrap',
+    },
+    {
+        id: 2,
+        image: '/assets/images/header_image_2.png',
+        tag: 'EXCLUSIVE HAMPERS',
+        title: 'Curated with pure love',
+        badge: '✨ Personalize in minutes',
+    },
+]);
+
+const activeHeroIndex = ref(0);
+let heroAutoPlayTimer = null;
+
+const nextHeroSlide = () => {
+    if (heroSlides.value.length > 0) {
+        activeHeroIndex.value = (activeHeroIndex.value + 1) % heroSlides.value.length;
+    }
+};
+
+const prevHeroSlide = () => {
+    if (heroSlides.value.length > 0) {
+        activeHeroIndex.value = (activeHeroIndex.value - 1 + heroSlides.value.length) % heroSlides.value.length;
+    }
+};
+
+const goToHeroSlide = (index) => {
+    activeHeroIndex.value = index;
+};
+
+const startHeroAutoPlay = () => {
+    stopHeroAutoPlay();
+    heroAutoPlayTimer = setInterval(() => {
+        nextHeroSlide();
+    }, 4500);
+};
+
+const stopHeroAutoPlay = () => {
+    if (heroAutoPlayTimer) {
+        clearInterval(heroAutoPlayTimer);
+        heroAutoPlayTimer = null;
+    }
+};
+
+// Touch swipe gestures for mobile
+let touchStartX = 0;
+let touchEndX = 0;
+
+const onHeroTouchStart = (e) => {
+    touchStartX = e.changedTouches[0].screenX;
+};
+
+const onHeroTouchEnd = (e) => {
+    touchEndX = e.changedTouches[0].screenX;
+    const diff = touchEndX - touchStartX;
+    if (Math.abs(diff) > 40) {
+        if (diff < 0) {
+            nextHeroSlide();
+        } else {
+            prevHeroSlide();
+        }
+    }
+};
+
+onMounted(() => {
+    startHeroAutoPlay();
+});
+
+onUnmounted(() => {
+    stopHeroAutoPlay();
 });
 
 const activeBannerIndex = ref(0);
@@ -65,50 +146,112 @@ const paginationLinks = computed(() => {
         <!-- 1. Hero 3D Section -->
         <section class="hero3d">
             <div class="container-max hero-grid">
+                <!-- Left Hero Copy -->
                 <div class="hero-copy">
-                    <div class="eyebrow">A cinematic gifting experience</div>
-                    <h1>Turn every feeling into a <span>beautiful gift.</span></h1>
-                    <p>
+                    <div class="hero-curated-badge">
+                        <i class="fa-solid fa-sparkles text-amber-500"></i>
+                        <span>A CINEMATIC GIFTING EXPERIENCE</span>
+                    </div>
+                    <h1 class="hero-heading">
+                        Turn every feeling into a <span class="hero-gradient-text">beautiful gift.</span>
+                    </h1>
+                    <p class="hero-desc">
                         Explore personalized keepsakes, luxury hampers, flowers and
                         celebration-ready surprises through a smooth, immersive shopping
                         experience.
                     </p>
                     <div class="hero-actions">
-                        <Link class="btn btn-primary px-4 py-2" href="/products">Shop all gifts</Link>
-                        <a class="btn btn-light px-4 py-2" href="#occasions">Explore occasions</a>
+                        <Link class="btn btn-luxury-primary" href="/products">
+                            <span>Shop all gifts</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </Link>
+                        <a class="btn btn-luxury-light" href="#occasions">
+                            <span>Explore occasions</span>
+                        </a>
                     </div>
                     <div class="trust-row">
-                        <span>✓ Secure checkout</span><span>✓ Premium packaging</span><span>✓ Live order tracking</span>
+                        <span class="trust-chip"><i class="fa-solid fa-shield-halved text-emerald-600"></i> Secure checkout</span>
+                        <span class="trust-chip"><i class="fa-solid fa-gift text-rose-600"></i> Premium packaging</span>
+                        <span class="trust-chip"><i class="fa-solid fa-truck-fast text-amber-600"></i> Live order tracking</span>
                     </div>
                 </div>
-                <div class="hero-stage">
-                    <div class="video-card" id="heroMotion">
-                        <video
-                            autoplay
-                            muted
-                            loop
-                            playsinline
-                            poster="https://images.unsplash.com/photo-1549465220-1a8b9238cd48?auto=format&fit=crop&w=1200&q=90"
-                        >
-                            <source src="https://cdn.coverr.co/videos/coverr-wrapping-a-gift-1570/1080p.mp4" type="video/mp4" />
-                            <img src="https://images.unsplash.com/photo-1549465220-1a8b9238cd48?auto=format&fit=crop&w=1200&q=90" alt="Luxury gifts" />
-                        </video>
-                        <div class="video-overlay">
-                            <div>
-                                <small>NEW COLLECTION</small>
-                                <div class="video-label">Gifts that move hearts</div>
+
+                <!-- Right Hero Showcase Stage -->
+                <div class="hero-stage hero-showcase-stage">
+                    <!-- Ambient Glow Aura behind the frame -->
+                    <div class="hero-ambient-glow" aria-hidden="true"></div>
+
+                    <!-- Ambient Floating Luxury Sparkles -->
+                    <span class="hero-spark hs1" aria-hidden="true">✦</span>
+                    <span class="hero-spark hs2" aria-hidden="true">✧</span>
+                    <span class="hero-spark hs3" aria-hidden="true">✦</span>
+
+                    <!-- Floating Luxury Badges (Carefully positioned outside poster bounds) -->
+                    <div class="hero-floating-pill pill-top-right">
+                        <i class="fa-solid fa-crown text-amber-500"></i>
+                        <span>Handcrafted Hampers</span>
+                    </div>
+
+                    <div class="hero-floating-pill pill-bottom-left">
+                        <i class="fa-solid fa-gift text-rose-500"></i>
+                        <span>Free Luxury Gift Wrap</span>
+                    </div>
+
+                    <div
+                        class="hero-poster-showcase"
+                        @mouseenter="stopHeroAutoPlay"
+                        @mouseleave="startHeroAutoPlay"
+                        @touchstart="onHeroTouchStart"
+                        @touchend="onHeroTouchEnd"
+                    >
+                        <!-- Poster Frame (Clean, Uncut 1:1 Aspect Ratio with Gold Glass Trim) -->
+                        <div class="hero-poster-frame">
+                            <div class="hero-carousel-track">
+                                <div
+                                    v-for="(slide, index) in heroSlides"
+                                    :key="slide.id || index"
+                                    class="hero-slide-item"
+                                    :class="{ 'active': activeHeroIndex === index }"
+                                >
+                                    <img :src="slide.image" :alt="slide.title || 'Gift Promo'" class="hero-slide-img" />
+                                </div>
                             </div>
+
+                            <!-- Glass Sheen Overlay for 3D depth -->
+                            <div class="hero-glass-sheen" aria-hidden="true"></div>
+
+                            <!-- Previous & Next Controls (Refined luxury glassmorphism) -->
+                            <button
+                                type="button"
+                                class="hero-arrow-btn hero-arrow-prev"
+                                @click.stop="prevHeroSlide"
+                                aria-label="Previous Slide"
+                            >
+                                <i class="fa-solid fa-chevron-left"></i>
+                            </button>
+                            <button
+                                type="button"
+                                class="hero-arrow-btn hero-arrow-next"
+                                @click.stop="nextHeroSlide"
+                                aria-label="Next Slide"
+                            >
+                                <i class="fa-solid fa-chevron-right"></i>
+                            </button>
+                        </div>
+
+                        <!-- Slide Indicators (Luxury capsule beneath the frame) -->
+                        <div class="hero-dots-indicator">
+                            <button
+                                v-for="(_, index) in heroSlides"
+                                :key="index"
+                                type="button"
+                                class="hero-dot"
+                                :class="{ 'active': activeHeroIndex === index }"
+                                @click.stop="goToHeroSlide(index)"
+                                :aria-label="`Slide ${index + 1}`"
+                            ></button>
                         </div>
                     </div>
-                    <div class="gift-cube">
-                        <div class="cube-face cube-front"></div>
-                        <div class="cube-face cube-back"></div>
-                        <div class="cube-face cube-top"></div>
-                        <i class="ribbon-v"></i><i class="ribbon-h"></i>
-                    </div>
-                    <div class="floating-note note-one">🎀 Free premium wrap</div>
-                    <div class="floating-note note-two">✨ Personalize in minutes</div>
-                    <i class="spark s1"></i><i class="spark s2"></i><i class="spark s3"></i>
                 </div>
             </div>
         </section>
@@ -498,6 +641,386 @@ const paginationLinks = computed(() => {
     .product-grid {
         grid-template-columns: repeat(2, 1fr) !important;
         gap: 12px !important;
+    }
+}
+
+/* ========================================================= */
+/* 🎁 HERO CINEMATIC LUXURY SHOWCASE STYLES                   */
+/* ========================================================= */
+.hero-curated-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 18px;
+    background: rgba(255, 255, 255, 0.9);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(214, 164, 72, 0.45);
+    border-radius: 9999px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    color: #68162f;
+    text-transform: uppercase;
+    box-shadow: 0 4px 16px rgba(104, 22, 47, 0.08);
+    margin-bottom: 20px;
+}
+
+.hero-heading {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: clamp(2.3rem, 3.8vw, 3.6rem);
+    font-weight: 800;
+    line-height: 1.15;
+    color: #1a060d;
+    margin-bottom: 20px;
+    letter-spacing: -0.02em;
+}
+
+.hero-gradient-text {
+    background: linear-gradient(135deg, #68162f 0%, #a8244e 50%, #d6a448 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    display: inline-block;
+}
+
+.hero-desc {
+    font-size: 1.05rem;
+    line-height: 1.7;
+    color: #5a3542;
+    max-width: 520px;
+    margin-bottom: 28px;
+}
+
+.btn-luxury-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 13px 28px;
+    background: linear-gradient(135deg, #68162f 0%, #8e2348 100%);
+    color: #ffffff !important;
+    font-weight: 700;
+    font-size: 0.92rem;
+    border-radius: 9999px;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    box-shadow: 0 10px 25px rgba(104, 22, 47, 0.35);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.btn-luxury-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 14px 32px rgba(104, 22, 47, 0.45);
+    background: linear-gradient(135deg, #7d1a38 0%, #a32954 100%);
+}
+
+.btn-luxury-primary i {
+    transition: transform 0.25s ease;
+}
+
+.btn-luxury-primary:hover i {
+    transform: translateX(4px);
+}
+
+.btn-luxury-light {
+    display: inline-flex;
+    align-items: center;
+    padding: 13px 26px;
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(10px);
+    color: #68162f !important;
+    font-weight: 700;
+    font-size: 0.92rem;
+    border-radius: 9999px;
+    border: 1.5px solid rgba(104, 22, 47, 0.2);
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.05);
+    transition: all 0.3s ease;
+}
+
+.btn-luxury-light:hover {
+    background: #ffffff;
+    border-color: #68162f;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(104, 22, 47, 0.15);
+}
+
+.trust-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 15px;
+    background: rgba(255, 255, 255, 0.75);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.95);
+    border-radius: 9999px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #4a1d2c;
+    box-shadow: 0 2px 10px rgba(104, 22, 47, 0.04);
+}
+
+/* Right Side Showcase Stage */
+.hero-showcase-stage {
+    position: relative !important;
+    height: auto !important;
+    min-height: 560px;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    perspective: none !important;
+}
+
+.hero-ambient-glow {
+    position: absolute;
+    width: 520px;
+    height: 520px;
+    background: radial-gradient(circle, rgba(214, 164, 72, 0.38) 0%, rgba(142, 35, 72, 0.22) 50%, transparent 70%);
+    border-radius: 50%;
+    filter: blur(55px);
+    z-index: 1;
+    animation: pulseAura 7s ease-in-out infinite alternate;
+}
+
+@keyframes pulseAura {
+    0% { transform: scale(0.92); opacity: 0.7; }
+    100% { transform: scale(1.08); opacity: 1; }
+}
+
+.hero-spark {
+    position: absolute;
+    color: #d6a448;
+    filter: drop-shadow(0 0 8px rgba(214, 164, 72, 0.8));
+    pointer-events: none;
+    z-index: 4;
+}
+
+.hs1 { top: 20px; left: 10px; font-size: 22px; animation: twinkleStar 3.5s ease-in-out infinite; }
+.hs2 { bottom: 60px; right: 20px; font-size: 28px; animation: twinkleStar 4.5s ease-in-out infinite 1.2s; }
+.hs3 { top: 48%; right: -25px; font-size: 20px; animation: twinkleStar 3s ease-in-out infinite 0.7s; }
+
+@keyframes twinkleStar {
+    0%, 100% { opacity: 0.35; transform: scale(0.85) rotate(0deg); }
+    50% { opacity: 1; transform: scale(1.2) rotate(15deg); }
+}
+
+.hero-floating-pill {
+    position: absolute;
+    z-index: 12;
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    padding: 10px 18px;
+    border-radius: 9999px;
+    border: 1.5px solid rgba(214, 164, 72, 0.45);
+    box-shadow: 0 12px 35px rgba(104, 22, 47, 0.16);
+    font-size: 13px;
+    font-weight: 700;
+    color: #4a1122;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
+    pointer-events: none;
+    animation: pillFloat 4.8s ease-in-out infinite;
+}
+
+.pill-top-right {
+    top: 15px;
+    right: -20px;
+    animation-delay: 0s;
+}
+
+.pill-bottom-left {
+    bottom: 35px;
+    left: -20px;
+    animation-delay: 2.4s;
+}
+
+@keyframes pillFloat {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-7px); }
+}
+
+.hero-poster-showcase {
+    position: relative;
+    z-index: 5;
+    width: 100%;
+    max-width: 490px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    user-select: none;
+    cursor: grab;
+}
+
+.hero-poster-showcase:active {
+    cursor: grabbing;
+}
+
+.hero-poster-frame {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    border-radius: 32px;
+    overflow: hidden;
+    background: #ffffff;
+    border: 2px solid rgba(214, 164, 72, 0.45);
+    box-shadow: 0 28px 75px -12px rgba(104, 22, 47, 0.32), 
+                0 10px 30px -5px rgba(214, 164, 72, 0.22), 
+                0 0 0 1px rgba(255, 255, 255, 0.95) inset;
+    transition: transform 0.4s ease, box-shadow 0.4s ease;
+}
+
+.hero-poster-showcase:hover .hero-poster-frame {
+    transform: translateY(-5px);
+    box-shadow: 0 35px 85px -12px rgba(104, 22, 47, 0.4), 
+                0 14px 35px -5px rgba(214, 164, 72, 0.3), 
+                0 0 0 1px rgba(255, 255, 255, 1) inset;
+}
+
+.hero-glass-sheen {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(130deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.04) 30%, transparent 60%);
+    pointer-events: none;
+    z-index: 5;
+}
+
+.hero-carousel-track {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+}
+
+.hero-slide-item {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.75s cubic-bezier(0.4, 0, 0.2, 1), transform 0.75s cubic-bezier(0.4, 0, 0.2, 1);
+    transform: scale(1.03);
+    z-index: 1;
+}
+
+.hero-slide-item.active {
+    opacity: 1;
+    visibility: visible;
+    transform: scale(1);
+    z-index: 2;
+}
+
+.hero-slide-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover; /* Exact square fill - zero blank borders */
+    background: #ffffff;
+    display: block;
+}
+
+/* Glassmorphism Prev / Next Arrows */
+.hero-arrow-btn {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1.5px solid rgba(214, 164, 72, 0.4);
+    color: #68162f;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    cursor: pointer;
+    z-index: 10;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 8px 22px rgba(104, 22, 47, 0.18);
+    opacity: 0;
+}
+
+.hero-poster-frame:hover .hero-arrow-btn {
+    opacity: 1;
+}
+
+.hero-arrow-btn:hover {
+    background: linear-gradient(135deg, #68162f 0%, #8e2348 100%);
+    color: #ffffff;
+    border-color: rgba(255, 255, 255, 0.6);
+    transform: translateY(-50%) scale(1.1);
+    box-shadow: 0 10px 28px rgba(104, 22, 47, 0.4);
+}
+
+.hero-arrow-prev {
+    left: 16px;
+}
+
+.hero-arrow-next {
+    right: 16px;
+}
+
+/* Slide Indicator Dots - Underneath the poster frame */
+.hero-dots-indicator {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    padding: 8px 22px;
+    border-radius: 9999px;
+    border: 1.5px solid rgba(214, 164, 72, 0.35);
+    box-shadow: 0 8px 24px rgba(104, 22, 47, 0.12);
+    z-index: 10;
+}
+
+.hero-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 9999px;
+    background: #e8cad3;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.hero-dot.active {
+    width: 28px;
+    border-radius: 12px;
+    background: linear-gradient(90deg, #68162f, #d6a448);
+    box-shadow: 0 2px 10px rgba(104, 22, 47, 0.4);
+}
+
+@media (max-width: 992px) {
+    .hero-floating-pill {
+        display: none !important;
+    }
+}
+
+@media (max-width: 768px) {
+    .hero-poster-showcase {
+        max-width: 360px;
+    }
+    .hero-arrow-btn {
+        opacity: 0.9 !important;
+        width: 36px;
+        height: 36px;
+        font-size: 13px;
+    }
+    .hero-arrow-prev {
+        left: 8px;
+    }
+    .hero-arrow-next {
+        right: 8px;
+    }
+    .hero-dots-indicator {
+        padding: 6px 16px;
     }
 }
 </style>
