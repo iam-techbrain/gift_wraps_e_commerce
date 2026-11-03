@@ -22,22 +22,18 @@ const props = defineProps({
 });
 
 // =========================================================================
-// 🎁 HERO 3D CAROUSEL SLIDES (header_image_1.png & header_image_2.png)
+// 🎁 HERO 3D CAROUSEL SLIDES (Clean, Crisp, High-Resolution Posters)
 // =========================================================================
 const heroSlides = ref([
     {
         id: 1,
         image: '/assets/images/header_image_1.png',
-        tag: 'NEW COLLECTION',
-        title: 'Gifts that move hearts',
-        badge: '🎀 Free premium wrap',
+        title: 'Festive Season Mega Sale',
     },
     {
         id: 2,
-        image: '/assets/images/header_image_2.png',
-        tag: 'EXCLUSIVE HAMPERS',
-        title: 'Curated with pure love',
-        badge: '✨ Personalize in minutes',
+        image: '/assets/images/header_image_2_clean.png',
+        title: 'Print Your Emotions - Custom Printing & Gifts',
     },
 ]);
 
@@ -185,17 +181,6 @@ const paginationLinks = computed(() => {
                     <span class="hero-spark hs1" aria-hidden="true">✦</span>
                     <span class="hero-spark hs2" aria-hidden="true">✧</span>
                     <span class="hero-spark hs3" aria-hidden="true">✦</span>
-
-                    <!-- Floating Luxury Badges (Carefully positioned outside poster bounds) -->
-                    <div class="hero-floating-pill pill-top-right">
-                        <i class="fa-solid fa-crown text-amber-500"></i>
-                        <span>Handcrafted Hampers</span>
-                    </div>
-
-                    <div class="hero-floating-pill pill-bottom-left">
-                        <i class="fa-solid fa-gift text-rose-500"></i>
-                        <span>Free Luxury Gift Wrap</span>
-                    </div>
 
                     <div
                         class="hero-poster-showcase"
@@ -677,7 +662,9 @@ const paginationLinks = computed(() => {
 }
 
 .hero-gradient-text {
-    background: linear-gradient(135deg, #68162f 0%, #a8244e 50%, #d6a448 100%);
+    color: #68162f;
+    font-style: italic;
+    background: linear-gradient(135deg, #581126 0%, #8e2348 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     display: inline-block;
@@ -801,44 +788,6 @@ const paginationLinks = computed(() => {
     50% { opacity: 1; transform: scale(1.2) rotate(15deg); }
 }
 
-.hero-floating-pill {
-    position: absolute;
-    z-index: 12;
-    background: rgba(255, 255, 255, 0.95);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    padding: 10px 18px;
-    border-radius: 9999px;
-    border: 1.5px solid rgba(214, 164, 72, 0.45);
-    box-shadow: 0 12px 35px rgba(104, 22, 47, 0.16);
-    font-size: 13px;
-    font-weight: 700;
-    color: #4a1122;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    white-space: nowrap;
-    pointer-events: none;
-    animation: pillFloat 4.8s ease-in-out infinite;
-}
-
-.pill-top-right {
-    top: 15px;
-    right: -20px;
-    animation-delay: 0s;
-}
-
-.pill-bottom-left {
-    bottom: 35px;
-    left: -20px;
-    animation-delay: 2.4s;
-}
-
-@keyframes pillFloat {
-    0%, 100% { transform: translateY(0px); }
-    50% { transform: translateY(-7px); }
-}
-
 .hero-poster-showcase {
     position: relative;
     z-index: 5;
@@ -891,6 +840,7 @@ const paginationLinks = computed(() => {
     width: 100%;
     height: 100%;
     overflow: hidden;
+    background: #ffffff;
 }
 
 .hero-slide-item {
@@ -901,8 +851,9 @@ const paginationLinks = computed(() => {
     opacity: 0;
     visibility: hidden;
     transition: opacity 0.75s cubic-bezier(0.4, 0, 0.2, 1), transform 0.75s cubic-bezier(0.4, 0, 0.2, 1);
-    transform: scale(1.03);
+    transform: scale(1.02);
     z-index: 1;
+    background: #ffffff;
 }
 
 .hero-slide-item.active {
@@ -915,7 +866,7 @@ const paginationLinks = computed(() => {
 .hero-slide-img {
     width: 100%;
     height: 100%;
-    object-fit: cover; /* Exact square fill - zero blank borders */
+    object-fit: contain;
     background: #ffffff;
     display: block;
 }
@@ -925,8 +876,8 @@ const paginationLinks = computed(() => {
     position: absolute;
     top: 50%;
     transform: translateY(-50%);
-    width: 46px;
-    height: 46px;
+    width: 44px;
+    height: 44px;
     border-radius: 50%;
     background: rgba(255, 255, 255, 0.92);
     backdrop-filter: blur(12px);
@@ -936,12 +887,12 @@ const paginationLinks = computed(() => {
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 16px;
+    font-size: 15px;
     cursor: pointer;
     z-index: 10;
     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     box-shadow: 0 8px 22px rgba(104, 22, 47, 0.18);
-    opacity: 0;
+    opacity: 0.85;
 }
 
 .hero-poster-frame:hover .hero-arrow-btn {
