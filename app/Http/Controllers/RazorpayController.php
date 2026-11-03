@@ -384,13 +384,13 @@ class RazorpayController extends Controller
         OrderMailService::sendOrderNotification($order);
 
         if ($request->header('X-Inertia') || !$request->expectsJson()) {
-            return redirect()->route('orders.show', $order->id)->with('success', 'Payment processed successfully!');
+            return redirect()->route('orders.show', ['order' => $order->id, 'purchased' => 1])->with('success', 'Payment processed successfully!');
         }
 
         return response()->json([
             'success' => true,
             'message' => 'Payment processed successfully!',
-            'redirect_url' => route('orders.show', $order->id),
+            'redirect_url' => route('orders.show', ['order' => $order->id, 'purchased' => 1]),
         ]);
     }
 

@@ -336,3 +336,26 @@
 @endpush
 @endif
 
+@push('scripts')
+<!-- Event snippet for Purchase conversion page -->
+<script>
+    @if(($order->payment_status === 'paid' || $order->payment_method === 'cod') && $order->order_status !== 'cancelled')
+    (function() {
+        var storageKey = 'gads_conv_AW18551488392_{{ $order->id }}';
+        if (!sessionStorage.getItem(storageKey)) {
+            var gtagFn = window.gtag || function() {
+                (window.dataLayer = window.dataLayer || []).push(arguments);
+            };
+            gtagFn('event', 'conversion', {
+                'send_to': 'AW-18551488392/ccbBCKujjLEdEIj_hI5F',
+                'value': {{ (float) $order->total_amount }},
+                'currency': 'INR',
+                'transaction_id': '{{ $order->order_number ?? $order->id }}'
+            });
+            sessionStorage.setItem(storageKey, 'true');
+        }
+    })();
+    @endif
+</script>
+@endpush
+
