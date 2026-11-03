@@ -144,31 +144,19 @@ const paginationLinks = computed(() => {
             <div class="container-max hero-grid">
                 <!-- Left Hero Copy -->
                 <div class="hero-copy">
-                    <div class="hero-curated-badge">
-                        <i class="fa-solid fa-sparkles text-amber-500"></i>
-                        <span>A CINEMATIC GIFTING EXPERIENCE</span>
-                    </div>
-                    <h1 class="hero-heading">
-                        Turn every feeling into a <span class="hero-gradient-text">beautiful gift.</span>
-                    </h1>
-                    <p class="hero-desc">
+                    <div class="eyebrow">A cinematic gifting experience</div>
+                    <h1>Turn every feeling into a <span>beautiful gift.</span></h1>
+                    <p>
                         Explore personalized keepsakes, luxury hampers, flowers and
                         celebration-ready surprises through a smooth, immersive shopping
                         experience.
                     </p>
                     <div class="hero-actions">
-                        <Link class="btn btn-luxury-primary" href="/products">
-                            <span>Shop all gifts</span>
-                            <i class="fa-solid fa-arrow-right"></i>
-                        </Link>
-                        <a class="btn btn-luxury-light" href="#occasions">
-                            <span>Explore occasions</span>
-                        </a>
+                        <Link class="btn btn-primary px-4 py-2" href="/products">Shop all gifts</Link>
+                        <a class="btn btn-light px-4 py-2" href="#occasions">Explore occasions</a>
                     </div>
                     <div class="trust-row">
-                        <span class="trust-chip"><i class="fa-solid fa-shield-halved text-emerald-600"></i> Secure checkout</span>
-                        <span class="trust-chip"><i class="fa-solid fa-gift text-rose-600"></i> Premium packaging</span>
-                        <span class="trust-chip"><i class="fa-solid fa-truck-fast text-amber-600"></i> Live order tracking</span>
+                        <span>✓ Secure checkout</span><span>✓ Premium packaging</span><span>✓ Live order tracking</span>
                     </div>
                 </div>
 
@@ -630,120 +618,8 @@ const paginationLinks = computed(() => {
 }
 
 /* ========================================================= */
-/* 🎁 HERO CINEMATIC LUXURY SHOWCASE STYLES                   */
+/* 🎁 HERO SHOWCASE STYLES                                    */
 /* ========================================================= */
-.hero-curated-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 8px 18px;
-    background: rgba(255, 255, 255, 0.9);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    border: 1px solid rgba(214, 164, 72, 0.45);
-    border-radius: 9999px;
-    font-size: 11px;
-    font-weight: 800;
-    letter-spacing: 2px;
-    color: #68162f;
-    text-transform: uppercase;
-    box-shadow: 0 4px 16px rgba(104, 22, 47, 0.08);
-    margin-bottom: 20px;
-}
-
-.hero-heading {
-    font-family: 'Playfair Display', Georgia, serif;
-    font-size: clamp(2.3rem, 3.8vw, 3.6rem);
-    font-weight: 800;
-    line-height: 1.15;
-    color: #1a060d;
-    margin-bottom: 20px;
-    letter-spacing: -0.02em;
-}
-
-.hero-gradient-text {
-    color: #68162f;
-    font-style: italic;
-    background: linear-gradient(135deg, #581126 0%, #8e2348 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    display: inline-block;
-}
-
-.hero-desc {
-    font-size: 1.05rem;
-    line-height: 1.7;
-    color: #5a3542;
-    max-width: 520px;
-    margin-bottom: 28px;
-}
-
-.btn-luxury-primary {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    padding: 13px 28px;
-    background: linear-gradient(135deg, #68162f 0%, #8e2348 100%);
-    color: #ffffff !important;
-    font-weight: 700;
-    font-size: 0.92rem;
-    border-radius: 9999px;
-    border: 1px solid rgba(255, 255, 255, 0.25);
-    box-shadow: 0 10px 25px rgba(104, 22, 47, 0.35);
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.btn-luxury-primary:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 14px 32px rgba(104, 22, 47, 0.45);
-    background: linear-gradient(135deg, #7d1a38 0%, #a32954 100%);
-}
-
-.btn-luxury-primary i {
-    transition: transform 0.25s ease;
-}
-
-.btn-luxury-primary:hover i {
-    transform: translateX(4px);
-}
-
-.btn-luxury-light {
-    display: inline-flex;
-    align-items: center;
-    padding: 13px 26px;
-    background: rgba(255, 255, 255, 0.92);
-    backdrop-filter: blur(10px);
-    color: #68162f !important;
-    font-weight: 700;
-    font-size: 0.92rem;
-    border-radius: 9999px;
-    border: 1.5px solid rgba(104, 22, 47, 0.2);
-    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.05);
-    transition: all 0.3s ease;
-}
-
-.btn-luxury-light:hover {
-    background: #ffffff;
-    border-color: #68162f;
-    transform: translateY(-2px);
-    box-shadow: 0 8px 24px rgba(104, 22, 47, 0.15);
-}
-
-.trust-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 8px 15px;
-    background: rgba(255, 255, 255, 0.75);
-    backdrop-filter: blur(8px);
-    border: 1px solid rgba(255, 255, 255, 0.95);
-    border-radius: 9999px;
-    font-size: 12.5px;
-    font-weight: 600;
-    color: #4a1d2c;
-    box-shadow: 0 2px 10px rgba(104, 22, 47, 0.04);
-}
-
 /* Right Side Showcase Stage */
 .hero-showcase-stage {
     position: relative !important;
