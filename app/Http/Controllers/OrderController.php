@@ -165,7 +165,7 @@ class OrderController extends Controller
             ], 201);
         }
 
-        return redirect()->route('orders.show', $order->id)->with('success', 'Order placed successfully!');
+        return redirect()->route('orders.show', ['order' => $order->id, 'purchased' => 1])->with('success', 'Order placed successfully!');
     }
 
     /**

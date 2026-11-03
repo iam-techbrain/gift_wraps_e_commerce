@@ -1,6 +1,6 @@
 <script setup>
-import { ref, computed } from 'vue';
-import { Head, Link, router } from '@inertiajs/vue3';
+import { ref, computed, onMounted } from 'vue';
+import { Head, Link, router, usePage } from '@inertiajs/vue3';
 import StoreLayout from '@/Layouts/StoreLayout.vue';
 
 const props = defineProps({
@@ -10,6 +10,7 @@ const props = defineProps({
     },
 });
 
+const page = usePage();
 const isPaying = ref(false);
 const paymentError = ref('');
 
@@ -208,6 +209,78 @@ const payNow = async () => {
         isPaying.value = false;
     }
 };
+
+// Google Ads Purchase Conversion Tracking
+const trackPurchaseConversion = () => {
+    if (!props.order) return;
+
+    const paymentStatus = (props.order.payment_status || '').toLowerCase();
+    const paymentMethod = (props.order.payment_method || '').toLowerCase();
+    const orderStatus = (props.order.order_status || '').toLowerCase();
+
+    // Do not trigger conversion if order is cancelled or payment failed
+    if (paymentStatus === 'failed' || orderStatus === 'cancelled') {
+        return;
+    }
+
+    // Must be either paid online or placed via Cash on Delivery
+    const isSuccessfulOrder = paymentStatus === 'paid' || paymentMethod === 'cod';
+    if (!isSuccessfulOrder) {
+        return;
+    }
+
+    const urlParams = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null;
+    const isPurchasedUrl = urlParams?.has('purchased');
+    const flashSuccess = page.props.flash?.success;
+
+    // Check if placed within the last 15 minutes
+    const createdAtTime = props.order.created_at ? new Date(props.order.created_at).getTime() : 0;
+    const isRecent = createdAtTime > 0 && (Date.now() - createdAtTime) < 15 * 60 * 1000;
+
+    const shouldTrack = isPurchasedUrl || !!flashSuccess || isRecent;
+    const storageKey = `gads_conv_AW18551488392_${props.order.id}`;
+    const alreadyTracked = typeof window !== 'undefined' && window.sessionStorage.getItem(storageKey);
+
+    if (shouldTrack && !alreadyTracked) {
+        const orderValue = parseFloat(props.order.total_amount) || 1.0;
+        const transactionId = String(props.order.order_number || props.order.id || '');
+
+        if (typeof window.gtag === 'function') {
+            window.gtag('event', 'conversion', {
+                'send_to': 'AW-18551488392/ccbBCKujjLEdEIj_hI5F',
+                'value': orderValue,
+                'currency': 'INR',
+                'transaction_id': transactionId,
+            });
+        } else if (window.dataLayer) {
+            window.dataLayer.push({
+                'event': 'conversion',
+                'send_to': 'AW-18551488392/ccbBCKujjLEdEIj_hI5F',
+                'value': orderValue,
+                'currency': 'INR',
+                'transaction_id': transactionId,
+            });
+        }
+
+        if (typeof window !== 'undefined') {
+            window.sessionStorage.setItem(storageKey, 'true');
+        }
+    }
+};
+
+const isOrderConfirmedBanner = computed(() => {
+    const isPaid = (props.order.payment_status || '').toLowerCase() === 'paid';
+    const isCod = (props.order.payment_method || '').toLowerCase() === 'cod';
+    const isFailed = (props.order.payment_status || '').toLowerCase() === 'failed' || currentStatus.value === 'cancelled';
+    if (isFailed || (!isPaid && !isCod)) return false;
+
+    const urlParams = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null;
+    return !!page.props.flash?.success || !!urlParams?.has('purchased');
+});
+
+onMounted(() => {
+    trackPurchaseConversion();
+});
 </script>
 
 <template>
@@ -244,6 +317,22 @@ const payNow = async () => {
                     >
                         Status: {{ currentStatus }}
                     </span>
+                </div>
+            </div>
+
+            <!-- Order Placed / Payment Successful Confirmation Banner -->
+            <div
+                v-if="isOrderConfirmedBanner"
+                class="bg-emerald-50 border border-emerald-200/90 rounded-2xl p-5 shadow-xs flex items-start gap-3.5"
+            >
+                <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0 mt-0.5">
+                    <i class="fa-solid fa-circle-check text-xl"></i>
+                </div>
+                <div>
+                    <h4 class="text-sm font-bold text-emerald-950">Thank You for Your Order! 🎉</h4>
+                    <p class="text-xs text-emerald-800/90 mt-0.5 leading-relaxed">
+                        Your order has been confirmed successfully. We have received your order details and sent a confirmation email. We're packing your gift with care!
+                    </p>
                 </div>
             </div>
 
