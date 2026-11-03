@@ -22,18 +22,23 @@ const props = defineProps({
 });
 
 // =========================================================================
-// 🎁 HERO 3D CAROUSEL SLIDES ( Clean, Crisp, High-Resolution Posters )
+// 🎁 HERO 3D CAROUSEL SLIDES (Clean, Crisp, High-Resolution Posters)
 // =========================================================================
 const heroSlides = ref([
     {
         id: 1,
-        image: '/assets/images/header_image_1.png',
-        title: 'Festive Season Mega Sale',
+        image: '/assets/images/hero_slide_1.jpg',
+        title: 'Premium Gift Packaging Solutions',
     },
     {
         id: 2,
-        image: '/assets/images/header_image_2_clean.png',
-        title: 'Print Your Emotions - Custom Printing & Gifts',
+        image: '/assets/images/hero_slide_2.jpg',
+        title: 'Personalized Gifts & Custom Printing',
+    },
+    {
+        id: 3,
+        image: '/assets/images/hero_slide_3.jpg',
+        title: 'Adorable Kids Gifts & Toys',
     },
 ]);
 
@@ -431,12 +436,12 @@ const paginationLinks = computed(() => {
 
 .banner-showcase-card .carousel-item {
     min-height: 250px;
-    max-height: 300px;
+    max-height: 350px;
     overflow: hidden;
 }
 
 .banner-showcase-card .banner-img {
-    height: 300px;
+    height: 350px;
     object-fit: cover;
     width: 100%;
 }
@@ -684,8 +689,8 @@ const paginationLinks = computed(() => {
 .hero-poster-frame {
     position: relative;
     width: 100%;
-    aspect-ratio: 1 / 1;
-    border-radius: 32px;
+    aspect-ratio: 1024 / 882;
+    border-radius: 28px;
     overflow: hidden;
     background: #ffffff;
     border: 2px solid rgba(214, 164, 72, 0.45);
@@ -742,7 +747,7 @@ const paginationLinks = computed(() => {
 .hero-slide-img {
     width: 100%;
     height: 100%;
-    object-fit: contain;
+    object-fit: cover;
     background: #ffffff;
     display: block;
 }
