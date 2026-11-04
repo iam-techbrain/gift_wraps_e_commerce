@@ -265,7 +265,7 @@ const paginationLinks = computed(() => {
         <section v-if="banners && banners.length > 0" class="banner-showcase-section">
             <div class="container-max">
                 <div id="homeHeroCarousel" class="carousel slide carousel-fade banner-showcase-card position-relative overflow-hidden">
-                    <div class="carousel-indicators">
+                    <div v-if="banners.length > 1" class="carousel-indicators">
                         <button
                             v-for="(_, index) in banners"
                             :key="index"
@@ -283,8 +283,12 @@ const paginationLinks = computed(() => {
                             class="carousel-item"
                             :class="{ 'active': activeBannerIndex === index }"
                         >
-                            <img :src="getBannerImg(b)" class="banner-img" :alt="b.title || 'Banner'">
-                            <div class="carousel-caption">
+                            <Link v-if="b.button_link && !b.button_text" :href="b.button_link" class="banner-link-wrapper">
+                                <img :src="getBannerImg(b)" class="banner-img" :alt="b.title || 'Banner'">
+                            </Link>
+                            <img v-else :src="getBannerImg(b)" class="banner-img" :alt="b.title || 'Banner'">
+
+                            <div v-if="b.title || b.subtitle || b.button_text" class="carousel-caption">
                                 <div v-if="b.title" class="banner-tag-badge">
                                     <i class="fa-solid fa-sparkles text-amber-300"></i> SPECIAL PROMOTION
                                 </div>
@@ -294,9 +298,9 @@ const paginationLinks = computed(() => {
                                 <p v-if="b.subtitle" class="banner-subtitle d-none d-md-block">
                                     {{ b.subtitle }}
                                 </p>
-                                <div v-if="b.button_text || b.button_link" class="mt-2">
+                                <div v-if="b.button_text" class="mt-2">
                                     <Link :href="b.button_link || '/products'" class="banner-btn">
-                                        <span>{{ b.button_text || 'Explore Now' }}</span>
+                                        <span>{{ b.button_text }}</span>
                                         <i class="fa-solid fa-arrow-right"></i>
                                     </Link>
                                 </div>
@@ -432,18 +436,27 @@ const paginationLinks = computed(() => {
 
 .banner-showcase-card .carousel-inner {
     border-radius: 20px;
+    width: 100%;
 }
 
 .banner-showcase-card .carousel-item {
-    min-height: 250px;
-    max-height: 350px;
+    width: 100%;
+    position: relative;
     overflow: hidden;
 }
 
-.banner-showcase-card .banner-img {
-    height: 350px;
-    object-fit: cover;
+.banner-showcase-card .banner-link-wrapper {
+    display: block;
     width: 100%;
+    text-decoration: none;
+}
+
+.banner-showcase-card .banner-img {
+    width: 100%;
+    height: auto;
+    max-height: 420px;
+    object-fit: cover;
+    display: block;
 }
 
 .banner-showcase-card .carousel-caption {
@@ -586,6 +599,82 @@ const paginationLinks = computed(() => {
     border-radius: 20px;
     background-color: #ffffff;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+}
+
+@media (max-width: 768px) {
+    .banner-showcase-section {
+        padding: 6px 0 16px;
+    }
+
+    .banner-showcase-card {
+        border-radius: 14px !important;
+    }
+
+    .banner-showcase-card .carousel-inner {
+        border-radius: 14px !important;
+    }
+
+    .banner-showcase-card .carousel-item {
+        min-height: unset !important;
+        max-height: unset !important;
+        height: auto !important;
+    }
+
+    .banner-showcase-card .banner-img {
+        width: 100% !important;
+        height: auto !important;
+        min-height: unset !important;
+        max-height: unset !important;
+        object-fit: contain !important;
+        display: block !important;
+    }
+
+    .banner-showcase-card .carousel-caption {
+        padding: 14px 18px !important;
+    }
+
+    .banner-title {
+        font-size: 1.15rem !important;
+        line-height: 1.25 !important;
+        margin-bottom: 4px !important;
+    }
+
+    .banner-tag-badge {
+        font-size: 8px !important;
+        padding: 3px 8px !important;
+        margin-bottom: 4px !important;
+    }
+
+    .banner-btn {
+        padding: 6px 14px !important;
+        font-size: 11px !important;
+    }
+
+    .banner-controls-widget {
+        bottom: 8px;
+        right: 8px;
+        padding: 3px 6px;
+    }
+
+    .banner-nav-btn {
+        width: 26px !important;
+        height: 26px !important;
+        font-size: 10px;
+    }
+
+    .banner-showcase-card .carousel-indicators {
+        left: 14px !important;
+        margin-bottom: 8px !important;
+    }
+
+    .banner-showcase-card .carousel-indicators button {
+        width: 6px;
+        height: 6px;
+    }
+
+    .banner-showcase-card .carousel-indicators button.active {
+        width: 18px;
+    }
 }
 
 /* Category Grid */
