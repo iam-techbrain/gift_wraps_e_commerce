@@ -2,6 +2,7 @@
 import { Head, Link } from '@inertiajs/vue3';
 import StoreLayout from '@/Layouts/StoreLayout.vue';
 import CategoryCard from '@/Components/CategoryCard.vue';
+import PageBanner from '@/Components/PageBanner.vue';
 
 defineProps({
     categories: {
@@ -16,22 +17,8 @@ defineProps({
         <Head title="Curated Gift Categories | Gifts and Wraps" />
 
         <div class="container-max py-5">
-            <!-- Header Banner -->
-            <div class="bg-gradient-to-r from-[#5c1830] to-[#8e2a4e] rounded-3xl p-6 sm:p-10 text-white shadow-xl mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
-                <div>
-                    <span class="text-xs font-bold uppercase tracking-widest text-pink-200">Catalog Collections</span>
-                    <h1 class="text-2xl sm:text-4xl font-serif font-extrabold mt-1">Shop by Category</h1>
-                    <p class="text-xs sm:text-sm text-pink-100 max-w-xl mt-1">
-                        Find the perfect present for birthdays, anniversaries, corporate celebrations, and festive moments.
-                    </p>
-                </div>
-                <Link
-                    href="/products"
-                    class="btn btn-light rounded-pill px-4 py-2.5 font-bold shadow-sm text-xs shrink-0 self-start md:self-auto"
-                >
-                    <i class="fa-solid fa-gift text-pink-700 me-1"></i> Browse All Gifts
-                </Link>
-            </div>
+            <!-- Header Banner (Centralized Managed Banner) -->
+            <PageBanner name="categories" />
 
             <!-- Category Cards Grid -->
             <div class="row g-4">

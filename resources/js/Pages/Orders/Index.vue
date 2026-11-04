@@ -2,6 +2,7 @@
 import { Head, Link } from '@inertiajs/vue3';
 import StoreLayout from '@/Layouts/StoreLayout.vue';
 import Pagination from '@/Components/Pagination.vue';
+import PageBanner from '@/Components/PageBanner.vue';
 
 defineProps({
     orders: {
@@ -32,13 +33,7 @@ const getStatusBadge = (status) => {
 
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
             
-            <div class="bg-gradient-to-r from-[#5c1830] to-[#8e2a4e] rounded-3xl p-6 sm:p-10 text-white shadow-xl">
-                <span class="text-xs font-bold uppercase tracking-widest text-pink-200">Customer Portal</span>
-                <h1 class="text-2xl sm:text-4xl font-serif font-extrabold mt-1">My Orders & Tracking</h1>
-                <p class="text-xs sm:text-sm text-pink-100 mt-1">
-                    Track the live delivery progress and history of your handcrafted gifts and hampers.
-                </p>
-            </div>
+            <PageBanner name="orders" />
 
             <div v-if="orders.data && orders.data.length > 0" class="space-y-4">
                 <div

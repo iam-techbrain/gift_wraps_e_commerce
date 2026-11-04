@@ -2,6 +2,7 @@
 import { ref } from 'vue';
 import { Head, usePage, router } from '@inertiajs/vue3';
 import StoreLayout from '@/Layouts/StoreLayout.vue';
+import PageBanner from '@/Components/PageBanner.vue';
 
 const props = defineProps({
     services: {
@@ -94,33 +95,19 @@ const submitInquiry = () => {
         <div class="py-5" style="background-color: #fdfbfd;">
             <div class="container-max">
                 
-                <!-- 1. Hero Header Banner (Exact design from screenshot) -->
-                <div class="hero-banner-services p-4 p-md-5 mb-5 text-white position-relative overflow-hidden">
-                    <div class="row align-items-center position-relative" style="z-index: 2;">
-                        <div class="col-lg-8">
-                            <span class="service-badge-pill mb-3 d-inline-flex align-items-center gap-1.5 font-bold">
-                                <i class="fa-solid fa-bell-concierge text-amber-300"></i>
-                                <span>Bespoke & Corporate Offerings</span>
-                            </span>
-                            <h1 class="hero-services-title text-white mb-2 leading-tight">
-                                Our Premium Gifting Services
-                            </h1>
-                            <p class="text-slate-200 text-sm sm:text-base mb-0 font-medium max-w-2xl leading-relaxed">
-                                From luxury gift wraps and personalized hampers to corporate bulk gifting and express delivery — we craft unforgettable gifting experiences.
-                            </p>
-                        </div>
-                        <div class="col-lg-4 text-lg-end mt-4 mt-lg-0">
-                            <button
-                                @click="openModal(null, 'General Consultation & Bespoke Gifting')"
-                                type="button"
-                                class="btn btn-light rounded-pill px-4 py-2.5 font-bold shadow-md d-inline-flex align-items-center gap-2 text-sm text-[#8e2a4e] hover:scale-105 transition"
-                            >
-                                <i class="fa-solid fa-paper-plane text-[#8e2a4e]"></i>
-                                <span>Book a Consultation</span>
-                            </button>
-                        </div>
-                    </div>
-                </div>
+                <!-- 1. Hero Header Banner (Centralized Managed Banner) -->
+                <PageBanner name="services">
+                    <template #action>
+                        <button
+                            @click="openModal(null, 'General Consultation & Bespoke Gifting')"
+                            type="button"
+                            class="btn btn-light rounded-pill px-4 py-2.5 font-bold shadow-md d-inline-flex align-items-center gap-2 text-sm text-[#8e2a4e] hover:scale-105 transition"
+                        >
+                            <i class="fa-solid fa-paper-plane text-[#8e2a4e]"></i>
+                            <span>Book a Consultation</span>
+                        </button>
+                    </template>
+                </PageBanner>
 
                 <!-- 2. Services Cards Grid -->
                 <div class="row g-4 mb-5">

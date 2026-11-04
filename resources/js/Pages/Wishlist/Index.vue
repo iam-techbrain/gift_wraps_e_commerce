@@ -1,6 +1,7 @@
 <script setup>
 import { Head, Link, router } from '@inertiajs/vue3';
 import StoreLayout from '@/Layouts/StoreLayout.vue';
+import PageBanner from '@/Components/PageBanner.vue';
 
 const props = defineProps({
     wishlists: {
@@ -50,13 +51,7 @@ const moveToBag = (wishlistItem) => {
 
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
             
-            <div class="bg-gradient-to-r from-[#5c1830] to-[#8e2a4e] rounded-3xl p-6 sm:p-10 text-white shadow-xl mb-8">
-                <span class="text-xs font-bold uppercase tracking-widest text-pink-200">Favorites</span>
-                <h1 class="text-2xl sm:text-4xl font-serif font-extrabold mt-1">My Curated Wishlist</h1>
-                <p class="text-xs sm:text-sm text-pink-100 mt-1">
-                    Your saved luxury gifts, bespoke hampers, and floral keepsakes ready for whenever you want to celebrate.
-                </p>
-            </div>
+            <PageBanner name="wishlist" />
 
             <!-- Wishlist Items Grid -->
             <div v-if="wishlists.length > 0" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">

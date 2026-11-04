@@ -5,6 +5,7 @@ import StoreLayout from '@/Layouts/StoreLayout.vue';
 import ProductCard from '@/Components/ProductCard.vue';
 import ProductSkeletonCard from '@/Components/ProductSkeletonCard.vue';
 import Pagination from '@/Components/Pagination.vue';
+import PageBanner from '@/Components/PageBanner.vue';
 
 const props = defineProps({
     products: {
@@ -125,16 +126,8 @@ watch(() => props.categories, () => {
 
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
             
-            <!-- Page Header -->
-            <div class="catalog-hero-banner rounded-3xl p-6 sm:p-10 text-white shadow-xl mb-8 relative overflow-hidden">
-                <div class="relative z-10">
-                    <span class="text-xs font-bold uppercase tracking-widest text-pink-200">Catalog</span>
-                    <h1 class="text-2xl sm:text-4xl font-serif font-extrabold mt-1">Discover Luxury Gifts & Hampers</h1>
-                    <p class="text-xs sm:text-sm text-pink-100 max-w-2xl mt-1">
-                        Carefully curated with artisanal chocolates, gourmet goodies, scented candles, and signature gift wrapping.
-                    </p>
-                </div>
-            </div>
+            <!-- Page Header (Centralized Managed Banner) -->
+            <PageBanner name="products" />
 
             <!-- Filter Controls Bar -->
             <div class="bg-white rounded-2xl border border-slate-100 p-4 shadow-sm mb-8 space-y-4">
@@ -295,16 +288,6 @@ watch(() => props.categories, () => {
 </template>
 
 <style scoped>
-.catalog-hero-banner {
-    position: relative;
-    background: linear-gradient(to right, rgba(24, 6, 13, 0.88) 0%, rgba(45, 11, 25, 0.70) 55%, rgba(0, 0, 0, 0.30) 100%),
-        url('/assets/images/catalog_banner.jpg');
-    background-size: cover;
-    background-position: center;
-    border: 1px solid rgba(255, 255, 255, 0.18);
-    box-shadow: 0 16px 36px -10px rgba(88, 14, 38, 0.28), 0 8px 16px -6px rgba(0, 0, 0, 0.12);
-}
-
 .custom-slim-scrollbar {
     scrollbar-width: thin;
     scrollbar-color: #cbd5e1 transparent;
