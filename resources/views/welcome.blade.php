@@ -21,19 +21,22 @@
 
     .banner-showcase-card .carousel-inner {
         border-radius: 20px;
+        width: 100%;
     }
 
     .banner-showcase-card .carousel-item {
-        min-height: 250px;
-        max-height: 300px;
+        width: 100%;
+        position: relative;
         overflow: hidden;
     }
 
     .banner-showcase-card .banner-img {
-        height: 300px;
-        object-fit: cover;
         width: 100%;
-        transform: scale(1.02);
+        height: auto;
+        max-height: 420px;
+        object-fit: cover;
+        display: block;
+        transform: scale(1.01);
         transition: transform 6s ease-out;
     }
 
@@ -202,13 +205,27 @@
             font-size: 1.5rem !important;
         }
 
+        .banner-showcase-card {
+            border-radius: 14px !important;
+        }
+
+        .banner-showcase-card .carousel-inner {
+            border-radius: 14px !important;
+        }
+
         .banner-showcase-card .carousel-item {
-            min-height: 220px;
-            max-height: 260px;
+            min-height: unset !important;
+            max-height: unset !important;
+            height: auto !important;
         }
 
         .banner-showcase-card .banner-img {
-            height: 260px;
+            width: 100% !important;
+            height: auto !important;
+            min-height: unset !important;
+            max-height: unset !important;
+            object-fit: contain !important;
+            display: block !important;
         }
 
         .banner-controls-widget {
@@ -768,18 +785,28 @@
 <section class="banner-showcase-section">
     <div class="container-max">
         <div id="homeHeroCarousel" class="carousel slide carousel-fade banner-showcase-card" data-bs-ride="carousel" data-bs-interval="4500">
+            @if(count($banners) > 1)
             <div class="carousel-indicators">
                 @foreach($banners as $index => $b)
                     <button type="button" data-bs-target="#homeHeroCarousel" data-bs-slide-to="{{ $index }}" class="{{ $index === 0 ? 'active' : '' }}" aria-current="{{ $index === 0 ? 'true' : 'false' }}" aria-label="Slide {{ $index + 1 }}"></button>
                 @endforeach
             </div>
+            @endif
             <div class="carousel-inner">
                 @foreach($banners as $index => $b)
                     @php
                         $bImgUrl = Str::startsWith($b->image, ['http://', 'https://']) ? $b->image : asset($b->image);
                     @endphp
                     <div class="carousel-item {{ $index === 0 ? 'active' : '' }}">
-                        <img src="{{ $bImgUrl }}" class="banner-img" alt="{{ $b->title ?? 'Banner' }}">
+                        @if($b->button_link && !$b->button_text)
+                            <a href="{{ $b->button_link }}" class="d-block w-100 text-decoration-none">
+                                <img src="{{ $bImgUrl }}" class="banner-img" alt="{{ $b->title ?? 'Banner' }}">
+                            </a>
+                        @else
+                            <img src="{{ $bImgUrl }}" class="banner-img" alt="{{ $b->title ?? 'Banner' }}">
+                        @endif
+
+                        @if($b->title || $b->subtitle || $b->button_text)
                         <div class="carousel-caption">
                             @if($b->title)
                                 <div class="banner-tag-badge">
@@ -794,15 +821,16 @@
                                     {{ $b->subtitle }}
                                 </p>
                             @endif
-                            @if($b->button_text || $b->button_link)
+                            @if($b->button_text)
                                 <div>
                                     <a href="{{ $b->button_link ?? route('products.index') }}" class="banner-btn">
-                                        <span>{{ $b->button_text ?? 'Explore Now' }}</span>
+                                        <span>{{ $b->button_text }}</span>
                                         <i class="fa-solid fa-arrow-right"></i>
                                     </a>
                                 </div>
                             @endif
                         </div>
+                        @endif
                     </div>
                 @endforeach
             </div>
