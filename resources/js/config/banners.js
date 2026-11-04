@@ -79,4 +79,30 @@ export const pageBanners = {
         buttonLink: '',
         buttonIcon: '',
     },
+
+    // 6. Cart Page
+    cart: {
+        badge: 'Your Shopping Bag',
+        badgeIcon: 'fa-solid fa-bag-shopping',
+        title: 'Review & Complete Your Gift Bag',
+        subtitle: 'Handcrafted packaging, complimentary gift wrapping, and instant express delivery across India.',
+        hasImage: true,
+        image: '/assets/images/page_banner_default.jpg',
+        buttonText: 'Add More Gifts',
+        buttonLink: '/products',
+        buttonIcon: 'fa-solid fa-plus',
+    },
+
+    // 7. Dashboard (My Account) Page
+    dashboard: {
+        badge: 'Your Gifting Dashboard',
+        badgeIcon: 'fa-solid fa-crown',
+        title: 'My Account',
+        subtitle: 'Manage your orders, saved luxury gifts, cart items, and profile settings.',
+        hasImage: true,
+        image: '/assets/images/page_banner_default.jpg',
+        buttonText: 'Account Settings',
+        buttonLink: '/profile/edit',
+        buttonIcon: 'fa-solid fa-gear',
+    },
 };

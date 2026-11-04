@@ -2,6 +2,7 @@
 import { ref, computed } from 'vue';
 import { Head, Link, router, usePage } from '@inertiajs/vue3';
 import StoreLayout from '@/Layouts/StoreLayout.vue';
+import PageBanner from '@/Components/PageBanner.vue';
 
 const page = usePage();
 
@@ -270,27 +271,8 @@ const handleCheckout = () => {
         <div class="cart-page-wrapper">
             <div class="container-max">
                 
-                <!-- Hero Header Banner -->
-                <div class="hero-banner-cart">
-                    <div class="hero-banner-content">
-                        <div class="hero-banner-text">
-                            <span class="cart-badge">
-                                <i class="fa-solid fa-bag-shopping text-amber-300 me-1.5"></i> Your Shopping Bag
-                            </span>
-                            <h1 class="cart-hero-title">
-                                Review & Complete Your Gift Bag
-                            </h1>
-                            <p class="cart-hero-subtitle">
-                                Handcrafted packaging, complimentary gift wrapping, and instant express delivery across India.
-                            </p>
-                        </div>
-                        <div class="hero-banner-action">
-                            <Link href="/products" class="btn-add-more">
-                                <i class="fa-solid fa-plus text-[#691733] me-1.5"></i> Add More Gifts
-                            </Link>
-                        </div>
-                    </div>
-                </div>
+                <!-- Hero Header Banner (Centralized Managed Banner) -->
+                <PageBanner name="cart" />
 
                 <!-- Main Cart Section -->
                 <div v-if="cartItems.length > 0" class="cart-grid-layout">

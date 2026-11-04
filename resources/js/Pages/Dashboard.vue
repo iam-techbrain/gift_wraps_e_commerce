@@ -2,6 +2,7 @@
 import { computed } from 'vue';
 import { Head, Link, router, usePage } from '@inertiajs/vue3';
 import StoreLayout from '@/Layouts/StoreLayout.vue';
+import PageBanner from '@/Components/PageBanner.vue';
 
 const page = usePage();
 
@@ -55,27 +56,11 @@ const logout = () => {
         <div class="account-page-wrapper">
             <div class="container-max">
                 
-                <!-- Page Hero Banner -->
-                <div class="account-banner">
-                    <div class="account-banner-content">
-                        <div class="account-banner-text">
-                            <span class="dashboard-badge">
-                                <i class="fa-solid fa-crown text-amber-300 me-1"></i> Your Gifting Dashboard
-                            </span>
-                            <h1 class="account-banner-title">
-                                My Account
-                            </h1>
-                            <p class="account-banner-subtitle">
-                                Welcome back, {{ user?.name }}! Manage orders, saved gifts, cart items, and account credentials.
-                            </p>
-                        </div>
-                        <div class="account-banner-action">
-                            <Link href="/profile/edit" class="btn-account-settings">
-                                <i class="fa-solid fa-gear text-pink-700"></i> Account Settings
-                            </Link>
-                        </div>
-                    </div>
-                </div>
+                <!-- Page Hero Banner (Centralized Managed Banner) -->
+                <PageBanner
+                    name="dashboard"
+                    :subtitle="`Welcome back, ${user?.name || 'Customer'}! Manage orders, saved gifts, cart items, and account credentials.`"
+                />
 
                 <!-- Main 2-Column Grid Layout -->
                 <div class="account-main-layout">
