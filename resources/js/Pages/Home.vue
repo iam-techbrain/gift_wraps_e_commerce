@@ -27,17 +27,17 @@ const props = defineProps({
 const heroSlides = ref([
     {
         id: 1,
-        image: '/assets/images/hero_slide_1.jpg',
+        image: '/assets/images/hero_slide_1.webp',
         title: 'Premium Gift Packaging Solutions',
     },
     {
         id: 2,
-        image: '/assets/images/hero_slide_2.jpg',
+        image: '/assets/images/hero_slide_2.webp',
         title: 'Personalized Gifts & Custom Printing',
     },
     {
         id: 3,
-        image: '/assets/images/hero_slide_3.jpg',
+        image: '/assets/images/hero_slide_3.webp',
         title: 'Adorable Kids Gifts & Toys',
     },
 ]);
