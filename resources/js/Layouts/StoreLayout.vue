@@ -333,7 +333,8 @@ onMounted(() => {
                         <ul class="list-unstyled footer-links mb-0 d-flex flex-column gap-2.5 text-sm font-medium">
                             <li><Link href="/orders" class="text-slate-300 hover:text-white text-decoration-none transition-all"><i class="fa-solid fa-box-archive me-1.5 text-rose-400"></i> My Orders</Link></li>
                             <li><Link href="/wishlist" class="text-slate-300 hover:text-white text-decoration-none transition-all"><i class="fa-solid fa-heart me-1.5 text-rose-400"></i> Saved Favourites</Link></li>
-                            <li><Link href="/cart" class="text-slate-300 hover:text-white text-decoration-none transition-all"><i class="fa-solid fa-bag-shopping me-1.5 text-rose-400"></i> Shopping Bag</Link></li>
+                            <li><Link href="/privacy-policy" class="text-slate-300 hover:text-white text-decoration-none transition-all"><i class="fa-solid fa-shield-halved me-1.5 text-rose-400"></i> Privacy Policy</Link></li>
+                            <li><Link href="/terms-and-conditions" class="text-slate-300 hover:text-white text-decoration-none transition-all"><i class="fa-solid fa-file-contract me-1.5 text-rose-400"></i> Terms & Conditions</Link></li>
                             <li><Link href="/dashboard" class="text-slate-300 hover:text-white text-decoration-none transition-all"><i class="fa-solid fa-user me-1.5 text-rose-400"></i> My Account</Link></li>
                         </ul>
                     </div>
@@ -362,9 +363,13 @@ onMounted(() => {
                 </div>
 
                 <!-- Bottom Bar -->
-                <div class="d-flex flex-column flex-md-row align-items-center justify-content-between pt-4 gap-3 text-xs text-slate-400 font-semibold">
-                    <div>
-                        © {{ new Date().getFullYear() }} Gifts & Wraps. Handcrafted with <i class="fa-solid fa-heart text-rose-500 mx-0.5"></i> All rights reserved.
+                <div class="d-flex flex-column flex-md-row align-items-center justify-content-between pt-4 gap-3 text-xs text-slate-400 font-semibold border-top border-white/10">
+                    <div class="d-flex flex-wrap align-items-center gap-2 justify-content-center justify-content-md-start">
+                        <span>© {{ new Date().getFullYear() }} Gifts & Wraps. All rights reserved.</span>
+                        <span class="text-slate-600">•</span>
+                        <Link href="/privacy-policy" class="text-slate-400 hover:text-amber-300 text-decoration-none transition-colors">Privacy Policy</Link>
+                        <span class="text-slate-600">•</span>
+                        <Link href="/terms-and-conditions" class="text-slate-400 hover:text-amber-300 text-decoration-none transition-colors">Terms & Conditions</Link>
                     </div>
                     <div>
                         Design by <a href="https://www.digiritual.com/" target="_blank" rel="noopener noreferrer" class="text-amber-300 text-decoration-none hover:text-white transition-all">Digi Ritual</a>

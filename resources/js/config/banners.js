@@ -300,4 +300,72 @@ export const pageBanners = {
         buttonLink: '/profile/edit',
         buttonIcon: 'fa-solid fa-gear',
     },
+
+    // ---------------------------------------------------------------------
+    // 8. PRIVACY POLICY PAGE (/privacy-policy)
+    // ---------------------------------------------------------------------
+    privacy: {
+        badge: 'Trust & Transparency',
+        badgeIcon: 'fa-solid fa-shield-halved',
+        title: 'Privacy Policy',
+        subtitle: 'Learn how Gifts & Wraps safeguards your personal details, custom gift photographs, and transaction data.',
+        
+        // 🖼️ Image & Background:
+        hasImage: true,
+        image: '/assets/images/page_banner_default.jpg',
+        bgColor: 'linear-gradient(135deg, #5c1830 0%, #8e2a4e 100%)',
+        overlayColor: 'linear-gradient(90deg, rgba(22, 4, 11, 0.92) 0%, rgba(22, 4, 11, 0.70) 45%, rgba(22, 4, 11, 0.15) 75%, transparent 100%)',
+        overlayOpacity: 1,
+        backgroundPosition: 'center',
+        backgroundSize: 'cover',
+        
+        // 📐 Height & Width:
+        minHeight: '260px',
+        height: 'auto',
+        width: '100%',
+        maxWidth: '100%',
+        textMaxWidth: '540px',
+        glassCard: false,
+        borderRadius: '28px',
+        padding: '40px 48px',
+        
+        // 🔘 Button:
+        buttonText: 'Contact Support',
+        buttonLink: 'https://wa.me/918847764659?text=Hello%20I%20have%20a%20question%20regarding%20privacy%20policy',
+        buttonIcon: 'fa-brands fa-whatsapp',
+    },
+
+    // ---------------------------------------------------------------------
+    // 9. TERMS & CONDITIONS PAGE (/terms-and-conditions)
+    // ---------------------------------------------------------------------
+    terms: {
+        badge: 'Customer Agreement',
+        badgeIcon: 'fa-solid fa-file-contract',
+        title: 'Terms & Conditions',
+        subtitle: 'Please review our service agreement, customized orders policy, shipping guidelines, and refund terms.',
+        
+        // 🖼️ Image & Background:
+        hasImage: true,
+        image: '/assets/images/page_banner_default.jpg',
+        bgColor: 'linear-gradient(135deg, #5c1830 0%, #8e2a4e 100%)',
+        overlayColor: 'linear-gradient(90deg, rgba(22, 4, 11, 0.92) 0%, rgba(22, 4, 11, 0.70) 45%, rgba(22, 4, 11, 0.15) 75%, transparent 100%)',
+        overlayOpacity: 1,
+        backgroundPosition: 'center',
+        backgroundSize: 'cover',
+        
+        // 📐 Height & Width:
+        minHeight: '260px',
+        height: 'auto',
+        width: '100%',
+        maxWidth: '100%',
+        textMaxWidth: '540px',
+        glassCard: false,
+        borderRadius: '28px',
+        padding: '40px 48px',
+        
+        // 🔘 Button:
+        buttonText: 'Shop Gifts',
+        buttonLink: '/products',
+        buttonIcon: 'fa-solid fa-gift',
+    },
 };

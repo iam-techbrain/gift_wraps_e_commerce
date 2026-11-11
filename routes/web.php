@@ -52,6 +52,23 @@ Route::resource('categories', CategoryController::class);
 Route::resource('products', ProductController::class);
 Route::get('/services', [ServiceController::class, 'frontendIndex'])->name('services.index');
 
+// Public Legal & Policy Pages
+Route::get('/privacy-policy', function () {
+    return Inertia::render('PrivacyPolicy');
+})->name('privacy-policy');
+
+Route::get('/terms-and-conditions', function () {
+    return Inertia::render('TermsAndConditions');
+})->name('terms-and-conditions');
+
+Route::get('/privacy', function () {
+    return redirect()->route('privacy-policy');
+});
+
+Route::get('/terms', function () {
+    return redirect()->route('terms-and-conditions');
+});
+
 // Public Cart & Wishlist Routes (Works for both Guests and Auth users)
 Route::get('/cart', [CartItemController::class, 'index'])->name('cart.index');
 Route::post('/cart', [CartItemController::class, 'store'])->name('cart.store');
