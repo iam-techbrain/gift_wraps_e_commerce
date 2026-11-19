@@ -18,6 +18,7 @@ use App\Http\Controllers\ServiceController;
 use App\Http\Controllers\BannerController;
 use App\Http\Controllers\SiteSettingController;
 use App\Http\Controllers\AdminProfileController;
+use App\Http\Controllers\AdminCartController;
 use App\Http\Controllers\SitemapController;
 use App\Models\Product;
 use App\Models\Category;
@@ -135,6 +136,11 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::get('/admin/orders', [AdminOrderController::class, 'index'])->name('admin.orders.index');
     Route::patch('/admin/orders/{order}/update-status', [AdminOrderController::class, 'updateStatus'])->name('admin.orders.change-status');
     Route::delete('/admin/orders/{order}', [AdminOrderController::class, 'destroy'])->name('admin.orders.destroy');
+
+    // Customer Shopping Carts (Live & Abandoned Bags)
+    Route::get('/admin/carts', [AdminCartController::class, 'index'])->name('admin.cart.index');
+    Route::delete('/admin/carts/{cartItem}', [AdminCartController::class, 'destroy'])->name('admin.cart.destroy');
+    Route::delete('/admin/carts-clear-guests', [AdminCartController::class, 'clearOldGuests'])->name('admin.cart.clear-guests');
 
     Route::get('/admin/reports', [AdminReportController::class, 'index'])->name('admin.reports.index');
     Route::patch('/admin/orders/{order}/status', [AdminReportController::class, 'updateOrderStatus'])->name('admin.orders.update-status');

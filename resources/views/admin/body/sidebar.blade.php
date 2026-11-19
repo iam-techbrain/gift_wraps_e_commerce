@@ -37,6 +37,18 @@
                             <p>Manage Orders</p>
                         </a>
                     </li>
+                    <li class="nav-item {{ request()->routeIs('admin.cart.*') ? 'active' : '' }}">
+                        <a href="{{ route('admin.cart.index') }}">
+                            <i class="fas fa-shopping-bag"></i>
+                            <p>Customer Carts</p>
+                            @php
+                                $liveCartBadge = \App\Models\CartItem::count();
+                            @endphp
+                            @if($liveCartBadge > 0)
+                                <span class="badge badge-info">{{ $liveCartBadge }}</span>
+                            @endif
+                        </a>
+                    </li>
                 @endcanany
 
                 @can('view sales reports')
