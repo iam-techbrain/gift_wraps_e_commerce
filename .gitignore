@@ -6,10 +6,12 @@
 /storage/*.key
 /storage/pail
 /vendor
-/database/*.sqlite
 /database/*.sqlite-backup
+/database/*_backup.sqlite
 /database/*.sqlite-journal
-/database/*.sqlite*
+/database/*.sqlite-shm
+/database/*.sqlite-wal
+!/database/database.sqlite
 .env
 .env.backup
 .env.production
