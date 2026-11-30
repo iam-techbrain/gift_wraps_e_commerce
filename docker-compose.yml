@@ -12,8 +12,9 @@ services:
       - APP_ENV=production
       - APP_DEBUG=false
       - APP_URL=http://localhost:8000
+      - APP_KEY=base64:Gu6LDTy1up4pNctx710+l9EPeP5aSPzQaIyv+4DYwvw=
       - DB_CONNECTION=sqlite
-      - RUN_MIGRATIONS=false
+      - SESSION_DRIVER=file
     volumes:
       # Persist SQLite database file
       - ./database:/var/www/html/database
