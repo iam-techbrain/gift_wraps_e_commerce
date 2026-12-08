@@ -373,15 +373,6 @@ const contentStyle = computed(() => {
     text-shadow: 0 1px 6px rgba(0, 0, 0, 0.35);
 }
 
-.banner-text-below .banner-title-text {
-    font-size: 1.05rem;
-    font-weight: 600;
-    letter-spacing: 0.5px;
-    text-align: center;
-    color: #fffaf2 !important;
-    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.35);
-}
-
 .banner-text-below .banner-subtitle-text {
     max-width: 720px;
 }

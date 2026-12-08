@@ -566,10 +566,10 @@ const handleCheckout = () => {
                                     </label>
                                     <div class="payment-methods-grid">
                                         <label
-                                            class="payment-method-card"
-                                            :class="{ 'selected': form.payment_method === 'razorpay' }"
+                                            class="payment-method-card disabled"
+                                            title="Online payment via Razorpay is currently unavailable"
                                         >
-                                            <input type="radio" v-model="form.payment_method" value="razorpay" class="hidden-radio" />
+                                            <input type="radio" v-model="form.payment_method" value="razorpay" class="hidden-radio" disabled />
                                             <div class="payment-icon-wrap">
                                                 <i class="fa-solid fa-shield-halved"></i>
                                             </div>
@@ -1362,6 +1362,18 @@ const handleCheckout = () => {
     border-color: #691733;
     background: #fdf2f5;
     box-shadow: 0 1px 6px rgba(105, 23, 51, 0.06);
+}
+
+.payment-method-card.disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+    background: #f8fafc;
+    border-color: #e2e8f0;
+}
+
+.payment-method-card.disabled:hover {
+    border-color: #e2e8f0;
+    background: #f8fafc;
 }
 
 .hidden-radio {
