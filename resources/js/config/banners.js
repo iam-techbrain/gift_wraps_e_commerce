@@ -55,6 +55,7 @@ export const defaultBannerConfig = {
     maxWidth: '100%',
     textMaxWidth: '520px',
     glassCard: false,
+    textBelowImage: false,
     borderRadius: '28px',
     backgroundPosition: 'center',
     backgroundSize: 'cover',
@@ -66,30 +67,31 @@ export const pageBanners = {
     // 1. PRODUCTS / CATALOG PAGE (/products)
     // ---------------------------------------------------------------------
     products: {
-        badge: 'Catalog',
-        badgeIcon: 'fa-solid fa-sparkles',
+        badge: '',
+        badgeIcon: '',
         title: 'Discover Luxury Gifts & Hampers',
-        subtitle: 'Carefully curated with artisanal chocolates, gourmet goodies, scented candles, and signature gift wrapping.',
+        subtitle: '',
         
         // 🖼️ Image & Background:
         hasImage: true,
         image: '/uploads/banners/1793764195_6aeaab63c486d.webp',
         bgColor: 'linear-gradient(135deg, #5c1830 0%, #8e2a4e 100%)',
-        // 🎨 Left dark vignette taaki left ka text super crisp padha jaye aur right ke saare products 100% bright & clear dikhein:
-        overlayColor: 'linear-gradient(90deg, rgba(22, 4, 11, 0.93) 0%, rgba(22, 4, 11, 0.72) 36%, rgba(22, 4, 11, 0.15) 60%, transparent 100%)',
-        overlayOpacity: 1,
+        // 🎨 Image ke upar koi overlay nahi aur text image ke neeche aayega taaki image 100% saaf dikhe:
+        overlayColor: 'transparent',
+        overlayOpacity: 0,
         backgroundPosition: 'center',
         backgroundSize: 'cover',
         
         // 📐 Height & Width:
-        minHeight: '350px', // ✨ Shaandaar expansive luxury height
+        minHeight: 'auto',
         height: 'auto',
         width: '100%',
         maxWidth: '100%',
-        textMaxWidth: '520px', // 👈 Text right side ke products par nahi chadhega
+        textMaxWidth: '100%',
         glassCard: false,
+        textBelowImage: true,
         borderRadius: '28px',
-        padding: '44px 50px',
+        padding: '10px 24px',
         
         // 🔘 Button:
         buttonText: '',

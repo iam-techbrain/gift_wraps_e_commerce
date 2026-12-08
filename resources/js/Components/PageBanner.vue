@@ -84,6 +84,10 @@ const props = defineProps({
         type: Boolean,
         default: null,
     },
+    textBelowImage: {
+        type: Boolean,
+        default: null,
+    },
     buttonText: {
         type: String,
         default: null,
@@ -122,6 +126,7 @@ const banner = computed(() => {
         padding: props.padding ?? config.padding ?? fallback.padding ?? '40px 48px',
         textMaxWidth: props.textMaxWidth ?? config.textMaxWidth ?? fallback.textMaxWidth ?? '540px',
         glassCard: props.glassCard ?? config.glassCard ?? fallback.glassCard ?? false,
+        textBelowImage: props.textBelowImage ?? config.textBelowImage ?? fallback.textBelowImage ?? false,
         buttonText: props.buttonText ?? config.buttonText ?? '',
         buttonLink: props.buttonLink ?? config.buttonLink ?? '',
         buttonIcon: props.buttonIcon ?? config.buttonIcon ?? '',
@@ -133,10 +138,12 @@ const wrapperStyle = computed(() => {
     return {
         width: banner.value.width,
         maxWidth: banner.value.maxWidth,
-        minHeight: banner.value.minHeight,
+        minHeight: banner.value.textBelowImage ? 'auto' : banner.value.minHeight,
         height: banner.value.height,
         borderRadius: banner.value.borderRadius,
         background: banner.value.hasImage ? (banner.value.bgColor || '#5c1830') : banner.value.bgColor,
+        flexDirection: banner.value.textBelowImage ? 'column' : 'row',
+        alignItems: banner.value.textBelowImage ? 'stretch' : 'center',
     };
 });
 
@@ -168,9 +175,21 @@ const contentStyle = computed(() => {
 
 <template>
     <div class="hero-page-banner mb-5 text-white position-relative overflow-hidden" :style="wrapperStyle">
-        <!-- 🖼️ Background Image Layer (Jab hasImage: true ho) -->
+        <!-- 🖼️ Top Image Layer (Jab textBelowImage: true ho - image 100% clear dikhegi) -->
         <div
-            v-if="banner.hasImage && banner.image"
+            v-if="banner.textBelowImage && banner.hasImage && banner.image"
+            class="banner-top-image-wrap"
+        >
+            <img
+                :src="banner.image"
+                :alt="banner.title || 'Banner'"
+                class="banner-top-image"
+            />
+        </div>
+
+        <!-- 🖼️ Background Image Layer (Jab hasImage: true aur textBelowImage: false ho) -->
+        <div
+            v-if="!banner.textBelowImage && banner.hasImage && banner.image"
             class="banner-bg-layer"
             :style="bgImageStyle"
             aria-hidden="true"
@@ -178,31 +197,36 @@ const contentStyle = computed(() => {
 
         <!-- 🎨 Directional Scrim / Overlay Layer (Smooth transition) -->
         <div
-            v-if="banner.hasImage && banner.image && Number(banner.overlayOpacity) > 0"
+            v-if="!banner.textBelowImage && banner.hasImage && banner.image && Number(banner.overlayOpacity) > 0"
             class="banner-overlay-layer"
             :style="overlayStyle"
             aria-hidden="true"
         ></div>
 
         <!-- ✨ Ambient Gold Glass Rim Highlight -->
-        <div class="banner-glass-highlight" aria-hidden="true"></div>
+        <div v-if="!banner.textBelowImage" class="banner-glass-highlight" aria-hidden="true"></div>
 
         <!-- 📝 Banner Content (Text, Badge & Actions) -->
-        <div class="banner-content-container w-100 position-relative" :style="contentStyle">
-            <div class="row align-items-center justify-content-between g-4">
+        <div
+            v-if="banner.badge || banner.title || banner.subtitle || banner.buttonText || $slots.action"
+            class="banner-content-container w-100 position-relative"
+            :class="{ 'banner-content-below': banner.textBelowImage }"
+            :style="contentStyle"
+        >
+            <div class="row align-items-center justify-content-between" :class="banner.textBelowImage ? 'g-0' : 'g-4'">
                 <!-- Left Text Section (Cleanly constrained so it NEVER collides with graphics) -->
-                <div :class="banner.buttonText || $slots.action ? 'col-lg-7 col-xl-6' : 'col-lg-7 col-xl-6 col-md-8 col-12'">
+                <div :class="banner.textBelowImage ? (banner.buttonText || $slots.action ? 'col-lg-8 col-12' : 'col-12') : (banner.buttonText || $slots.action ? 'col-lg-7 col-xl-6' : 'col-lg-7 col-xl-6 col-md-8 col-12')">
                     <div
                         class="banner-text-block"
-                        :class="{ 'banner-glass-card': banner.glassCard }"
-                        :style="{ maxWidth: banner.textMaxWidth }"
+                        :class="{ 'banner-glass-card': banner.glassCard, 'banner-text-below': banner.textBelowImage }"
+                        :style="{ maxWidth: banner.textBelowImage ? '100%' : banner.textMaxWidth }"
                     >
                         <span v-if="banner.badge" class="banner-badge-pill mb-3 d-inline-flex align-items-center gap-1.5 font-bold">
                             <i v-if="banner.badgeIcon" :class="[banner.badgeIcon, 'text-amber-300']"></i>
                             <span>{{ banner.badge }}</span>
                         </span>
                         
-                        <h1 v-if="banner.title" class="banner-title-text text-white mb-2 leading-tight">
+                        <h1 v-if="banner.title" class="banner-title-text text-white leading-tight" :class="banner.subtitle ? 'mb-2' : 'mb-0'">
                             {{ banner.title }}
                         </h1>
                         
@@ -247,6 +271,19 @@ const contentStyle = computed(() => {
     box-shadow: 0 28px 70px -15px rgba(88, 14, 38, 0.42), 
                 0 14px 30px -5px rgba(214, 164, 72, 0.25),
                 0 0 0 1px rgba(255, 255, 255, 0.4) inset;
+}
+
+.banner-top-image-wrap {
+    width: 100%;
+    overflow: hidden;
+    line-height: 0;
+}
+
+.banner-top-image {
+    width: 100%;
+    height: auto;
+    display: block;
+    object-fit: cover;
 }
 
 .banner-bg-layer {
@@ -322,6 +359,33 @@ const contentStyle = computed(() => {
     max-width: 500px;
 }
 
+.banner-content-below {
+    border-top: 1px solid rgba(214, 164, 72, 0.4);
+    background: linear-gradient(90deg, rgba(72, 16, 36, 0.96) 0%, rgba(118, 28, 60, 0.98) 50%, rgba(72, 16, 36, 0.96) 100%);
+}
+
+.banner-text-below .banner-title-text {
+    font-size: 1.05rem;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    text-align: center;
+    color: #fffaf2 !important;
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.35);
+}
+
+.banner-text-below .banner-title-text {
+    font-size: 1.05rem;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    text-align: center;
+    color: #fffaf2 !important;
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.35);
+}
+
+.banner-text-below .banner-subtitle-text {
+    max-width: 720px;
+}
+
 .btn-luxury-banner {
     background: #ffffff;
     color: #68162f;
@@ -352,8 +416,16 @@ const contentStyle = computed(() => {
         padding: 26px 20px !important;
     }
 
+    .banner-content-container.banner-content-below {
+        padding: 10px 16px !important;
+    }
+
     .banner-title-text {
         font-size: 1.5rem;
+    }
+
+    .banner-text-below .banner-title-text {
+        font-size: 0.92rem;
     }
 
     .banner-subtitle-text {
