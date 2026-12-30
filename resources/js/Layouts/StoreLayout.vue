@@ -12,7 +12,7 @@ const user = computed(() => page.props.auth?.user);
 const isAdmin = computed(() => page.props.auth?.user?.is_admin);
 const cartCount = computed(() => page.props.cart_count || 0);
 const wishlistCount = computed(() => page.props.wishlist_count || 0);
-const announcement = computed(() => page.props.top_announcement || '✨ Complimentary gift wrap on orders above ₹999 | Free Delivery across India');
+const announcement = computed(() => page.props.top_announcement || '🎁 Thoughtful Gifts, Return Gifts & Toys | Free Delivery on Orders Above ₹500');
 const siteLogo = computed(() => page.props.site_logo || '/assets/users/images/gifts-and-wraps-logo.png');
 
 // Toast notifications
@@ -297,7 +297,7 @@ onMounted(() => {
                             <img :src="siteLogo" alt="Gifts and Wraps" style="height: 48px; width: auto; object-fit: contain;" />
                         </Link>
                         <p class="text-slate-300 font-medium text-sm mb-4 max-w-sm leading-relaxed">
-                            Crafting unforgettable moments with luxury handcrafted gift hampers, artisan wrapping, and personalized keepsakes delivered straight to their doorstep.
+                            Curating thoughtful, affordable gifts, return gifts, kids’ toys, and custom gift wrapping delivered across India in 3–7 business days.
                         </p>
                         <div class="d-flex align-items-center gap-2">
                             <a href="https://www.facebook.com/profile.php?id=61592352167932" class="social-icon-btn rounded-circle d-flex align-items-center justify-content-center text-white text-decoration-none" title="Facebook">
@@ -318,10 +318,11 @@ onMounted(() => {
                             Explore
                         </h5>
                         <ul class="list-unstyled footer-links mb-0 d-flex flex-column gap-2.5 text-sm font-medium">
-                            <li><Link href="/products" class="text-slate-300 hover:text-white text-decoration-none transition-all">All Gift Hampers</Link></li>
-                            <li><Link href="/products" class="text-slate-300 hover:text-white text-decoration-none transition-all">Gift Categories</Link></li>
+                            <li><Link href="/products" class="text-slate-300 hover:text-white text-decoration-none transition-all">All Gifts & Toys</Link></li>
+                            <li><Link href="/categories" class="text-slate-300 hover:text-white text-decoration-none transition-all">Gift Categories</Link></li>
                             <li><Link href="/products?featured=1" class="text-slate-300 hover:text-white text-decoration-none transition-all">Featured Gifts</Link></li>
                             <li><Link href="/services" class="text-slate-300 hover:text-white text-decoration-none transition-all">Custom Wrapping</Link></li>
+                            <li><Link href="/about" class="text-slate-300 hover:text-white text-decoration-none transition-all">About Us</Link></li>
                         </ul>
                     </div>
 
@@ -332,10 +333,11 @@ onMounted(() => {
                         </h5>
                         <ul class="list-unstyled footer-links mb-0 d-flex flex-column gap-2.5 text-sm font-medium">
                             <li><Link href="/orders" class="text-slate-300 hover:text-white text-decoration-none transition-all"><i class="fa-solid fa-box-archive me-1.5 text-rose-400"></i> My Orders</Link></li>
-                            <li><Link href="/wishlist" class="text-slate-300 hover:text-white text-decoration-none transition-all"><i class="fa-solid fa-heart me-1.5 text-rose-400"></i> Saved Favourites</Link></li>
+                            <li><Link href="/returns" class="text-slate-300 hover:text-white text-decoration-none transition-all"><i class="fa-solid fa-rotate-left me-1.5 text-rose-400"></i> Returns & Refunds</Link></li>
+                            <li><Link href="/faqs" class="text-slate-300 hover:text-white text-decoration-none transition-all"><i class="fa-solid fa-circle-question me-1.5 text-rose-400"></i> FAQs</Link></li>
+                            <li><Link href="/contact" class="text-slate-300 hover:text-white text-decoration-none transition-all"><i class="fa-solid fa-headset me-1.5 text-rose-400"></i> Contact Us</Link></li>
                             <li><Link href="/privacy-policy" class="text-slate-300 hover:text-white text-decoration-none transition-all"><i class="fa-solid fa-shield-halved me-1.5 text-rose-400"></i> Privacy Policy</Link></li>
                             <li><Link href="/terms-and-conditions" class="text-slate-300 hover:text-white text-decoration-none transition-all"><i class="fa-solid fa-file-contract me-1.5 text-rose-400"></i> Terms & Conditions</Link></li>
-                            <li><Link href="/dashboard" class="text-slate-300 hover:text-white text-decoration-none transition-all"><i class="fa-solid fa-user me-1.5 text-rose-400"></i> My Account</Link></li>
                         </ul>
                     </div>
 
@@ -366,6 +368,14 @@ onMounted(() => {
                 <div class="d-flex flex-column flex-md-row align-items-center justify-content-between pt-4 gap-3 text-xs text-slate-400 font-semibold border-top border-white/10">
                     <div class="d-flex flex-wrap align-items-center gap-2 justify-content-center justify-content-md-start">
                         <span>© {{ new Date().getFullYear() }} Gifts & Wraps. All rights reserved.</span>
+                        <span class="text-slate-600">•</span>
+                        <Link href="/about" class="text-slate-400 hover:text-amber-300 text-decoration-none transition-colors">About</Link>
+                        <span class="text-slate-600">•</span>
+                        <Link href="/contact" class="text-slate-400 hover:text-amber-300 text-decoration-none transition-colors">Contact</Link>
+                        <span class="text-slate-600">•</span>
+                        <Link href="/returns" class="text-slate-400 hover:text-amber-300 text-decoration-none transition-colors">Returns</Link>
+                        <span class="text-slate-600">•</span>
+                        <Link href="/faqs" class="text-slate-400 hover:text-amber-300 text-decoration-none transition-colors">FAQs</Link>
                         <span class="text-slate-600">•</span>
                         <Link href="/privacy-policy" class="text-slate-400 hover:text-amber-300 text-decoration-none transition-colors">Privacy Policy</Link>
                         <span class="text-slate-600">•</span>

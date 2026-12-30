@@ -69,7 +69,7 @@ export const pageBanners = {
     products: {
         badge: '',
         badgeIcon: '',
-        title: 'Discover Luxury Gifts & Hampers',
+        title: 'Discover Thoughtful Gifts, Return Gifts & Toys',
         subtitle: '',
         
         // 🖼️ Image & Background:
@@ -105,8 +105,8 @@ export const pageBanners = {
     services: {
         badge: 'Bespoke & Corporate Offerings',
         badgeIcon: 'fa-solid fa-bell-concierge',
-        title: 'Our Premium Gifting Services',
-        subtitle: 'From luxury gift wraps and personalized hampers to corporate bulk gifting and express delivery — we craft unforgettable gifting experiences.',
+        title: 'Our Custom Gifting & Wrapping Services',
+        subtitle: 'From signature gift wraps and personalized keepsakes to bulk birthday return gifts and corporate orders — delivered across India in 3–7 business days.',
         
         // 🖼️ Image & Background:
         hasImage: true,
@@ -242,7 +242,7 @@ export const pageBanners = {
         badge: 'Your Shopping Bag',
         badgeIcon: 'fa-solid fa-bag-shopping',
         title: 'Review & Complete Your Gift Bag',
-        subtitle: 'Handcrafted packaging, complimentary gift wrapping, and instant express delivery across India.',
+        subtitle: 'Handcrafted packaging, optional gift wrapping, and free delivery on orders above ₹500 across India (3–7 business days).',
         
         // 🖼️ Image & Background:
         hasImage: true,
@@ -369,5 +369,117 @@ export const pageBanners = {
         buttonText: 'Shop Gifts',
         buttonLink: '/products',
         buttonIcon: 'fa-solid fa-gift',
+    },
+
+    // ---------------------------------------------------------------------
+    // 10. ABOUT US PAGE (/about)
+    // ---------------------------------------------------------------------
+    about: {
+        badge: 'Our Story',
+        badgeIcon: 'fa-solid fa-heart',
+        title: 'About Gifts & Wraps',
+        subtitle: 'Curating affordable, thoughtful gifts, return gifts, kids’ toys, and custom gift wrapping for every Indian celebration.',
+        hasImage: true,
+        image: '/assets/images/page_banner_default.jpg',
+        bgColor: 'linear-gradient(135deg, #5c1830 0%, #8e2a4e 100%)',
+        overlayColor: 'linear-gradient(90deg, rgba(22, 4, 11, 0.92) 0%, rgba(22, 4, 11, 0.70) 45%, rgba(22, 4, 11, 0.15) 75%, transparent 100%)',
+        overlayOpacity: 1,
+        backgroundPosition: 'center',
+        backgroundSize: 'cover',
+        minHeight: '260px',
+        height: 'auto',
+        width: '100%',
+        maxWidth: '100%',
+        textMaxWidth: '560px',
+        glassCard: false,
+        borderRadius: '28px',
+        padding: '40px 48px',
+        buttonText: 'Explore Catalog',
+        buttonLink: '/products',
+        buttonIcon: 'fa-solid fa-gift',
+    },
+
+    // ---------------------------------------------------------------------
+    // 11. CONTACT US PAGE (/contact)
+    // ---------------------------------------------------------------------
+    contact: {
+        badge: 'Get In Touch',
+        badgeIcon: 'fa-solid fa-headset',
+        title: 'Contact Gifts & Wraps',
+        subtitle: 'Questions about an order, bulk birthday return gifts, or custom wrapping? Reach our Patna team via WhatsApp, phone, or email.',
+        hasImage: true,
+        image: '/assets/images/page_banner_default.jpg',
+        bgColor: 'linear-gradient(135deg, #5c1830 0%, #8e2a4e 100%)',
+        overlayColor: 'linear-gradient(90deg, rgba(22, 4, 11, 0.92) 0%, rgba(22, 4, 11, 0.70) 45%, rgba(22, 4, 11, 0.15) 75%, transparent 100%)',
+        overlayOpacity: 1,
+        backgroundPosition: 'center',
+        backgroundSize: 'cover',
+        minHeight: '260px',
+        height: 'auto',
+        width: '100%',
+        maxWidth: '100%',
+        textMaxWidth: '560px',
+        glassCard: false,
+        borderRadius: '28px',
+        padding: '40px 48px',
+        buttonText: 'Chat on WhatsApp',
+        buttonLink: 'https://wa.me/918847764659?text=Hello%20Gifts%20%26%20Wraps%2C%20I%20have%20a%20question',
+        buttonIcon: 'fa-brands fa-whatsapp',
+    },
+
+    // ---------------------------------------------------------------------
+    // 12. RETURNS & REFUNDS PAGE (/returns)
+    // ---------------------------------------------------------------------
+    returns: {
+        badge: 'Customer Protection',
+        badgeIcon: 'fa-solid fa-rotate-left',
+        title: 'Returns, Replacements & Refunds',
+        subtitle: 'Transparent 48-hour damaged-item replacement guarantee and 5–7 business day refunds on approved claims.',
+        hasImage: true,
+        image: '/assets/images/page_banner_default.jpg',
+        bgColor: 'linear-gradient(135deg, #5c1830 0%, #8e2a4e 100%)',
+        overlayColor: 'linear-gradient(90deg, rgba(22, 4, 11, 0.92) 0%, rgba(22, 4, 11, 0.70) 45%, rgba(22, 4, 11, 0.15) 75%, transparent 100%)',
+        overlayOpacity: 1,
+        backgroundPosition: 'center',
+        backgroundSize: 'cover',
+        minHeight: '260px',
+        height: 'auto',
+        width: '100%',
+        maxWidth: '100%',
+        textMaxWidth: '560px',
+        glassCard: false,
+        borderRadius: '28px',
+        padding: '40px 48px',
+        buttonText: 'Report an Issue',
+        buttonLink: 'https://wa.me/918847764659?text=Hello%20I%20need%20help%20with%20a%20return%20or%20replacement',
+        buttonIcon: 'fa-brands fa-whatsapp',
+    },
+
+    // ---------------------------------------------------------------------
+    // 13. FAQS PAGE (/faqs)
+    // ---------------------------------------------------------------------
+    faqs: {
+        badge: 'Help Center',
+        badgeIcon: 'fa-solid fa-circle-question',
+        title: 'Frequently Asked Questions',
+        subtitle: 'Quick answers about delivery timelines, free shipping above ₹500, Cash on Delivery, returns, and return-gift bulk orders.',
+        hasImage: true,
+        image: '/assets/images/page_banner_default.jpg',
+        bgColor: 'linear-gradient(135deg, #5c1830 0%, #8e2a4e 100%)',
+        overlayColor: 'linear-gradient(90deg, rgba(22, 4, 11, 0.92) 0%, rgba(22, 4, 11, 0.70) 45%, rgba(22, 4, 11, 0.15) 75%, transparent 100%)',
+        overlayOpacity: 1,
+        backgroundPosition: 'center',
+        backgroundSize: 'cover',
+        minHeight: '260px',
+        height: 'auto',
+        width: '100%',
+        maxWidth: '100%',
+        textMaxWidth: '560px',
+        glassCard: false,
+        borderRadius: '28px',
+        padding: '40px 48px',
+        buttonText: 'Ask on WhatsApp',
+        buttonLink: 'https://wa.me/918847764659?text=Hello%20I%20have%20a%20question',
+        buttonIcon: 'fa-brands fa-whatsapp',
     },
 };

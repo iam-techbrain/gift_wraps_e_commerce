@@ -41,6 +41,30 @@ class SitemapController extends Controller
                 'changefreq' => 'weekly',
                 'priority' => '0.7',
             ],
+            [
+                'url' => route('about'),
+                'lastmod' => now()->toAtomString(),
+                'changefreq' => 'monthly',
+                'priority' => '0.6',
+            ],
+            [
+                'url' => route('contact'),
+                'lastmod' => now()->toAtomString(),
+                'changefreq' => 'monthly',
+                'priority' => '0.6',
+            ],
+            [
+                'url' => route('returns'),
+                'lastmod' => now()->toAtomString(),
+                'changefreq' => 'monthly',
+                'priority' => '0.5',
+            ],
+            [
+                'url' => route('faqs'),
+                'lastmod' => now()->toAtomString(),
+                'changefreq' => 'monthly',
+                'priority' => '0.6',
+            ],
         ];
 
         return response()

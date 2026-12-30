@@ -428,7 +428,7 @@ const handleCheckout = () => {
                             </div>
 
                             <div class="summary-row">
-                                <span>Delivery Charges</span>
+                                <span>Delivery Charges <small class="text-slate-400 d-block" style="font-size: 11px;">Free above ₹500 · 3–7 business days</small></span>
                                 <span :class="summary.shipping_cost == 0 ? 'summary-val-green' : 'summary-val-dark'">
                                     {{ summary.shipping_cost == 0 ? 'FREE' : (summary.formatted_shipping || `₹${summary.shipping_cost}`) }}
                                 </span>

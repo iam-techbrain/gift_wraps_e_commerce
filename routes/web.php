@@ -53,7 +53,31 @@ Route::resource('categories', CategoryController::class);
 Route::resource('products', ProductController::class);
 Route::get('/services', [ServiceController::class, 'frontendIndex'])->name('services.index');
 
-// Public Legal & Policy Pages
+// Public Informational, Legal & Policy Pages
+Route::get('/about', function () {
+    return Inertia::render('About');
+})->name('about');
+
+Route::get('/contact', function () {
+    return Inertia::render('Contact');
+})->name('contact');
+
+Route::get('/returns', function () {
+    return Inertia::render('Returns');
+})->name('returns');
+
+Route::get('/refund-policy', function () {
+    return redirect()->route('returns');
+});
+
+Route::get('/faqs', function () {
+    return Inertia::render('Faqs');
+})->name('faqs');
+
+Route::get('/faq', function () {
+    return redirect()->route('faqs');
+});
+
 Route::get('/privacy-policy', function () {
     return Inertia::render('PrivacyPolicy');
 })->name('privacy-policy');

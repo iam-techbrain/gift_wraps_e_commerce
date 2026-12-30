@@ -10,7 +10,7 @@ class SiteSettingController extends Controller
     public function index()
     {
         $settings = [
-            'top_announcement' => SiteSetting::get('top_announcement', '✨ Complimentary gift wrap on orders above ₹999 | Free Delivery across India'),
+            'top_announcement' => SiteSetting::get('top_announcement', '🎁 Thoughtful Gifts, Return Gifts & Toys | Free Delivery on Orders Above ₹500'),
             'tax_rate' => SiteSetting::get('tax_rate', 5),
             'shipping_fee' => SiteSetting::get('shipping_fee', 50),
             'free_shipping_threshold' => SiteSetting::get('free_shipping_threshold', 500),

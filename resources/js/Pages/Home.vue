@@ -142,26 +142,24 @@ const paginationLinks = computed(() => {
 
 <template>
     <StoreLayout>
-        <Head title="Gifts and Wraps | Luxury Gifts & Hampers" />
+        <Head title="Gifts and Wraps | Affordable Gifts, Return Gifts & Toys" />
 
         <!-- 1. Hero 3D Section -->
         <section class="hero3d">
             <div class="container-max hero-grid">
                 <!-- Left Hero Copy -->
                 <div class="hero-copy">
-                    <div class="eyebrow">A cinematic gifting experience</div>
-                    <h1>Turn every feeling into a <span>beautiful gift.</span></h1>
+                    <div class="eyebrow">Thoughtful gifts & return gifts</div>
+                    <h1>Turn every celebration into a <span>thoughtful gift.</span></h1>
                     <p>
-                        Explore personalized keepsakes, luxury hampers, flowers and
-                        celebration-ready surprises through a smooth, immersive shopping
-                        experience.
+                        Explore affordable return gifts, kids’ toys, baby cradles, personalized keepsakes, and custom gift wrapping — delivered across India in 3–7 business days.
                     </p>
                     <div class="hero-actions">
                         <Link class="btn btn-primary px-4 py-2" href="/products">Shop all gifts</Link>
                         <a class="btn btn-light px-4 py-2" href="#occasions">Explore occasions</a>
                     </div>
                     <div class="trust-row">
-                        <span>✓ Secure checkout</span><span>✓ Premium packaging</span><span>✓ Live order tracking</span>
+                        <span>✓ Free delivery above ₹500</span><span>✓ 3–7 days pan-India</span><span>✓ Cash on Delivery</span>
                     </div>
                 </div>
 
@@ -237,7 +235,7 @@ const paginationLinks = computed(() => {
         <!-- 2. Motion Strip Ribbon Marquee -->
         <div class="motion-strip">
             <div class="motion-track">
-                <span>PERSONALIZED GIFTS ✦</span><span>LUXURY HAMPERS ✦</span><span>FLOWERS & CHOCOLATES ✦</span><span>SAME-DAY SURPRISES ✦</span><span>PERSONALIZED GIFTS ✦</span><span>LUXURY HAMPERS ✦</span><span>FLOWERS & CHOCOLATES ✦</span><span>SAME-DAY SURPRISES ✦</span>
+                <span>RETURN GIFTS & TOYS ✦</span><span>FREE DELIVERY ABOVE ₹500 ✦</span><span>3–7 DAYS PAN-INDIA DELIVERY ✦</span><span>PERSONALIZED KEEPSAKES ✦</span><span>RETURN GIFTS & TOYS ✦</span><span>FREE DELIVERY ABOVE ₹500 ✦</span><span>3–7 DAYS PAN-INDIA DELIVERY ✦</span><span>PERSONALIZED KEEPSAKES ✦</span>
             </div>
         </div>
 
@@ -326,7 +324,7 @@ const paginationLinks = computed(() => {
                 <div class="section-head align-items-end mb-4">
                     <div>
                         <div class="eyebrow"><i class="fa-solid fa-fire text-rose-500 me-1"></i> Loved right now</div>
-                        <h2 class="section-title fw-bold">Trending Gifts & Hampers</h2>
+                        <h2 class="section-title fw-bold">Trending Gifts & Return Gifts</h2>
                     </div>
                     <Link class="view-link fw-bold" href="/products">See all collections →</Link>
                 </div>

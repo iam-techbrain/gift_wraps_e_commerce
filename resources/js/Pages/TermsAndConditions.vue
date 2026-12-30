@@ -195,6 +195,7 @@ const lastUpdated = 'November 11, 2026';
                                 <span class="section-num">6</span> Shipping, Delivery Timelines & Tracking
                             </h2>
                             <ul class="d-flex flex-column gap-2 text-sm leading-relaxed ps-3">
+                                <li><strong>Shipping Charges:</strong> Enjoy <strong>Free Delivery on orders above ₹500</strong>. Orders below ₹500 carry a flat standard shipping fee.</li>
                                 <li><strong>Delivery Timelines:</strong> Standard orders are dispatched within 24–48 hours. Delivery typically takes <strong>3 to 7 business days</strong> depending on delivery city/pincode.</li>
                                 <li><strong>Festive & Peak Season:</strong> During major festivals (Diwali, Rakhi, Valentine's, New Year), courier deliveries across India may encounter transit delays. We strongly recommend placing celebration orders in advance.</li>
                                 <li><strong>Recipient Unavailability:</strong> Our delivery partners will attempt delivery up to three (3) times. If the recipient is unavailable or refuses the parcel, return shipping charges may apply.</li>
@@ -206,6 +207,9 @@ const lastUpdated = 'November 11, 2026';
                             <h2 class="h4 font-extrabold text-slate-900 mb-3 d-flex align-items-center gap-2">
                                 <span class="section-num">7</span> Returns, Replacements & Refund Policy
                             </h2>
+                            <p class="text-xs text-slate-600 mb-2">
+                                For full step-by-step instructions, please visit our dedicated <Link href="/returns" class="text-[#8e2a4e] font-bold">Returns & Refunds</Link> page.
+                            </p>
                             <div class="p-4 rounded-3xl bg-rose-50/70 border border-rose-200 mb-3">
                                 <h3 class="h6 font-extrabold text-rose-950 mb-2">
                                     <i class="fa-solid fa-box-tissue text-[#8e2a4e] me-1.5"></i> Damaged / Transit Defect Replacement
